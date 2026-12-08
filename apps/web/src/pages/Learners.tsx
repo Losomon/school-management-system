@@ -1,11 +1,27 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, Pencil, Plus, Search } from 'lucide-react';
+import { Archive, Pencil, Plus, Search, Download, Filter, Eye, UserPlus } from 'lucide-react';
 import { Can } from '../components/Can';
 import { Modal } from '../components/Modal';
 import { Pagination } from '../components/Pagination';
 import { Table } from '../components/Table';
 import { api, apiPage } from '../lib/api';
+import {
+  Card,
+  CardBody,
+  CardHeader,
+  Button,
+  Input,
+  Select,
+  Badge,
+  FormField,
+  FormLayout,
+  ActionBar,
+  Alert,
+  EmptyState,
+  Skeleton,
+  formatDate,
+} from '../components/ui';
 
 type StudentStatus = 'active' | 'transferred' | 'suspended' | 'graduated' | 'withdrawn';
 type StudentGender = 'female' | 'male' | 'other';
@@ -23,6 +39,9 @@ interface Student {
   admissionDate?: string;
   previousSchool?: string | null;
   residence?: 'day' | 'boarder';
+  className?: string;
+  gradeLevel?: string;
+  streamName?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -51,6 +70,7 @@ const today = () => {
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
 };
+
 const emptyForm = (): StudentForm => ({
   admissionNo: '',
   firstName: '',
@@ -73,11 +93,11 @@ const statusLabels: Record<StudentStatus, string> = {
 };
 
 const statusStyles: Record<StudentStatus, string> = {
-  active: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  transferred: 'bg-sky-50 text-sky-700 ring-sky-600/20',
-  suspended: 'bg-amber-50 text-amber-800 ring-amber-600/20',
-  graduated: 'bg-violet-50 text-violet-700 ring-violet-600/20',
-  withdrawn: 'bg-slate-100 text-slate-600 ring-slate-500/20',
+  active: 'success',
+  transferred: 'info',
+  suspended: 'warning',
+  graduated: 'primary',
+  withdrawn: 'slate',
 };
 
 function displayDate(value: string) {
@@ -91,18 +111,25 @@ export default function Learners() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [gradeFilter, setGradeFilter] = useState('');
+  const [streamFilter, setStreamFilter] = useState('');
+  const [residenceFilter, setResidenceFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [form, setForm] = useState<StudentForm>(emptyForm);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const learnersQuery = useQuery({
-    queryKey: ['students', page, search, statusFilter],
+    queryKey: ['students', page, search, statusFilter, gradeFilter, streamFilter, residenceFilter],
     queryFn: () => {
       const params = new URLSearchParams({
         page: String(page),
         page_size: '25',
         ...(search.trim() ? { q: search.trim() } : {}),
         ...(statusFilter ? { status: statusFilter } : {}),
+        ...(gradeFilter ? { grade_level_id: gradeFilter } : {}),
+        ...(streamFilter ? { stream_id: streamFilter } : {}),
+        ...(residenceFilter ? { residence: residenceFilter } : {}),
       });
       return apiPage<Student, StudentListResponse['meta']>(`/students?${params}`);
     },
@@ -180,191 +207,283 @@ export default function Learners() {
     if (confirmed) archiveMutation.mutate(student.id);
   };
 
-  return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-medium text-blue-700">Student records</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Learners</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Maintain the learner register and admission details.
-          </p>
-        </div>
-        <Can permission="students.create">
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
-          >
-            <Plus size={18} aria-hidden="true" />
-            Add learner
-          </button>
-        </Can>
-      </header>
+  const handleView = (student: Student) => {
+    window.location.href = `/students/${student.id}`;
+  };
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-end">
-          <div className="min-w-0 flex-1">
-            <label htmlFor="learner-search" className="mb-1.5 block text-sm font-medium text-slate-700">
-              Search learners
-            </label>
-            <div className="relative">
-              <Search
-                size={17}
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-              <input
-                id="learner-search"
-                type="search"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
+  const hasActiveFilters = statusFilter || gradeFilter || streamFilter || residenceFilter;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <Card>
+            <CardBody className="p-4">
+              <p className="text-sm font-medium text-primary">Student records</p>
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Learners</h1>
+              <p className="mt-1 text-sm text-slate-600">
+                Maintain the learner register and admission details.
+              </p>
+            </CardBody>
+          </Card>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Can permission="students.create">
+            <Button onClick={openCreate} icon={<Plus size={18} />}>
+              Add Learner
+            </Button>
+          </Can>
+          <Can permission="students.export">
+            <Button variant="outline" icon={<Download size={18} />}>
+              Export
+            </Button>
+          </Can>
+          <Button variant="outline" onClick={() => setFiltersOpen(!filtersOpen)} icon={<Filter size={18} />}>
+            Filters {hasActiveFilters && <Badge variant="primary">{[statusFilter, gradeFilter, streamFilter, residenceFilter].filter(Boolean).length}</Badge>}
+          </Button>
+        </div>
+      </div>
+
+      {filtersOpen && (
+        <Card className="animate-fade-in">
+          <CardBody className="pt-0">
+            <FormLayout columns={4} className="pb-4">
+              <FormField label="Status">
+                <Select
+                  value={statusFilter}
+                  onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+                  options={[
+                    { value: '', label: 'All statuses' },
+                    ...Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
+                  ]}
+                  placeholder="All statuses"
+                />
+              </FormField>
+              <FormField label="Grade Level">
+                <Select
+                  value={gradeFilter}
+                  onChange={(e) => { setGradeFilter(e.target.value); setPage(1); }}
+                  options={[
+                    { value: '', label: 'All grades' },
+                    { value: '1', label: 'Grade 7' },
+                    { value: '2', label: 'Grade 8' },
+                    { value: '3', label: 'Grade 9' },
+                    { value: '4', label: 'Grade 10' },
+                    { value: '5', label: 'Grade 11' },
+                    { value: '6', label: 'Grade 12' },
+                  ]}
+                  placeholder="All grades"
+                />
+              </FormField>
+              <FormField label="Stream">
+                <Select
+                  value={streamFilter}
+                  onChange={(e) => { setStreamFilter(e.target.value); setPage(1); }}
+                  options={[
+                    { value: '', label: 'All streams' },
+                    { value: '1', label: 'A' },
+                    { value: '2', label: 'B' },
+                    { value: '3', label: 'C' },
+                    { value: '4', label: 'D' },
+                  ]}
+                  placeholder="All streams"
+                />
+              </FormField>
+              <FormField label="Residence">
+                <Select
+                  value={residenceFilter}
+                  onChange={(e) => { setResidenceFilter(e.target.value); setPage(1); }}
+                  options={[
+                    { value: '', label: 'All' },
+                    { value: 'day', label: 'Day' },
+                    { value: 'boarder', label: 'Boarder' },
+                  ]}
+                  placeholder="All"
+                />
+              </FormField>
+            </FormLayout>
+            {hasActiveFilters && (
+              <div className="border-t border-slate-200 pt-4 flex justify-end">
+                <Button variant="ghost" size="sm" onClick={() => {
+                  setStatusFilter('');
+                  setGradeFilter('');
+                  setStreamFilter('');
+                  setResidenceFilter('');
                   setPage(1);
-                }}
-                placeholder="Name or admission number"
-                className="min-h-11 w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
-              />
+                }}>
+                  Clear all filters
+                </Button>
+              </div>
+            )}
+          </CardBody>
+        </Card>
+      )}
+
+      <Card>
+        <CardBody className="pt-0">
+          <div className="border-b border-slate-200 px-5 py-4 sm:flex sm:items-center sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="learner-search" className="mb-1.5 block text-sm font-medium text-slate-700">
+                Search learners
+              </label>
+              <div className="relative max-w-md">
+                <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" aria-hidden="true" />
+                <input
+                  id="learner-search"
+                  type="search"
+                  value={search}
+                  onChange={(event) => { setSearch(event.target.value); setPage(1); }}
+                  placeholder="Name or admission number"
+                  className="input pl-9 pr-10"
+                />
+              </div>
             </div>
           </div>
-          <div className="sm:w-52">
-            <label htmlFor="learner-status" className="mb-1.5 block text-sm font-medium text-slate-700">
-              Status
-            </label>
-            <select
-              id="learner-status"
-              value={statusFilter}
-              onChange={(event) => {
-                setStatusFilter(event.target.value);
-                setPage(1);
-              }}
-              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
-            >
-              <option value="">All statuses</option>
-              {Object.entries(statusLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
 
-        {learnersQuery.isError && (
-          <div role="alert" className="border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            Could not load the learner register. {errorMessage(learnersQuery.error)}
-            <button
-              type="button"
-              onClick={() => void learnersQuery.refetch()}
-              className="ml-2 font-semibold underline underline-offset-2"
-            >
-              Try again
-            </button>
-          </div>
-        )}
-        {archiveMutation.isError && (
-          <p role="alert" className="border-b border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            Could not archive learner. {errorMessage(archiveMutation.error)}
-          </p>
-        )}
+          {learnersQuery.isError && (
+            <Alert className="m-4">{errorMessage(learnersQuery.error)}</Alert>
+          )}
+          {archiveMutation.isError && (
+            <Alert className="m-4">{errorMessage(archiveMutation.error)}</Alert>
+          )}
 
-        <Table>
-          <table className="w-full min-w-[760px] text-left">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <tr>
-                <th scope="col" className="px-4 py-3">Learner</th>
-                <th scope="col" className="px-4 py-3">Admission no.</th>
-                <th scope="col" className="px-4 py-3">Date of birth</th>
-                <th scope="col" className="px-4 py-3">Admitted</th>
-                <th scope="col" className="px-4 py-3">Status</th>
-                <th scope="col" className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {learnersQuery.isLoading ? (
+          <Table>
+            <table className="w-full min-w-[760px] text-left">
+              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-500">
-                    Loading learner records…
-                  </td>
+                  <th scope="col" className="px-4 py-3">Learner</th>
+                  <th scope="col" className="px-4 py-3">Admission No.</th>
+                  <th scope="col" className="px-4 py-3 hidden sm:table-cell">Class</th>
+                  <th scope="col" className="px-4 py-3 hidden md:table-cell">Date of Birth</th>
+                  <th scope="col" className="px-4 py-3 hidden lg:table-cell">Admitted</th>
+                  <th scope="col" className="px-4 py-3">Status</th>
+                  <th scope="col" className="px-4 py-3 text-right">Actions</th>
                 </tr>
-              ) : students.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center">
-                    <p className="font-medium text-slate-800">
-                      {search || statusFilter ? 'No matching learners' : 'No learner records yet'}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      {search || statusFilter
-                        ? 'Change your search or status filter.'
-                        : 'Add a learner to begin building the register.'}
-                    </p>
-                  </td>
-                </tr>
-              ) : (
-                students.map((student) => (
-                  <tr key={student.id} className="transition-colors hover:bg-slate-50/80">
-                    <td className="px-4 py-3.5">
-                      <p className="font-medium text-slate-900">
-                        {[student.firstName, student.middleName, student.lastName].filter(Boolean).join(' ')}
-                      </p>
-                      {student.gender && (
-                        <p className="mt-0.5 text-xs capitalize text-slate-500">{student.gender}</p>
-                      )}
-                    </td>
-                    <td className="px-4 py-3.5 text-sm font-medium text-slate-700">{student.admissionNo}</td>
-                    <td className="px-4 py-3.5 text-sm text-slate-600">
-                      {student.dateOfBirth ? displayDate(student.dateOfBirth) : '—'}
-                    </td>
-                    <td className="px-4 py-3.5 text-sm text-slate-600">
-                      {student.admissionDate ? displayDate(student.admissionDate) : '—'}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${statusStyles[student.status]}`}>
-                        {statusLabels[student.status]}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex justify-end gap-1">
-                        <Can permission="students.update">
-                          <button
-                            type="button"
-                            onClick={() => openEdit(student)}
-                            aria-label={`Edit ${student.firstName} ${student.lastName}`}
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-blue-700 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                          >
-                            <Pencil size={15} aria-hidden="true" />
-                            <span className="sr-only sm:not-sr-only">Edit</span>
-                          </button>
-                        </Can>
-                        <Can permission="students.delete">
-                          <button
-                            type="button"
-                            onClick={() => handleArchive(student)}
-                            disabled={archiveMutation.isPending}
-                            aria-label={`Archive ${student.firstName} ${student.lastName}`}
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:opacity-50"
-                          >
-                            <Archive size={15} aria-hidden="true" />
-                            <span className="sr-only sm:not-sr-only">Archive</span>
-                          </button>
-                        </Can>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {learnersQuery.isLoading ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
+                      <div className="flex items-center justify-center gap-2">
+                        <Skeleton variant="circular" width={20} height={20} />
+                        Loading learner records…
                       </div>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </Table>
+                ) : students.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-12 text-center">
+                      <EmptyState
+                        icon={<UserPlus size={48} className="text-slate-300" />}
+                        title={search || hasActiveFilters ? 'No matching learners' : 'No learner records yet'}
+                        description={search || hasActiveFilters
+                          ? 'Change your search or filters.'
+                          : 'Add a learner to begin building the register.'}
+                        action={
+                          <Can permission="students.create">
+                            <Button onClick={openCreate} icon={<Plus size={18} />}>
+                              Add Learner
+                            </Button>
+                          </Can>
+                        }
+                      />
+                    </td>
+                  </tr>
+                ) : (
+                  students.map((student) => (
+                    <tr key={student.id} className="transition-colors hover:bg-slate-50/80">
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-3">
+                          {student.photoUrl ? (
+                            <img src={student.photoUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
+                          ) : (
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600 font-medium">
+                              {student.firstName.charAt(0)}{student.lastName.charAt(0)}
+                            </div>
+                          )}
+                          <div>
+                            <p className="font-medium text-slate-900">
+                              {[student.firstName, student.middleName, student.lastName].filter(Boolean).join(' ')}
+                            </p>
+                            {student.gender && (
+                              <p className="mt-0.5 text-xs capitalize text-slate-500">{student.gender}</p>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-sm font-medium text-slate-700">{student.admissionNo}</td>
+                      <td className="px-4 py-3.5 text-sm text-slate-600 hidden sm:table-cell">
+                        {student.className || student.gradeLevel ? (
+                          <>
+                            {student.gradeLevel && <span className="font-medium">{student.gradeLevel}</span>}
+                            {student.streamName && <span className="text-slate-400 ml-1">{student.streamName}</span>}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 text-sm text-slate-600 hidden md:table-cell">
+                        {student.dateOfBirth ? displayDate(student.dateOfBirth) : '—'}
+                      </td>
+                      <td className="px-4 py-3.5 text-sm text-slate-600 hidden lg:table-cell">
+                        {student.admissionDate ? displayDate(student.admissionDate) : '—'}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Badge variant={statusStyles[student.status] as any}>
+                          {statusLabels[student.status]}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex justify-end gap-1">
+                          <Can permission="students.view">
+                            <button
+                              type="button"
+                              onClick={() => handleView(student)}
+                              aria-label={`View ${student.firstName} ${student.lastName}`}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary"
+                            >
+                              <Eye size={18} aria-hidden="true" />
+                            </button>
+                          </Can>
+                          <Can permission="students.update">
+                            <button
+                              type="button"
+                              onClick={() => openEdit(student)}
+                              aria-label={`Edit ${student.firstName} ${student.lastName}`}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary"
+                            >
+                              <Pencil size={18} aria-hidden="true" />
+                            </button>
+                          </Can>
+                          <Can permission="students.delete">
+                            <button
+                              type="button"
+                              onClick={() => handleArchive(student)}
+                              disabled={archiveMutation.isPending}
+                              aria-label={`Archive ${student.firstName} ${student.lastName}`}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
+                            >
+                              <Archive size={18} aria-hidden="true" />
+                            </button>
+                          </Can>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </Table>
 
-        <Pagination
-          page={page}
-          pageSize={25}
-          total={total}
-          onPageChange={setPage}
-          disabled={learnersQuery.isLoading}
-        />
-      </section>
+          <Pagination
+            page={page}
+            pageSize={25}
+            total={total}
+            onPageChange={setPage}
+            disabled={learnersQuery.isLoading}
+          />
+        </CardBody>
+      </Card>
 
       {showForm && (
         <Modal
@@ -374,134 +493,111 @@ export default function Learners() {
           onClose={closeForm}
         >
           <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-medium text-slate-700">
-                Admission number <span className="text-red-600">*</span>
+            <FormLayout columns={2}>
+              <FormField label="Admission number" required>
                 <input
                   autoFocus
                   required
                   maxLength={50}
                   value={form.admissionNo}
                   onChange={(event) => setForm({ ...form, admissionNo: event.target.value })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="input"
                 />
-              </label>
-              <label className="text-sm font-medium text-slate-700">
-                First name <span className="text-red-600">*</span>
+              </FormField>
+              <FormField label="First name" required>
                 <input
                   required
                   maxLength={100}
                   value={form.firstName}
                   onChange={(event) => setForm({ ...form, firstName: event.target.value })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="input"
                 />
-              </label>
-              <label className="text-sm font-medium text-slate-700">
-                Middle name
+              </FormField>
+              <FormField label="Middle name">
                 <input
                   maxLength={100}
                   value={form.middleName}
                   onChange={(event) => setForm({ ...form, middleName: event.target.value })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="input"
                 />
-              </label>
-              <label className="text-sm font-medium text-slate-700">
-                Last name <span className="text-red-600">*</span>
+              </FormField>
+              <FormField label="Last name" required>
                 <input
                   required
                   maxLength={100}
                   value={form.lastName}
                   onChange={(event) => setForm({ ...form, lastName: event.target.value })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="input"
                 />
-              </label>
-              <label className="text-sm font-medium text-slate-700">
-                Gender <span className="text-red-600">*</span>
-                <select
+              </FormField>
+              <FormField label="Gender" required>
+                <Select
                   required
                   value={form.gender}
                   onChange={(event) => setForm({ ...form, gender: event.target.value as StudentGender })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="other">Other</option>
-                </select>
-              </label>
-              <label className="text-sm font-medium text-slate-700">
-                Date of birth <span className="text-red-600">*</span>
+                  options={[
+                    { value: 'female', label: 'Female' },
+                    { value: 'male', label: 'Male' },
+                    { value: 'other', label: 'Other' },
+                  ]}
+                />
+              </FormField>
+              <FormField label="Date of birth" required>
                 <input
                   required
                   type="date"
                   max={today()}
                   value={form.dateOfBirth}
                   onChange={(event) => setForm({ ...form, dateOfBirth: event.target.value })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="input"
                 />
-              </label>
-              <label className="text-sm font-medium text-slate-700">
-                Admission date <span className="text-red-600">*</span>
+              </FormField>
+              <FormField label="Admission date" required>
                 <input
                   required
                   type="date"
                   value={form.admissionDate}
                   onChange={(event) => setForm({ ...form, admissionDate: event.target.value })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="input"
                 />
-              </label>
-              <label className="text-sm font-medium text-slate-700">
-                Nationality
+              </FormField>
+              <FormField label="Nationality">
                 <input
                   maxLength={100}
                   value={form.nationality}
                   onChange={(event) => setForm({ ...form, nationality: event.target.value })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="input"
                 />
-              </label>
-              <label className="text-sm font-medium text-slate-700">
-                Previous school
+              </FormField>
+              <FormField label="Previous school">
                 <input
                   maxLength={200}
                   value={form.previousSchool}
                   onChange={(event) => setForm({ ...form, previousSchool: event.target.value })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="input"
                 />
-              </label>
-              <label className="text-sm font-medium text-slate-700 sm:col-span-2">
-                Record status
-                <select
+              </FormField>
+              <FormField label="Record status" className="sm:col-span-2">
+                <Select
                   value={form.status}
                   onChange={(event) => setForm({ ...form, status: event.target.value as StudentStatus })}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                >
-                  {Object.entries(statusLabels).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
+                  options={Object.entries(statusLabels).map(([value, label]) => ({ value, label }))}
+                />
+              </FormField>
+            </FormLayout>
 
             {saveMutation.isError && (
-              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-                Could not save learner. {errorMessage(saveMutation.error)}
-              </p>
+              <Alert>{errorMessage(saveMutation.error)}</Alert>
             )}
-            <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={closeForm}
-                className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              >
+
+            <ActionBar>
+              <Button type="button" variant="secondary" onClick={closeForm}>
                 Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saveMutation.isPending}
-                className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {saveMutation.isPending ? 'Saving…' : editingStudent ? 'Save changes' : 'Add learner'}
-              </button>
-            </div>
+              </Button>
+              <Button type="submit" disabled={saveMutation.isPending} loading={saveMutation.isPending}>
+                {editingStudent ? 'Save changes' : 'Add learner'}
+              </Button>
+            </ActionBar>
           </form>
         </Modal>
       )}

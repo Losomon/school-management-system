@@ -19,6 +19,7 @@ import type { PermissionKey } from '@hsms/shared';
 import { Can } from '../components/Can';
 import { Alert, Button, Field, inputCls, errMsg } from '../components/ui';
 import { api, apiPage, send } from '../lib/api';
+import { Card, CardBody, CardHeader, FormField, FormLayout, ActionBar, Badge, Select, Input } from '../components/ui';
 
 type ModuleName =
   | 'admissions'
@@ -32,7 +33,7 @@ type ModuleName =
 
 type FieldKind = 'text' | 'date' | 'datetime-local' | 'email' | 'number' | 'url' | 'select';
 
-interface FormField {
+interface FormFieldConfig {
   name: string;
   label: string;
   type?: FieldKind;
@@ -47,7 +48,7 @@ interface ModuleConfig {
   description: string;
   icon: typeof Users;
   permission: PermissionKey;
-  fields: FormField[];
+  fields: FormFieldConfig[];
   endpoint: string;
   listType: 'page' | 'array' | 'curriculum';
   endpointForList?: string;
@@ -390,20 +391,18 @@ export default function CoreModulesPage({ module }: { module: ModuleName }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-7">
-      <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-blue-950 to-blue-800 px-6 py-7 text-white shadow-sm sm:px-8 sm:py-9">
-        <div className="absolute -right-10 -top-20 h-64 w-64 rounded-full border-[32px] border-white/5" />
-        <div className="absolute -bottom-28 right-40 h-56 w-56 rounded-full bg-cyan-400/10 blur-2xl" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-7">
+      <header className="rounded-2xl bg-gradient-to-br from-primary via-primary-light to-primary-light/80 px-6 py-7 text-white shadow-sm">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-blue-100">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
+              <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
               {config.eyebrow}
             </div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{config.title}</h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-blue-100/85 sm:text-base">{config.description}</p>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/90 sm:text-base">{config.description}</p>
           </div>
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-cyan-200 backdrop-blur">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-secondary backdrop-blur">
             <Icon size={27} strokeWidth={1.7} />
           </div>
         </div>
@@ -412,122 +411,136 @@ export default function CoreModulesPage({ module }: { module: ModuleName }) {
       {error && <Alert>{error}</Alert>}
       {notice && <Alert kind="success">{notice}</Alert>}
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((stat, index) => {
           const StatIcon = stat.icon;
           return (
-            <div key={stat.label} className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <Card key={stat.label} className="stat-card">
               <div>
                 <p className="text-sm text-slate-500">{stat.label}</p>
                 <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{loading ? '—' : stat.value}</p>
               </div>
-              <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${index === 0 ? 'bg-blue-50 text-blue-700' : index === 1 ? 'bg-emerald-50 text-emerald-700' : 'bg-violet-50 text-violet-700'}`}>
+              <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${index === 0 ? 'bg-primary/10 text-primary' : index === 1 ? 'bg-emerald/10 text-emerald' : 'bg-violet/10 text-violet'}`}>
                 <StatIcon size={20} />
               </span>
-            </div>
+            </Card>
           );
         })}
-      </section>
+      </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
-          <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-semibold text-slate-900">All {config.title.toLowerCase()}</h2>
-              <p className="mt-1 text-sm text-slate-500">Browse and manage your records.</p>
+        <Card>
+          <CardHeader>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-semibold text-slate-900">All {config.title.toLowerCase()}</h2>
+                <p className="mt-1 text-sm text-slate-500">Browse and manage your records.</p>
+              </div>
+              <div className="relative w-full sm:max-w-xs">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={`Search ${config.title.toLowerCase()}…`}
+                  className={`${inputCls} border-slate-200 bg-slate-50 pl-9 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20`}
+                />
+              </div>
             </div>
-            <label className="relative block w-full sm:max-w-xs">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={`Search ${config.title.toLowerCase()}…`}
-                className={`${inputCls} border-slate-200 bg-slate-50 pl-9 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100`}
-              />
-            </label>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left text-sm">
-              <thead className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500">
-                <tr>
-                  {config.columns.map((column) => <th key={column.label} className="px-5 py-3.5 font-semibold">{column.label}</th>)}
-                  {module === 'admissions' && <th className="px-5 py-3.5 font-semibold">Review</th>}
-                  {module === 'documents' && <th className="px-5 py-3.5 font-semibold">File</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {loading ? (
-                  <tr><td className="px-5 py-12 text-center text-slate-500" colSpan={config.columns.length + 1}>Loading records…</td></tr>
-                ) : filteredRows.length ? filteredRows.map((row) => (
-                  <tr key={row.id} className="transition hover:bg-slate-50/70">
-                    {config.columns.map((column, index) => (
-                      <td key={column.label} className="px-5 py-4">
-                        {index === 0 ? (
-                          <span className="font-medium text-slate-900">{rowValue(row, column.keys)}</span>
-                        ) : column.label === 'Status' ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium capitalize text-blue-700">
-                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                            {rowValue(row, column.keys).replaceAll('_', ' ')}
-                          </span>
-                        ) : (
-                          <span className="text-slate-600">{rowValue(row, column.keys)}</span>
-                        )}
-                      </td>
-                    ))}
-                    {module === 'admissions' && (
-                      <td className="px-5 py-3">
-                        <Can permission="applications.review">
-                          <select
-                            aria-label="Update application status"
-                            value={String(row.status ?? 'submitted')}
-                            onChange={(event) => void updateApplicationStatus(row.id, event.target.value)}
-                            className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs capitalize text-slate-700"
-                          >
-                            {['submitted', 'under_review', 'interview', 'offered', 'accepted', 'enrolled', 'waitlisted', 'declined', 'withdrawn'].map((status) => (
-                              <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>
-                            ))}
-                          </select>
-                        </Can>
-                      </td>
-                    )}
-                    {module === 'documents' && (
-                      <td className="px-5 py-3">
-                        <div className="flex items-center gap-2">
-                          <a href={String(row.url ?? '#')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900">
-                            <ArrowDownToLine size={14} /> Open
-                          </a>
-                          <Can permission="documents.delete">
-                            <button type="button" onClick={() => void deleteDocument(row.id)} className="text-xs font-medium text-red-600 hover:text-red-800">Delete</button>
-                          </Can>
+          </CardHeader>
+          <CardBody className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[620px] text-left text-sm">
+                <thead className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    {config.columns.map((column) => <th key={column.label} className="px-5 py-3.5 font-semibold">{column.label}</th>)}
+                    {module === 'admissions' && <th className="px-5 py-3.5 font-semibold">Review</th>}
+                    {module === 'documents' && <th className="px-5 py-3.5 font-semibold">File</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {loading ? (
+                    <tr>
+                      <td className="px-5 py-12 text-center text-slate-500" colSpan={config.columns.length + 1}>
+                        <div className="flex items-center justify-center gap-2">
+                          <svg className="animate-spin h-5 w-5 text-primary" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>
+                          Loading records…
                         </div>
                       </td>
-                    )}
-                  </tr>
-                )) : (
-                  <tr>
-                    <td className="px-5 py-14 text-center" colSpan={config.columns.length + (module === 'admissions' || module === 'documents' ? 1 : 0)}>
-                      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><FileText size={20} /></div>
-                      <p className="mt-3 font-medium text-slate-800">No records yet</p>
-                      <p className="mt-1 text-sm text-slate-500">{search ? 'Try another search term.' : 'New records will appear here once added.'}</p>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-            <span>Showing {filteredRows.length} of {rows.length} records</span>
-            <button type="button" onClick={() => void load()} className="font-medium text-blue-700 hover:text-blue-900">Refresh</button>
-          </div>
-        </section>
+                    </tr>
+                  ) : filteredRows.length ? filteredRows.map((row) => (
+                    <tr key={row.id} className="transition hover:bg-slate-50/70">
+                      {config.columns.map((column, index) => (
+                        <td key={column.label} className="px-5 py-4">
+                          {index === 0 ? (
+                            <span className="font-medium text-slate-900">{rowValue(row, column.keys)}</span>
+                          ) : column.label === 'Status' ? (
+                            <Badge variant={(String(row[column.keys[0]]) as any) || 'slate'}>
+                              {rowValue(row, column.keys).replaceAll('_', ' ')}
+                            </Badge>
+                          ) : (
+                            <span className="text-slate-600">{rowValue(row, column.keys)}</span>
+                          )}
+                        </td>
+                      ))}
+                      {module === 'admissions' && (
+                        <td className="px-5 py-3">
+                          <Can permission="applications.review">
+                            <select
+                              aria-label="Update application status"
+                              value={String(row.status ?? 'submitted')}
+                              onChange={(event) => void updateApplicationStatus(row.id, event.target.value)}
+                              className="input py-1.5 px-2 text-xs capitalize"
+                            >
+                              {['submitted', 'under_review', 'interview', 'offered', 'accepted', 'enrolled', 'waitlisted', 'declined', 'withdrawn'].map((status) => (
+                                <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>
+                              ))}
+                            </select>
+                          </Can>
+                        </td>
+                      )}
+                      {module === 'documents' && (
+                        <td className="px-5 py-3">
+                          <div className="flex items-center gap-2">
+                            <a href={String(row.url ?? '#')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-hover">
+                              <ArrowDownToLine size={14} /> Open
+                            </a>
+                            <Can permission="documents.delete">
+                              <button type="button" onClick={() => void deleteDocument(row.id)} className="text-xs font-medium text-red-600 hover:text-red-800">Delete</button>
+                            </Can>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  )) : (
+                    <tr>
+                      <td className="px-5 py-14 text-center" colSpan={config.columns.length + (module === 'admissions' || module === 'documents' ? 1 : 0)}>
+                        <EmptyState
+                          icon={<FileText size={48} className="text-slate-300" />}
+                          title="No records yet"
+                          description={search ? 'Try another search term.' : 'New records will appear here once added.'}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500 flex items-center justify-between">
+              <span>Showing {filteredRows.length} of {rows.length} records</span>
+              <Button variant="ghost" size="sm" onClick={() => void load()}>
+                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Refresh
+              </Button>
+            </div>
+          </CardBody>
+        </Card>
 
         <Can permission={config.permission}>
-          <aside className="rounded-xl border border-slate-200/80 bg-white shadow-sm">
-            <div className="border-b border-slate-100 px-5 py-4">
+          <Card className="sticky top-24">
+            <CardHeader>
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><Plus size={18} /></span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Plus size={18} /></span>
                 <div>
                   <h2 className="font-semibold text-slate-900">
                     {module === 'report-forms' ? 'Generate reports' : `Add ${module === 'houses' ? 'a house' : module === 'guardians' ? 'a guardian' : module === 'calendar' ? 'an event' : module === 'documents' ? 'a document' : module === 'curriculum' ? 'an outcome' : module === 'admissions' ? 'an application' : 'an assignment'}`}
@@ -535,43 +548,44 @@ export default function CoreModulesPage({ module }: { module: ModuleName }) {
                   <p className="text-xs text-slate-500">Fields marked required must be completed.</p>
                 </div>
               </div>
-            </div>
-            <form onSubmit={create} className="space-y-3.5 p-5">
-              {config.fields.map((field) => (
-                <Field key={field.name} label={field.label}>
-                  {field.type === 'select' ? (
-                    <select
-                      required={field.required}
-                      value={form[field.name] ?? (field.name === 'audience' ? 'all' : '')}
-                      onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
-                      className={`${inputCls} border-slate-200 bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100`}
-                    >
-                      {field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                    </select>
-                  ) : (
-                    <input
-                      type={field.type ?? 'text'}
-                      required={field.required}
-                      min={field.type === 'number' ? '0' : undefined}
-                      value={form[field.name] ?? ''}
-                      onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
-                      placeholder={field.placeholder}
-                      className={`${inputCls} border-slate-200 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100`}
-                    />
-                  )}
-                </Field>
-              ))}
-              {module === 'curriculum' && (
-                <Button type="button" variant="secondary" onClick={() => void load(form.sub_strand_id)}>
-                  Load outcomes
-                </Button>
-              )}
-              <Button type="submit" disabled={saving} className="flex w-full items-center justify-center gap-2 bg-blue-700 py-2.5 hover:bg-blue-800">
-                {module === 'report-forms' ? <Check size={16} /> : <Plus size={16} />}
-                {saving ? 'Saving…' : module === 'report-forms' ? 'Generate report forms' : 'Save record'}
-              </Button>
-            </form>
-          </aside>
+            </CardHeader>
+            <CardBody>
+              <form onSubmit={create} className="space-y-3.5">
+                {config.fields.map((field) => (
+                  <FormField key={field.name} label={field.label} required={field.required}>
+                    {field.type === 'select' ? (
+                      <Select
+                        required={field.required}
+                        value={form[field.name] ?? (field.name === 'audience' ? 'all' : '')}
+                        onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
+                        options={field.options?.map((option) => ({ label: option.label, value: option.value })) || []}
+                        placeholder={field.placeholder}
+                      />
+                    ) : (
+                      <Input
+                        type={field.type ?? 'text'}
+                        required={field.required}
+                        min={field.type === 'number' ? '0' : undefined}
+                        value={form[field.name] ?? ''}
+                        onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
+                        placeholder={field.placeholder}
+                      />
+                    )}
+                  </FormField>
+                ))}
+                {module === 'curriculum' && (
+                  <Button type="button" variant="secondary" onClick={() => void load(form.sub_strand_id)}>
+                    Load outcomes
+                  </Button>
+                )}
+                <ActionBar>
+                  <Button type="submit" disabled={saving} loading={saving} icon={module === 'report-forms' ? <Check size={16} /> : <Plus size={16} />}>
+                    {module === 'report-forms' ? 'Generate report forms' : 'Save record'}
+                  </Button>
+                </ActionBar>
+              </form>
+            </CardBody>
+          </Card>
         </Can>
       </div>
     </div>

@@ -1,81 +1,143 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { checkPassword } from '@hsms/shared';
-import { Alert, Button, Field, errMsg, inputCls } from '../components/ui';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Shield, Lock, Eye, EyeOff, CheckCircle, AlertCircle, RotateCcw } from 'lucide-react';
+import { ApiError } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { publicPost } from '../lib/api';
+import { Button, Input, Card, Alert } from '../components/ui';
 
 export default function ResetPassword() {
-  const [params] = useSearchParams();
-  const token = params.get('token') ?? '';
-  const [pw, setPw] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  if (user) return <Navigate to="/" replace />;
+
+  if (!token) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-4 bg-background">
+        <div className="w-full max-w-md text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+            <AlertCircle size={32} className="text-red-600" aria-hidden="true" />
+          </div>
+          <h1 className="mt-4 text-2xl font-semibold text-slate-900">Invalid reset link</h1>
+          <p className="mt-2 text-slate-600">This password reset link is missing or has expired.</p>
+          <Link to="/forgot-password" className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-white hover:bg-primary-hover transition-colors">
+            <RotateCcw size={18} aria-hidden="true" />
+            Request a new link
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const policy = checkPassword(pw);
-    if (policy) return setError(policy);
-    if (pw !== confirm) return setError('Passwords do not match');
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      await publicPost('/auth/reset-password', { token, new_password: pw });
-      setDone(true);
+      await publicPost('/auth/reset-password', { token, new_password: password });
+      setSubmitted(true);
     } catch (err) {
-      setError(errMsg(err));
+      setError(err instanceof ApiError ? err.message : 'Could not reset password. Try again.');
     } finally {
       setBusy(false);
     }
   }
 
+  if (submitted) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-4 bg-background">
+        <div className="w-full max-w-md text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+            <CheckCircle size={32} className="text-green-600" aria-hidden="true" />
+          </div>
+          <h1 className="mt-4 text-2xl font-semibold text-slate-900">Password updated</h1>
+          <p className="mt-2 text-slate-600">Your password has been successfully reset.</p>
+          <Link to="/login" className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-white hover:bg-primary-hover transition-colors">
+            Sign in with new password
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <form
-        onSubmit={submit}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-      >
-        <h1 className="text-xl font-semibold">Set a new password</h1>
-        {!token ? (
-          <Alert>This reset link is missing its token. Request a new one.</Alert>
-        ) : done ? (
-          <Alert kind="success">Password updated. You can now sign in.</Alert>
-        ) : (
-          <>
-            <Field label="New password" hint="At least 10 characters. Avoid common passwords.">
-              <input
-                type="password"
-                className={inputCls}
-                value={pw}
-                onChange={(e) => setPw(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
-            </Field>
-            <Field label="Confirm new password">
-              <input
-                type="password"
-                className={inputCls}
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
-            </Field>
+    <div className="flex min-h-screen items-center justify-center p-4 bg-background">
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
+            <Shield size={24} className="text-white" aria-hidden="true" />
+          </div>
+          <h1 className="mt-4 text-2xl font-semibold text-slate-900">Set new password</h1>
+          <p className="mt-2 text-slate-600">Your new password must be different from previous passwords.</p>
+        </div>
+
+        <Card>
+          <form onSubmit={submit} className="space-y-5">
             {error && <Alert>{error}</Alert>}
-            <Button disabled={busy} className="w-full">
-              {busy ? 'Saving…' : 'Update password'}
+
+            <div className="relative">
+              <Input
+                label="New password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter new password"
+                required
+                minLength={8}
+                leftIcon={<Lock size={18} className="text-slate-400" />}
+                rightElement={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                }
+              />
+            </div>
+
+            <Input
+              label="Confirm new password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Confirm new password"
+              required
+              leftIcon={<Lock size={18} className="text-slate-400" />}
+            />
+
+            <Button type="submit" fullWidth loading={busy}>
+              Reset password
             </Button>
-          </>
-        )}
-        <Link
-          to={done ? '/login' : '/forgot-password'}
-          className="block text-sm text-blue-700 hover:underline"
-        >
-          {done ? 'Go to sign in' : 'Request a new link'}
-        </Link>
-      </form>
+          </form>
+        </Card>
+
+        <p className="mt-6 text-center text-sm text-slate-500">
+          <Link to="/login" className="font-medium text-primary hover:text-primary-hover">
+            ← Back to sign in
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
