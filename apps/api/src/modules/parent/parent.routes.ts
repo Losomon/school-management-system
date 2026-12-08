@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { idParam, notificationListQuery } from '@hsms/shared';
+import { idParam, notificationListQuery, type ListQuery } from '@hsms/shared';
 import { validate } from '../../middleware/validate';
 import * as service from './parent.service';
 import { getStudentFeeAccount, getStudentFeeStatement } from '../fees/fees.service';
@@ -56,7 +56,7 @@ parentRouter.get('/children/:id/statement', validate(idParam, 'params'), async (
 
 parentRouter.get('/notifications', validate(notificationListQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listParentNotifications(req.principal!, q);
     res.json({
       data: result.data,

@@ -2,10 +2,10 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../app';
 import { db } from '../../db/client';
-import { users, refreshTokens, roles, userRoles } from '../../db/schema';
+import { users, refreshTokens, roles, userRoles, passwordResets } from '../../db/schema';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { env } from '../../config/env';
 import { loadPrincipal } from './principal';
 
@@ -304,9 +304,10 @@ describe('Auth Integration Tests (DB-backed)', () => {
 
       // Check token was stored in DB
       const [user] = await db.select().from(users).where(eq(users.email, TEST_USER.email)).limit(1);
-      expect(user!.resetTokenHash).toBeDefined();
-      expect(user!.resetTokenExpiresAt).toBeDefined();
-      expect(new Date(user!.resetTokenExpiresAt!)).toBeInstanceOf(Date);
+      const [reset] = await db.select().from(passwordResets).where(eq(passwordResets.userId, user!.id)).limit(1);
+      expect(reset!.tokenHash).toBeDefined();
+      expect(reset!.expiresAt).toBeDefined();
+      expect(new Date(reset!.expiresAt!)).toBeInstanceOf(Date);
     }, TEST_TIMEOUT);
   });
 
@@ -339,13 +340,13 @@ describe('Auth Integration Tests (DB-backed)', () => {
       // Manually set an expired token
       const expiredToken = 'expired-token';
       const tokenHash = createHash('sha256').update(expiredToken).digest('hex');
-      await db
-        .update(users)
-        .set({
-          resetTokenHash: tokenHash,
-          resetTokenExpiresAt: new Date(Date.now() - 1000),
-        })
-        .where(eq(users.email, TEST_USER.email));
+      const [usr] = await db.select().from(users).where(eq(users.email, TEST_USER.email)).limit(1);
+      await db.insert(passwordResets).values({
+        id: randomUUID(),
+        userId: usr!.id,
+        tokenHash,
+        expiresAt: new Date(Date.now() - 1000),
+      });
 
       const res = await request(app)
         .post('/api/v1/auth/reset-password')

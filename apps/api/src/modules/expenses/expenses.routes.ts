@@ -8,6 +8,7 @@ import {
   createExpenseSchema,
   updateExpenseCategorySchema,
   updateExpenseSchema,
+  type ListQuery,
 } from '@hsms/shared';
 import { audit } from '../../middleware/audit';
 import { requirePermission } from '../../middleware/permissions';
@@ -19,7 +20,7 @@ const meta = (req: { requestId?: string }) => ({ request_id: req.requestId });
 
 expensesRouter.get('/expense-categories', requirePermission('expenses.view'), validate(listQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listExpenseCategories(req.scopes!, q);
     res.json({ data: result.data, meta: { request_id: req.requestId, page: q.page, page_size: q.page_size, total: result.total, total_pages: Math.ceil(result.total / q.page_size) } });
   } catch (e) { next(e); }
@@ -41,7 +42,7 @@ expensesRouter.patch('/expense-categories/:id', requirePermission('expenses.upda
 
 expensesRouter.get('/expenses', requirePermission('expenses.view'), validate(expenseListQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listExpenses(req.scopes!, q);
     res.json({ data: result.data, meta: { request_id: req.requestId, page: q.page, page_size: q.page_size, total: result.total, total_pages: Math.ceil(result.total / q.page_size) } });
   } catch (e) { next(e); }

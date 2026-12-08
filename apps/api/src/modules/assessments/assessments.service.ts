@@ -264,6 +264,7 @@ export async function submitAssessmentResults(targetId: string, scopes: Scope[],
           enteredBy: principal.userId,
         },
       }).returning();
+      if (!row) throw new AppError(500, 'INTERNAL', 'Failed to save assessment result');
       if (input.rubric?.length) {
         await tx.delete(rubricResults).where(eq(rubricResults.resultId, row.id));
         await tx.insert(rubricResults).values(input.rubric.map((r) => ({

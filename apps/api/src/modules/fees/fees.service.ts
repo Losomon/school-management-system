@@ -288,7 +288,7 @@ export async function generateInvoices(scopes: Scope[], input: {
 
   const structures = await db.select().from(feeStructures)
     .where(and(eq(feeStructures.termId, input.term_id), eq(feeStructures.isActive, true)));
-  const preview = [];
+  const preview: { student_id: string; term_id: string; structure_id: string; total_cents: number; items: unknown[] }[] = [];
   for (const learner of rows) {
     const matching = structures.filter((structure) =>
       (!structure.gradeLevelId || structure.gradeLevelId === learner.gradeLevelId) &&
@@ -300,7 +300,7 @@ export async function generateInvoices(scopes: Scope[], input: {
         student_id: learner.studentId,
         term_id: input.term_id,
         structure_id: structure.id,
-        total_cents: items.reduce((sum, item) => sum + item.amountCents, 0),
+        total_cents: items.reduce((sum, item) => sum + (item as { amountCents: number }).amountCents, 0),
         items,
       });
     }
@@ -312,6 +312,7 @@ export async function generateInvoices(scopes: Scope[], input: {
     for (const entry of preview) {
       let [account] = await tx.select().from(feeAccounts).where(eq(feeAccounts.studentId, entry.student_id)).limit(1);
       if (!account) [account] = await tx.insert(feeAccounts).values({ studentId: entry.student_id }).returning();
+      if (!account) throw new AppError(500, 'INTERNAL', 'Fee account not found');
       const invoiceNo = `INV-${Date.now()}-${generated.length + 1}`;
       const [invoice] = await tx.insert(invoices).values({
         invoiceNo,
@@ -321,11 +322,11 @@ export async function generateInvoices(scopes: Scope[], input: {
         issuedOn: new Date().toISOString().slice(0, 10),
       }).returning();
       if (entry.items.length) {
-        await tx.insert(invoiceItems).values(entry.items.map((item) => ({
-          invoiceId: invoice.id,
-          categoryId: item.categoryId,
-          amountCents: item.amountCents,
-        })));
+      await tx.insert(invoiceItems).values(entry.items.map((item) => ({
+        invoiceId: invoice.id,
+        categoryId: (item as { categoryId: string }).categoryId,
+        amountCents: (item as { amountCents: number }).amountCents,
+      })));
       }
       await tx.update(feeAccounts).set({
         balanceCents: account.balanceCents + entry.total_cents,
@@ -412,6 +413,7 @@ export async function createPayment(principal: Principal, scopes: Scope[], input
       recordedBy: principal.userId,
       idempotencyKey,
     }).returning();
+    if (!payment) throw new AppError(500, 'INTERNAL', 'Failed to create payment');
     let remaining = input.amount_cents;
     const allocations = [];
     if (input.allocation_invoice_id) {

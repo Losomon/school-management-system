@@ -13,7 +13,9 @@ import {
   createPaymentSchema,
   reversePaymentSchema,
   paymentListQuery,
+  listQuery,
   allocateUnallocatedPaymentSchema,
+  type ListQuery,
 } from '@hsms/shared';
 import { audit } from '../../middleware/audit';
 import { requirePermission } from '../../middleware/permissions';
@@ -45,7 +47,7 @@ feesRouter.get('/students/:id/statement', requirePermission('fees.view'), valida
 
 feesRouter.get('/fee-categories', requirePermission('fees.view'), validate(feeCategoryListQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listFeeCategories(req.scopes!, q);
     res.json({
       data: result.data,
@@ -76,7 +78,7 @@ feesRouter.patch('/fee-categories/:id', requirePermission('fees.update'), valida
 
 feesRouter.get('/fee-structures', requirePermission('fees.view'), validate(feeStructureListQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listFeeStructures(req.scopes!, q);
     res.json({
       data: result.data,
@@ -119,7 +121,7 @@ feesRouter.post('/invoices/generate', requirePermission('fees.create'), validate
 });
 feesRouter.get('/invoices', requirePermission('fees.view'), validate(invoiceListQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listInvoices(req.scopes!, q);
     res.json({ data: result.data, meta: { request_id: req.requestId, page: q.page, page_size: q.page_size, total: result.total, total_pages: Math.ceil(result.total / q.page_size) } });
   } catch (e) { next(e); }
@@ -148,7 +150,7 @@ feesRouter.post('/payments', requirePermission('payments.create'), validate(crea
 });
 feesRouter.get('/payments', requirePermission('payments.view'), validate(paymentListQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listPayments(req.scopes!, q);
     res.json({ data: result.data, meta: { request_id: req.requestId, page: q.page, page_size: q.page_size, total: result.total, total_pages: Math.ceil(result.total / q.page_size) } });
   } catch (e) { next(e); }
@@ -173,7 +175,7 @@ feesRouter.post('/payments/:id/reverse', requirePermission('payments.reverse'), 
 
 feesRouter.get('/payments/unallocated', requirePermission('payments.view'), validate(listQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await mpesa.listUnallocated(q);
     res.json({ data: result.data, meta: { request_id: req.requestId, page: q.page, page_size: q.page_size, total: result.total, total_pages: Math.ceil(result.total / q.page_size) } });
   } catch (e) { next(e); }

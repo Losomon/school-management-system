@@ -5,6 +5,7 @@ import {
   publishReportFormsSchema,
   reportFormListQuery,
   updateReportRemarksSchema,
+  type ListQuery,
 } from '@hsms/shared';
 import { audit } from '../../middleware/audit';
 import { requirePermission } from '../../middleware/permissions';
@@ -16,7 +17,7 @@ const meta = (req: { requestId?: string }) => ({ request_id: req.requestId });
 
 reportsRouter.get('/', requirePermission('report_forms.view'), validate(reportFormListQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listReportForms(req.scopes!, q);
     res.json({
       data: result.data,

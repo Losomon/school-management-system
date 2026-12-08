@@ -111,6 +111,7 @@ async function reconcileMpesaPayment(accountId: string, normalized: MpesaNormali
       remaining -= amount;
     }
     const [account] = await tx.select().from(feeAccounts).where(eq(feeAccounts.id, accountId)).limit(1);
+    if (!account) throw new AppError(500, 'INTERNAL', 'Fee account not found');
     await tx.update(feeAccounts).set({
       balanceCents: account.balanceCents - (normalized.amountCents - remaining),
       creditCents: account.creditCents + remaining,

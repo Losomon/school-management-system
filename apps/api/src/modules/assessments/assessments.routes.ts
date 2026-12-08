@@ -12,6 +12,7 @@ import {
   updateCompetencySchema,
   updateRubricSchema,
   updateStrandSchema,
+  type ListQuery,
 } from '@hsms/shared';
 import { audit } from '../../middleware/audit';
 import { requirePermission } from '../../middleware/permissions';
@@ -56,7 +57,7 @@ assessmentsRouter.patch('/strands/:id', requirePermission('curriculum.update'), 
 
 assessmentsRouter.get('/competencies', requirePermission('curriculum.view'), validate(listQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listCompetencies(req.scopes!, q);
     res.json({ data: result.data, meta: { request_id: req.requestId, page: q.page, page_size: q.page_size, total: result.total, total_pages: Math.ceil(result.total / q.page_size) } });
   } catch (e) { next(e); }
@@ -78,7 +79,7 @@ assessmentsRouter.patch('/competencies/:id', requirePermission('curriculum.updat
 
 assessmentsRouter.get('/rubrics', requirePermission('rating_scales.view'), validate(listQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listRubrics(req.scopes!, q);
     res.json({ data: result.data, meta: { request_id: req.requestId, page: q.page, page_size: q.page_size, total: result.total, total_pages: Math.ceil(result.total / q.page_size) } });
   } catch (e) { next(e); }
@@ -120,7 +121,7 @@ assessmentsRouter.get('/assessment-targets/:id/results', requirePermission('asse
 });
 assessmentsRouter.put('/assessment-targets/:id/results', requirePermission('assessment_results.update'), validate(idParam, 'params'), validate(submitAssessmentResultsSchema), async (req, res, next) => {
   try {
-    const body = req.body as never;
+    const body = req.body as { results: { learner_id: string }[] };
     const data = await service.submitAssessmentResults(req.params.id!, req.scopes!, req.principal!, body.results);
     await audit(req, { action: 'assessment_results.update', resource: 'assessment_target', resourceId: req.params.id!, newValues: data });
     res.json({ data, meta: meta(req) });

@@ -8,7 +8,7 @@ import {
   schools,
 } from '../../db/schema';
 import type { Principal } from '../../types';
-import { forbidden, notFound } from '../../utils/errors';
+import { AppError, forbidden, notFound } from '../../utils/errors';
 
 async function getDefaultSchool() {
   const [existing] = await db.select({ id: schools.id }).from(schools).limit(1);
@@ -109,6 +109,7 @@ export async function createThread(principal: Principal, input: { subject: strin
       createdBy: principal.userId,
       studentId: input.student_id,
     }).returning();
+    if (!thread) throw new AppError(500, 'INTERNAL', 'Failed to create message thread');
     await tx.insert(messages).values({
       threadId: thread.id,
       senderId: principal.userId,

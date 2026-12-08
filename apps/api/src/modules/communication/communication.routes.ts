@@ -8,6 +8,7 @@ import {
   updateAnnouncementSchema,
   sendNotificationSchema,
   listQuery,
+  type ListQuery,
 } from '@hsms/shared';
 import { audit } from '../../middleware/audit';
 import { requirePermission } from '../../middleware/permissions';
@@ -20,7 +21,7 @@ const meta = (req: { requestId?: string }) => ({ request_id: req.requestId });
 
 communicationRouter.get('/announcements', requirePermission('announcements.view'), validate(announcementListQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await service.listAnnouncements(req.principal!, req.scopes!, q);
     res.json({ data: result.data, meta: { request_id: req.requestId, page: q.page, page_size: q.page_size, total: result.total, total_pages: Math.ceil(result.total / q.page_size) } });
   } catch (e) { next(e); }
@@ -82,7 +83,7 @@ communicationRouter.post('/notifications/send', requirePermission('notifications
 });
 communicationRouter.get('/notifications/deliveries', requirePermission('notifications.view'), validate(listQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as never;
+    const q = req.query as unknown as ListQuery;
     const result = await notificationService.listDeliveries(q);
     res.json({ data: result.data, meta: { request_id: req.requestId, page: q.page, page_size: q.page_size, total: result.total, total_pages: Math.ceil(result.total / q.page_size) } });
   } catch (e) { next(e); }

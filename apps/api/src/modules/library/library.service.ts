@@ -139,6 +139,7 @@ export async function returnLoan(id: string, scopes: Scope[], lost = false) {
     }).where(eq(libraryLoans.id, id)).returning();
     if (!lost) {
       const [book] = await tx.select().from(books).where(eq(books.id, loan.bookId)).limit(1);
+      if (!book) throw new AppError(500, 'INTERNAL', 'Book not found');
       await tx.update(books).set({ availableCopies: book.availableCopies + 1 }).where(eq(books.id, loan.bookId));
     }
     return row!;
