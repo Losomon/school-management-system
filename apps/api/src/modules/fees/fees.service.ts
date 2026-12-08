@@ -23,6 +23,8 @@ import {
 import { AppError, forbidden, notFound } from '../../utils/errors';
 import type { Principal } from '../../types';
 
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 function assertFeeScope(scopes: Scope[]) {
   if (!scopes.includes('FINANCE') && !scopes.includes('SCHOOL') && !scopes.includes('SYSTEM')) {
     throw forbidden('Fee changes require finance, school, or system scope');
@@ -157,7 +159,7 @@ export async function createFeeStructure(scopes: Scope[], input: {
   });
 }
 
-async function getFeeStructureFromTx(tx: any, id: string) {
+async function getFeeStructureFromTx(tx: Tx, id: string) {
   const [structure] = await tx.select().from(feeStructures).where(eq(feeStructures.id, id)).limit(1);
   const items = await tx.select().from(feeStructureItems).where(eq(feeStructureItems.structureId, id));
   return { ...structure, items };
@@ -308,11 +310,11 @@ export async function generateInvoices(scopes: Scope[], input: {
   if (input.dry_run) return preview;
 
   return db.transaction(async (tx) => {
-    const generated = [];
+    const generated: { id: string; invoiceNo: string }[] = [];
     for (const entry of preview) {
       let [account] = await tx.select().from(feeAccounts).where(eq(feeAccounts.studentId, entry.student_id)).limit(1);
       if (!account) [account] = await tx.insert(feeAccounts).values({ studentId: entry.student_id }).returning();
-      if (!account) throw new AppError(500, 'INTERNAL', 'Fee account not found');
+      if (!account) throw new AppError(500, 'INTERNAL_ERROR', 'Fee account not found');
       const invoiceNo = `INV-${Date.now()}-${generated.length + 1}`;
       const [invoice] = await tx.insert(invoices).values({
         invoiceNo,
@@ -321,6 +323,7 @@ export async function generateInvoices(scopes: Scope[], input: {
         totalCents: entry.total_cents,
         issuedOn: new Date().toISOString().slice(0, 10),
       }).returning();
+      if (!invoice) throw new AppError(500, 'INTERNAL_ERROR', 'Failed to create invoice');
       if (entry.items.length) {
       await tx.insert(invoiceItems).values(entry.items.map((item) => ({
         invoiceId: invoice.id,
@@ -413,7 +416,7 @@ export async function createPayment(principal: Principal, scopes: Scope[], input
       recordedBy: principal.userId,
       idempotencyKey,
     }).returning();
-    if (!payment) throw new AppError(500, 'INTERNAL', 'Failed to create payment');
+    if (!payment) throw new AppError(500, 'INTERNAL_ERROR', 'Failed to create payment');
     let remaining = input.amount_cents;
     const allocations = [];
     if (input.allocation_invoice_id) {

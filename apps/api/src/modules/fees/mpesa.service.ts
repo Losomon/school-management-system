@@ -94,6 +94,7 @@ async function reconcileMpesaPayment(accountId: string, normalized: MpesaNormali
       receivedOn: new Date().toISOString().slice(0, 10),
       status: 'posted',
     }).returning();
+    if (!payment) throw new AppError(500, 'INTERNAL_ERROR', 'Failed to create mpesa payment');
     let remaining = normalized.amountCents;
     const openInvoices = await tx.select().from(invoices)
       .where(and(eq(invoices.feeAccountId, accountId), eq(invoices.status, 'open')))
@@ -111,7 +112,7 @@ async function reconcileMpesaPayment(accountId: string, normalized: MpesaNormali
       remaining -= amount;
     }
     const [account] = await tx.select().from(feeAccounts).where(eq(feeAccounts.id, accountId)).limit(1);
-    if (!account) throw new AppError(500, 'INTERNAL', 'Fee account not found');
+    if (!account) throw new AppError(500, 'INTERNAL_ERROR', 'Fee account not found');
     await tx.update(feeAccounts).set({
       balanceCents: account.balanceCents - (normalized.amountCents - remaining),
       creditCents: account.creditCents + remaining,

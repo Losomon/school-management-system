@@ -237,7 +237,7 @@ describe('AuthZ Test Matrix', () => {
     });
 
     it('SCHOOL_ADMIN should have grants defined (not empty)', () => {
-      const _grants = DEFAULT_ROLE_GRANTS.SCHOOL_ADMIN ?? [];
+      expect(DEFAULT_ROLE_GRANTS.SCHOOL_ADMIN ?? []).toEqual([]);
       // SCHOOL_ADMIN is not explicitly defined, so it should be empty (deny by default)
       // This is intentional - new roles must be explicitly configured
     });

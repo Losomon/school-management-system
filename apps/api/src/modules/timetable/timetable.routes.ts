@@ -3,7 +3,6 @@ import {
   createTimetableEntrySchema,
   createTimetablePeriodSchema,
   createTimetableRoomSchema,
-  idParam,
   listQuery,
 } from '@hsms/shared';
 import { audit } from '../../middleware/audit';

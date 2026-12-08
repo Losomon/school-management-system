@@ -29,13 +29,12 @@ integration('user and role management (PostgreSQL integration)', () => {
   });
 
   it('creates, updates, lists, and deactivates a user and manages a custom role', async () => {
-    const [role] = await roleService.create(`integration-${suffix}`, 'integration fixture');
+    const role = await roleService.create(`integration-${suffix}`, 'integration fixture');
     roleId = role.id;
 
     const created = await service.create(actor, {
       full_name: `Integration User ${suffix}`,
       email: `integration-${suffix}@example.test`,
-      phone: null,
       roles: [role.name],
     });
     userId = created.user.id;
@@ -51,7 +50,7 @@ integration('user and role management (PostgreSQL integration)', () => {
 
     await service.setStatus(actor, userId, 'inactive');
     expect((await db.select({ status: users.status }).from(users).where(eq(users.id, userId)))[0]?.status).toBe('inactive');
-    await db.delete(roles).where(eq(roles.id, roleId));
+    await db.delete(roles).where(eq(roles.id, roleId!));
     roleId = undefined;
   });
 });

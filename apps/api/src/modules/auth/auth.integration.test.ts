@@ -322,8 +322,7 @@ describe('Auth Integration Tests (DB-backed)', () => {
         .expect(200);
 
       // Get token from DB (in real app this would be emailed)
-      const [_user] = await db.select().from(users).where(eq(users.email, TEST_USER.email)).limit(1);
-      
+
       // We can't easily test the token since it's hashed, but we can verify the flow
       // For this test, we'll just verify the endpoint rejects invalid tokens
       const res = await request(app)

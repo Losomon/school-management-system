@@ -109,7 +109,7 @@ export async function createThread(principal: Principal, input: { subject: strin
       createdBy: principal.userId,
       studentId: input.student_id,
     }).returning();
-    if (!thread) throw new AppError(500, 'INTERNAL', 'Failed to create message thread');
+    if (!thread) throw new AppError(500, 'INTERNAL_ERROR', 'Failed to create message thread');
     await tx.insert(messages).values({
       threadId: thread.id,
       senderId: principal.userId,

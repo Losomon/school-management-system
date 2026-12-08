@@ -7,7 +7,7 @@ import {
   timetablePeriods,
   timetableRooms,
 } from '../../db/schema';
-import { AppError, forbidden, notFound } from '../../utils/errors';
+import { AppError, forbidden } from '../../utils/errors';
 
 function assertTimetableScope(scopes: Scope[]) {
   if (!scopes.includes('SCHOOL') && !scopes.includes('ACADEMIC') && !scopes.includes('ASSIGNED_CLASSES')) {

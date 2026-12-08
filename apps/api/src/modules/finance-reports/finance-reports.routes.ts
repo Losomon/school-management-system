@@ -25,7 +25,7 @@ financeReportsRouter.get('/summary', requirePermission('finance_reports.view'), 
 });
 financeReportsRouter.get('/collections', requirePermission('finance_reports.view'), validate(financialReportQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as unknown as { format?: 'json' | 'csv' };
+    const q = req.query as unknown as { from?: string; to?: string; term_id?: string; format?: 'json' | 'csv' };
     const data = await service.collections(req.scopes!, q);
     if (q.format === 'csv') {
       res.type('text/csv').send(csvForRows(data));
@@ -36,7 +36,7 @@ financeReportsRouter.get('/collections', requirePermission('finance_reports.view
 });
 financeReportsRouter.get('/defaulters', requirePermission('finance_reports.view'), validate(financialReportQuery, 'query'), async (req, res, next) => {
   try {
-    const q = req.query as unknown as { format?: 'json' | 'csv' };
+    const q = req.query as unknown as { from?: string; to?: string; term_id?: string; format?: 'json' | 'csv' };
     const data = await service.defaulters(req.scopes!, q);
     if (q.format === 'csv') {
       res.type('text/csv').send(csvForRows(data));

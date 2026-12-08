@@ -113,7 +113,6 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
     ...all('SCHOOL', 'inventory'),
     ...all('SCHOOL', 'dormitories', 'rooms', 'beds', 'boarding_attendance'),
     ...all('SCHOOL', 'vehicles', 'drivers', 'routes'),
-    ...all('SCHOOL', 'medical'),
     ...all('SCHOOL', 'discipline'),
     ...all('SCHOOL', 'timetable'),
     ...all('SCHOOL', 'announcements', 'messages'),

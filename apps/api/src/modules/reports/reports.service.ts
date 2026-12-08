@@ -9,7 +9,7 @@ import {
   reportTemplates,
   students,
 } from '../../db/schema';
-import { AppError, forbidden, notFound } from '../../utils/errors';
+import { forbidden, notFound } from '../../utils/errors';
 
 function assertReportScope(scopes: Scope[]) {
   if (!scopes.includes('SCHOOL') && !scopes.includes('ACADEMIC') && !scopes.includes('CLASS')) {

@@ -13,7 +13,6 @@ import {
   schools,
   strands,
   students,
-  subStrands,
 } from '../../db/schema';
 import type { Principal } from '../../types';
 import { AppError, forbidden, notFound } from '../../utils/errors';
@@ -264,7 +263,7 @@ export async function submitAssessmentResults(targetId: string, scopes: Scope[],
           enteredBy: principal.userId,
         },
       }).returning();
-      if (!row) throw new AppError(500, 'INTERNAL', 'Failed to save assessment result');
+      if (!row) throw new AppError(500, 'INTERNAL_ERROR', 'Failed to save assessment result');
       if (input.rubric?.length) {
         await tx.delete(rubricResults).where(eq(rubricResults.resultId, row.id));
         await tx.insert(rubricResults).values(input.rubric.map((r) => ({

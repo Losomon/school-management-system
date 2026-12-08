@@ -107,7 +107,7 @@ export async function addInventoryMovement(principal: Principal, scopes: Scope[]
       recordedBy: principal.userId,
     }).returning();
     await tx.update(inventoryItems).set({ quantity: nextQuantity }).where(eq(inventoryItems.id, itemId));
-    return movement;
+    return movement!;
   });
 }
 
