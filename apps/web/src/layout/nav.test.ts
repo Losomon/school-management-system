@@ -5,12 +5,19 @@ describe('visibleNav', () => {
   it('always shows the dashboard and hides everything else without permissions', () => {
     expect(visibleNav({}).map((i) => i.label)).toEqual(['Dashboard']);
   });
+  it('shows admin screens only with the matching permission', () => {
+    const labels = visibleNav({ 'users.view': ['SYSTEM'], 'audit_logs.view': ['SYSTEM'] }).map(
+      (i) => i.label,
+    );
+    expect(labels).toEqual(['Dashboard', 'Users', 'Audit log']);
+  });
   it('shows only the modules a role can use', () => {
     const labels = visibleNav({ 'fees.view': ['FINANCE'], 'students.view': ['SCHOOL'] }).map(
       (i) => i.label,
     );
     expect(labels).toContain('Finance');
     expect(labels).toContain('Learners');
-    expect(labels).not.toContain('Settings');
+    expect(labels).not.toContain('Users');
+    expect(labels).not.toContain('Audit log');
   });
 });

@@ -9,7 +9,7 @@ import type { Scope } from './scopes';
 const CRUD = ['view', 'create', 'update', 'delete'] as const;
 
 const R = {
-  students: [...CRUD, 'export', 'approve'],
+  students: [...CRUD, 'export', 'approve', 'transfer'],
   academic: [...CRUD],
   classes: [...CRUD],
   subjects: [...CRUD],
@@ -19,7 +19,8 @@ const R = {
   marks: ['view', 'create', 'update', 'export'],
   results: ['view', 'publish', 'export'],
   fees: [...CRUD],
-  payments: ['view', 'create', 'update'],
+  payments: ['view', 'create', 'update', 'reverse'],
+  adjustments: ['view', 'create', 'approve'], // waivers, bursaries, scholarships
   receipts: ['view', 'create', 'export'],
   finance_reports: ['view', 'export'],
   announcements: [...CRUD, 'publish'],
@@ -32,12 +33,23 @@ const R = {
   rooms: ['view', 'create', 'update'],
   beds: ['view', 'create', 'update'],
   boarding_attendance: ['view', 'create', 'update'],
-  medical: ['view', 'create', 'update', 'export'],
+  medical: ['view', 'create', 'update', 'export', 'breakglass'], // breakglass: audited emergency access with a reason
   discipline: [...CRUD, 'export'],
   vehicles: [...CRUD],
   drivers: ['view', 'create', 'update'],
   routes: [...CRUD],
   inventory: [...CRUD, 'export'],
+  guardians: [...CRUD],
+  staff: [...CRUD, 'export'],
+  timetable: [...CRUD],
+  assignments: [...CRUD, 'submit', 'grade'],
+  calendar: [...CRUD],
+  documents: ['view', 'create', 'delete'],
+  houses: [...CRUD, 'award'],
+  exeats: ['view', 'create', 'approve'],
+  dashboard: ['view'],
+  reports: ['view', 'export'],
+  backups: ['view', 'create'],
   users: [...CRUD],
   roles: [...CRUD],
   permissions: ['view', 'update'],
@@ -89,6 +101,7 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
   // Technical control. Deliberately NO medical, finance data, or learner assessment access.
   SUPER_ADMIN: [
     ...all('SYSTEM', 'users', 'roles', 'settings', 'permissions'),
+    ...grant('SYSTEM', 'backups.view', 'backups.create', 'dashboard.view'),
     ...grant('SYSTEM', 'audit_logs.view'),
   ],
 
@@ -100,6 +113,10 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
       'results.view',
       'results.publish',
       'finance_reports.view',
+      'adjustments.view',
+      'adjustments.approve',
+      'dashboard.view',
+      'reports.view',
       'discipline.view',
       'announcements.view',
       'announcements.create',
@@ -174,12 +191,13 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
 
   ACCOUNTANT: [
     ...all('FINANCE', 'fees', 'payments', 'receipts', 'finance_reports', 'expenses', 'budgets'),
+    ...grant('FINANCE', 'adjustments.view', 'adjustments.create', 'dashboard.view'),
     ...grant('SCHOOL', 'students.view'), // minimal learner info only (name, adm no, class)
   ],
 
   ADMISSIONS_OFFICER: [
     ...all('SCHOOL', 'applications'),
-    ...grant('SCHOOL', 'students.view', 'students.create', 'students.update'),
+    ...grant('SCHOOL', 'students.view', 'students.create', 'students.update', 'students.transfer'),
   ],
 
   WEBSITE_EDITOR: [...all('PUBLIC', 'website'), ...grant('PUBLIC', 'contact_messages.view')],

@@ -12,15 +12,14 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
-  MFA_ENCRYPTION_KEY: z.string().min(32).optional(),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  WEB_URL: z.string().url().default('http://localhost:5173'),
+  MAIL_FROM: z.string().default('School System <no-reply@school.local>'),
+  BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(7),
   SEED_ADMIN_EMAIL: z.string().email().default('admin@school.local'),
   SEED_ADMIN_PASSWORD: z.string().min(12).default('ChangeMe!12345'),
-  RESEND_API_KEY: z.string().optional(),
-  MAIL_FROM: z.string().default('HSMS <no-reply@example.com>'),
-  WEB_ORIGIN: z.string().url().default('http://localhost:5173'),
 });
 
 const parsed = schema.safeParse(process.env);

@@ -39,6 +39,7 @@ export const loadPrincipal: PrincipalLoader = async (userId) => {
     name: user.fullName,
     email: user.email,
     roles: roleRows.map((r) => r.name),
+    mustChangePassword: user.mustChangePassword,
     permissions: perms,
   };
   return principal;

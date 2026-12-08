@@ -2,19 +2,8 @@ import type { ReactNode } from 'react';
 import type { PermissionKey } from '@hsms/shared';
 import { useAuth } from '../lib/auth';
 
-interface CanProps {
-  children: ReactNode;
-  permission?: PermissionKey;
-  anyOf?: PermissionKey[];
-}
-
 /** Hides UI the user cannot use. Convenience only; never a security boundary. */
-export function Can({ permission, anyOf, children }: CanProps) {
+export function Can({ permission, children }: { permission: PermissionKey; children: ReactNode }) {
   const { can } = useAuth();
-  const hasPermission = permission
-    ? can(permission)
-    : anyOf
-      ? anyOf.some((p) => can(p))
-      : true;
-  return hasPermission ? <>{children}</> : null;
+  return can(permission) ? <>{children}</> : null;
 }

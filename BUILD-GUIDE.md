@@ -11,13 +11,14 @@ The monorepo in this folder was built and checked on creation:
 | Check | Result |
 |---|---|
 | `pnpm typecheck` (shared, api, web) | Pass |
-| `pnpm test` | 23 tests pass (shared 9, api 12, web 2) |
+| `pnpm test` | 167 tests pass (shared 17, api 147, web 3). API tests include DB-backed integration tests that run the real migrations in an in-process PostgreSQL (PGlite), no Docker needed |
 | `pnpm lint` | Pass (0 warnings) |
 | `pnpm build` | API bundle and web bundle build |
 | Built API started and called | `GET /api/v1/health` → 200; `GET /api/v1/students` without token → 401 |
+| Migrations | `0000` (identity, audit, academic skeleton) and `0001` (password resets) apply cleanly in the test database |
 | Initial migration generated | `apps/api/drizzle/0000_*.sql` (11 tables) |
 
-**Not verified here (no Docker/Postgres in the build environment):** applying the migration, `db:seed`, and a real login against PostgreSQL. Do these first on your machine (§3). Login/refresh logic is written but only wiring-level tested.
+**Not verified here:** running against a real PostgreSQL server via Docker Compose (the tests use PGlite, which is real PostgreSQL compiled to WebAssembly, so behaviour should match), real email delivery (only a console mailer exists), and the web screens in a browser (they type-check, build and their navigation logic is unit-tested, but nobody has clicked through them). Do §3 first on your machine.
 
 ### What is implemented
 
@@ -28,8 +29,12 @@ The monorepo in this folder was built and checked on creation:
   - Auth: login (bcrypt cost 12, lockout after 5 failures/15 min, timing-equalised unknown user), 15-min access JWT, rotating refresh tokens in an httpOnly cookie with reuse detection, logout, login rate limit, CSRF header check on cookie endpoints.
   - RBAC: `authenticate` loads *current* permissions from the DB on every request; `requirePermission()` is deny-by-default and exposes granted scopes.
   - Audit logging helper, `GET /me`, `GET /health`, `GET /health/ready`, and a reference `GET /students` route showing the module pattern.
+  - **Password flows:** change password (signs out other devices), forgot/reset password (hashed single-use 30-minute tokens, same response for known and unknown accounts, rate limited), forced change for temporary passwords (enforced by the API, not just the UI).
+  - **User admin:** list/search, create (one-time temporary password), edit, activate/deactivate (kills sessions immediately), admin password reset, role assignment. Guards: no self-deactivation, last Super Admin protected, only a Super Admin can grant SUPER_ADMIN.
+  - **Role admin:** list with counts, view grants, edit a role's permissions and scopes (applies on the next request), create custom roles; Super Admin role is code-managed to prevent lock-out. Permission catalogue endpoint.
+  - **Audit log viewer API:** filter by user, action, resource, date; old/new values; secrets never stored.
   - DB schema + migration for identity/RBAC/audit and a minimal academic skeleton; seed script (permissions, roles, default grants, first Super Admin).
-- **`apps/web` (React + Vite + Tailwind):** login, silent session restore, permission-driven sidebar, mobile drawer, `<Can>` component, placeholder pages for every module.
+- **`apps/web` (React + Vite + Tailwind):** login, forgot/reset/change password (including the forced-change screen), silent session restore, permission-driven sidebar, mobile drawer, `<Can>` component, **Users**, **Roles & permissions** (checkbox matrix with scope selector) and **Audit log** screens, small UI kit (Button, Field, Modal, Alert, Badge, Pager), placeholder pages for modules not built yet.
 - **`docs/`:** all specifications plus this guide and ADRs.
 
 ---
@@ -106,7 +111,7 @@ Verify it works end to end:
 2. You should see the dashboard and only Dashboard + Settings in the sidebar (Super Admin has no learner/finance access by design).
 3. `curl localhost:4000/api/v1/health/ready` → `{"status":"ready"}`.
 4. Run `pnpm test`. All green.
-5. Change the seeded admin password straight away (change-password endpoint is task P0-2 below).
+5. The first sign-in forces you to choose a new password. Then try: Users → Add user (note the one-time temporary password), Roles & permissions, Audit log.
 
 If `db:migrate` or `db:seed` fails, fix that before building anything else. Those two commands are the part this scaffold could not run for you.
 
@@ -118,8 +123,8 @@ If `db:migrate` or `db:seed` fails, fix that before building anything else. Thos
 
 | Area | Missing | Spec |
 |---|---|---|
-| Auth completion | forgot/reset/change password, 2FA (TOTP/OTP), account activation (parents), forced password change screen | API §2, SECURITY §4 |
-| Admin | users CRUD, roles and permission editor, audit-log viewer, settings | API §2, UI §5.13 |
+| Auth completion | 2FA (TOTP/OTP), parent account activation links, mail provider adapter | API §2, SECURITY §4 |
+| Admin | school settings screen, backups (users, roles, permissions and audit viewer are done) | API §2, UI §5.13 |
 | Academic setup | school profile, years/terms, school levels & grades, streams, pathways, departments, learning areas, strands, outcomes, class allocation | CBC §8, DB §3.2 |
 | Learners & people | learners, guardians, staff, enrolments, imports, documents, promotion | DB §3.3 |
 | Attendance | sessions + records, reports, absence notifications | DB §3.4 |
@@ -131,27 +136,27 @@ If `db:migrate` or `db:seed` fails, fix that before building anything else. Thos
 | Public website | CMS pages, news, gallery, events, contact form | Addendum §2 |
 | Later modules | timetable, assignments, discipline, boarding, houses, medical, library, transport, inventory | Roadmap §7–8 |
 | Platform | background jobs (BullMQ), file storage (S3/R2), PDF service, email/SMS adapters, backups | SECURITY §6, §13 |
-| Frontend foundation | design system components (DataTable, forms, dialogs, toasts), data fetching layer (TanStack Query), route guards per permission, i18n setup | UI §4.1, §6 |
-| Testing | DB-backed integration tests, generated authorisation matrix, Playwright E2E | TESTING §7–8 |
+| Frontend foundation | DataTable, toasts, error boundary, data fetching layer (TanStack Query), per-route permission guards, i18n setup | UI §4.1, §6 |
+| Testing | CI run against Docker Postgres, extend the authorisation matrix per route, Playwright E2E | TESTING §7–8 |
 | DevOps | CI DB job, staging/production deploy, monitoring, backups | DEPLOYMENT, SECURITY §13 |
 
-### 4.2 Documentation gaps and inconsistencies (fix before coding the affected module)
+### 4.2 Documentation gaps and inconsistencies
 
-| # | Issue | Fix |
+| # | Issue | Status |
 |---|---|---|
-| D1 | **Permission naming differs.** `PERMISSIONS.md` uses `students.view`; `API-SPECIFICATION.md` uses `students.read`/`marks.enter`/`fees.payment.record`. The code follows `PERMISSIONS.md`. | Update the API spec's Permission columns to the `PERMISSIONS.md` names (or the reverse). One catalogue only: `packages/shared/src/permissions.ts` is the source of truth. |
-| D2 | **Role lists differ.** `USER-ROLES.md` has School Admin, ICT Admin, Inventory Officer, Guest; the CBC docs add CBC Coordinator, Admissions Officer, Website Editor. The code includes all. | Add the three CBC roles to `USER-ROLES.md`; decide whether School Admin and Super Admin are both needed. |
-| D3 | **`DATABASE-DESIGN.md` is still marks/grade based** (`marks`, `grading_scales`, `report_cards`). CBC uses levels, strands, competencies. | Replace §3.5 with `CBC-SPECIFICATION.md` §8; add admissions, expenses, website tables (Addendum §11). |
-| D4 | **`USER-FLOWS.md` flows 5–6** describe marks/positions. | Replace with CBC workflow (CBC §10, Addendum §5). Add flows for online application and expense approval. |
-| D5 | **`API-SPECIFICATION.md` §6** is marks/report-card based. | Rewrite for assessment targets, results, reviews, report forms; add `/public/*`, `/applications`, `/expenses`, `/website/*`. |
-| D6 | **`UI-UX-SPECIFICATION.md`** lacks level-picker entry, progress profile, competency screens, public-site layouts, application wizard, CMS. | Add per Addendum §11. |
-| D7 | **`SECURITY.md`** lacks public-form, applicant-data and photo-consent controls. | Add Addendum §8. |
-| D8 | **`TESTING.md`** E2E list lacks admissions, review chain, public-site SEO/accessibility. | Add per Addendum §11. |
-| D9 | **`ROADMAP.md`** phases don't reflect the principal's priority order. | Apply Addendum §9. |
-| D10 | **`DEPLOYMENT.md`** omits Redis/worker, public-site hosting, cookie/domain requirements, backups of object storage. | See §7 below and update it. |
-| D11 | **Terminology:** UI should say "learner"/"assessment"; DB/API use `student`/`mark` in places. | Decide once. Recommendation: keep `student` in code and DB, show "Learner" in the UI via i18n strings. |
-| D12 | **`REQUIREMENTS.md` numbering** has overlapping FR ranges across versions. | Treat `REQUIREMENTS.md` FR ids as the only source; renumber SRS items. |
-| D13 | **Unknowns from the school** (grade levels, report form, assessment weighting, ranking, day/boarding). | Resolve with the Principal using Addendum §10. Build to the defaults meanwhile. |
+| D1 | Permission names differed between `PERMISSIONS.md` and the API spec | **Done.** API spec uses catalogue keys; missing resources added to the catalogue; a test (`docs-sync.test.ts`) now fails if the spec names an unknown permission |
+| D2 | Role lists differed; CBC roles missing | **Done.** `USER-ROLES.md` now has CBC Coordinator, Admissions Officer, Website Editor |
+| D3 | `DATABASE-DESIGN.md` was marks-based | **Done.** §3.5 is the CBC design; admissions, expenses and website tables added; ERD updated |
+| D4 | `USER-FLOWS.md` flows 5–6 were marks-based | **Done.** CBC flows, plus online application and expense approval |
+| D5 | API spec assessment section was marks-based | **Done.** CBC curriculum, assessment, review, progress, report forms, admissions, expenses, website and public endpoints |
+| D6 | UI spec lacked CBC screens and public site | **Done.** §5.14–5.23 |
+| D7 | Security lacked public-form, applicant-data and photo-consent controls | **Done.** §10A |
+| D8 | Testing lacked CBC, admissions and public-site cases | **Done** |
+| D9 | Roadmap did not follow the principal's priority order | **Done** (revised-priority note, CBC sprints S5–S6, new Phase 3/4 items) |
+| D10 | Deployment omitted Redis/worker, cookie rules, backups of files | **Done** |
+| D11 | Terminology (learner vs student, assessment vs marks) | Decided: code and DB use `student`; the UI says "Learner" via i18n strings |
+| D12 | `REQUIREMENTS.md` numbering overlaps across versions | **Open.** Treat `REQUIREMENTS.md` ids as the only source; renumber SRS items |
+| D13 | Unknowns from the school (grade levels, report form, weighting, ranking, day/boarding) | **Open.** Resolve with the Principal using Addendum §10; build to the defaults meanwhile |
 
 ---
 
@@ -161,18 +166,20 @@ Each step lists the work and its "done" test. Do them in order; don't start a st
 
 ### Phase 0 — Finish the foundation (≈ 1–2 weeks)
 
-| ID | Task | Done when |
+| ID | Task | Status |
 |---|---|---|
-| P0-1 | Apply migration and seed on your machine (§3). | You can log in as the seeded admin. |
-| P0-2 | `POST /auth/change-password` + forced-change screen when `must_change_password`. | Seeded admin is forced to set a new password. |
-| P0-3 | Forgot/reset password (hashed single-use token, 30 min, generic responses). Email via a mail adapter (use Mailpit locally). | Reset email works; token reuse fails. |
-| P0-4 | Users + roles admin: list/create/deactivate users, assign roles, role→permission editor, audit on each change. | Super Admin creates a teacher and assigns a role; change appears in audit log. |
-| P0-5 | Audit-log viewer (`audit_logs.view`). | Filter by user/action/date. |
-| P0-6 | DB-backed integration tests: spin a test DB (CI service already defined), run migrations, test login, lockout, refresh rotation and reuse revocation. | CI runs them green. |
-| P0-7 | Generated authorisation test: for every route × role, assert allowed/forbidden from `DEFAULT_ROLE_GRANTS`. | Adding a route without a guard fails the test. |
-| P0-8 | Web: TanStack Query, shared UI components (Button, Input, DataTable, Dialog, Toast, EmptyState, Skeleton), error boundary, 401 handling. | Login + one list page use them. |
-| P0-9 | Husky + lint-staged, Dependabot, secret scanning. | Commit hooks run. |
-| P0-10 | Deploy staging (§7) and verify login in the cloud. | Staging URL works over HTTPS. |
+| P0-1 | Apply migrations and seed on your machine (§3). | **You do this.** Not run against Docker Postgres here |
+| P0-2 | Change password + forced-change screen | **Built and tested** |
+| P0-3 | Forgot/reset password | **Built and tested.** Needs a real mail provider: implement `Mailer` in `apps/api/src/utils/mailer.ts` and call `setMailer()` in `server.ts` (Resend/Postmark/SES). Until then the reset link prints to the API console in development |
+| P0-4 | Users + roles admin | **Built and tested** (API and screens) |
+| P0-5 | Audit-log viewer | **Built and tested** |
+| P0-6 | DB-backed integration tests | **Built.** PGlite + real migrations; auth, admin and matrix suites. Still to add: run the same suites against Docker Postgres in CI (service already defined) |
+| P0-7 | Generated authorisation matrix | **Built** for the current routes (`authz-matrix.int.test.ts`). **Add each new route to its `ROUTES` list** |
+| P0-8 | Web foundation: TanStack Query, DataTable, toasts, error boundary | **Partly done** (UI kit exists; data fetching is plain `fetch` hooks). Add TanStack Query and a DataTable component before the first big module |
+| P0-9 | Husky + lint-staged, Dependabot, secret scanning | Open |
+| P0-10 | Deploy staging (§7) and verify login in the cloud | Open |
+| P0-11 | Two-factor authentication (TOTP) for Super Admin, Principal, Bursar, Academic Admin | Open. Schema columns exist (`twofa_enabled`, `twofa_secret_enc`); endpoints stubbed in a TODO |
+| P0-12 | Browser walkthrough and Playwright smoke test of the new screens | Open. Nobody has clicked through the UI yet |
 
 **Exit:** a user logs in, sees a menu limited by role, every request is logged and permission-checked, staging is live.
 
@@ -306,8 +313,8 @@ Before production: complete `SECURITY.md` §16 and `DEPLOYMENT.md` §12 checklis
 | 1 | Create the Git repo, push this folder, run §3, confirm login works. Fix anything that fails. |
 | 2 | Open the Principal meeting list (Addendum §10). Ask for the real report form and assessment calendar. |
 | 3 | Resolve doc inconsistencies D1–D3 (permission names, roles, CBC database design). |
-| 4 | P0-2 and P0-3 (change/reset password). |
-| 5 | P0-4 start (users and roles admin). Create issues for every row in §5 so progress is visible. |
+| 4 | Connect a mail provider (P0-3) and click through the new screens in a browser; fix what feels wrong (P0-12). |
+| 5 | Deploy staging (P0-10) and start 2FA (P0-11). Create issues for every row in §5 so progress is visible. |
 
 ---
 

@@ -1,6 +1,6 @@
 import { LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { visibleNav } from './nav';
 
@@ -50,6 +50,12 @@ export default function AppShell() {
           <div className="text-sm text-slate-600">
             {user?.name} · <span className="text-slate-500">{user?.roles.join(', ')}</span>
           </div>
+          <Link
+            to="/change-password"
+            className="ml-auto mr-2 rounded-md px-2 py-1 text-sm text-slate-700 hover:bg-slate-100"
+          >
+            Change password
+          </Link>
           <button
             onClick={() => void logout()}
             className="flex items-center gap-1 rounded-md px-2 py-1 text-sm text-slate-700 hover:bg-slate-100"

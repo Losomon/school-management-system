@@ -13,10 +13,10 @@ The system holds children's personal data, health and disciplinary records, and 
 
 | Class | Examples | Handling |
 |---|---|---|
-| **Restricted** | Medical records, discipline records, national IDs, passwords, 2FA secrets | Encrypted fields, strict roles, access audited |
+| **Restricted** | Medical records, discipline records, national IDs, applicant documents, passwords, 2FA secrets | Encrypted fields, strict roles, access audited |
 | **Confidential** | Student bio data, guardian contacts, marks (unpublished), fees, staff HR data | RBAC + scope, export logged |
 | **Internal** | Timetables, inventory, announcements | Authenticated access |
-| **Public** | School name, logo, public notices | No auth |
+| **Public** | School name, logo, published pages, news, consented gallery photos, public events | No auth; published and whitelisted fields only |
 
 ## 3. Threat Model (STRIDE summary)
 
@@ -125,6 +125,21 @@ Never log passwords, tokens, full national IDs or medical content. Alerts: repea
 
 *Validate legal specifics with a qualified Kenyan data-protection adviser before go-live.*
 
+## 10A. Public Website, Online Admissions and Photo Consent
+
+| Risk | Control |
+|---|---|
+| Photos of children on the public gallery | Written guardian consent captured at admission; per-learner consent flag; gallery items cannot be published unless `consent_confirmed`; no full names beside photos; removal on request |
+| Applicant personal data (birth certificate, ID, photos) | Private storage, access limited to admissions roles, retention limit for unsuccessful applications (delete after the configured period unless consent says otherwise), privacy notice and consent checkbox on the form |
+| Bots and spam on public forms | Rate limiting, CAPTCHA, honeypot field, email/SMS verification of the applicant contact |
+| Malicious uploads on public forms | MIME and magic-byte checks, size limits, virus scan, no public URLs, randomised filenames |
+| Public API leaking internal data | Separate `/public/*` routes: read-only, published records only, explicit field whitelists, no authenticated data |
+| Contact-form abuse and scraping | Server-side validation, no staff emails exposed, spam status in the inbox |
+| Website defacement | Separate `WEBSITE_EDITOR` role, publish permission, audit log of every content change, review step for sensitive pages |
+| Rich text XSS | Sanitise HTML on save and render (DOMPurify), strict CSP |
+| Assessment disclosure | Parents and learners only see published results; enforced in SQL and tested (TESTING.md) |
+| Expense fraud | Recorder cannot approve own expense; threshold approvals; attachments required above a limit; audit on every change |
+
 ## 11. Child-Safety Considerations
 - Parent contact details visible only to staff who need them.
 - No public student pages, no photos in notifications by default.
@@ -169,3 +184,6 @@ Severity levels: S1 data breach/outage in term time; S2 partial outage or securi
 - [ ] Privacy notice and consent text approved by the school
 - [ ] Incident contacts and runbooks distributed
 - [ ] Penetration test findings closed
+- [ ] Public forms protected (CAPTCHA, rate limits, upload scanning)
+- [ ] Photo consent process in place before gallery goes live
+- [ ] Applicant data retention job configured

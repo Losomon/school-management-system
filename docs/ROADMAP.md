@@ -40,13 +40,15 @@ gantt
 | 4 | Additional modules | 8–10 wks | Library, transport, medical, inventory |
 | 5 | Integrations & scale | 8–10 wks | M-Pesa, SMS, PWA, analytics |
 
+> **Revised priority (Principal's brief):** CBC academics → parent and learner portal → finance (then expenses and M-Pesa) → principal dashboard (grows with each module) → public website and online admissions → optional modules. See `PRINCIPAL-BRIEF-ADDENDUM.md` §9. Phase 1 uses the CBC requirements (FR-200–226, FR-260–264); the marks-based FR-030–040 apply only if the school enables marks mode.
+
 > **Scope decision:** the SRS placed finance in Phase 2, and REQUIREMENTS.md includes fees in the MVP. This roadmap treats MVP = Phases 1 + 2 together, but delivers them sequentially so academic features can be piloted first.
 
 ## 3. Phase 0: Foundations (Weeks 0–3)
 
 | Task | Deliverable |
 |---|---|
-| Prepare working requirements baseline (see `PRINCIPAL-CONSULTATION-CONFIRMED.md`); obtain actual school records and approvals | Reviewable MVP scope; school-specific sign-off remains a release gate |
+| Confirm requirements with the pilot school; settle open questions (grading model, day/boarding, SMS budget) | Signed-off MVP scope |
 | Monorepo setup (pnpm workspaces), TypeScript, ESLint, Prettier, Husky | Repo |
 | CI pipeline (lint, test, build), preview deploys | Green pipeline |
 | Docker Compose: Postgres, Redis | One-command dev environment |
@@ -57,22 +59,21 @@ gantt
 
 **Exit criteria:** a user can log in, see a role-based empty dashboard, and every request is logged and permission-checked.
 
-## 4. Phase 1: Core CBC Academics (Weeks 3–15)
+## 4. Phase 1: Core Academics (Weeks 3–15)
 
 | Sprint (2 wks) | Scope (FR refs) | Key deliverables |
 |---|---|---|
-| S1 | School profile, academic years/terms, school levels, grades, streams, pathways, learning areas, strands (FR-200–201, FR-180–181) | CBC curriculum setup screens and APIs |
-| S2 | Staff/teacher records, class–learning-area–teacher allocation, departments (FR-070–072, FR-200) | Teacher assignments per learning area |
-| S3 | Learners, guardians, admission wizard, CSV import, documents (FR-010–017, FR-200) | Admission to enrolment |
+| S1 | School profile, academic years/terms, grades, streams, pathways, subjects (FR-020–026, FR-180–181) | Setup screens and APIs |
+| S2 | Staff/teacher records, class–subject–teacher allocation (FR-070–072) | Teacher assignments |
+| S3 | Students, guardians, admission wizard, CSV import, documents (FR-010–017) | Admission to enrolment |
 | S4 | Attendance, parent absence notification (in-app first) (FR-050–053) | Mobile attendance UI |
-| S5 | Rating scales (per grade band), score bands, assessment types, assessments setup, marks/level/rubric entry grids, import, locking, unlock requests (FR-202–205, FR-210–216) | CBC assessment entry with audit |
-| S6 | Aggregation, competency/values rating, learner feedback, support flags, progress profile, report-form PDF (configurable template), approval workflow, publishing (FR-217–226) | End-to-end CBC term results |
-| (buffer) | Admin/Principal/CBC Coordinator/Teacher dashboards, global search, exports, bug-fixing, security pass (FR-170–173, FR-191) | Hardening |
+| S5 | CBC setup: rating scales, learning areas, strands; assessments (level/marks/rubric), evidence, submit→review→lock, unlock requests (FR-200–216, FR-260) | Assessment recording with review and audit |
+| S6 | Term learning-area levels, competencies and values, support flags, progress profile, remarks and comment bank, report-form PDF, approval, publishing (FR-217–226, FR-261–264) | End-to-end CBC term report |
+| (buffer) | Admin dashboard, teacher dashboard, global search, exports, bug-fixing, security pass (FR-170–173, FR-191) | Hardening |
 
 **Exit criteria**
-- A full CBC assessment cycle completes in staging with real-sized data (1,200 learners).
-- Report forms match the school's approved template for a 100-learner sample (PP, Lower Primary, Upper Primary, Junior School).
-- Learning-area levels, competencies, values, and support flags compute correctly per configured scales and weights.
+- A full exam cycle completes in staging with real-sized data (1,200 students).
+- Report cards match the school's manual calculation for a 100-student sample.
 - Authorisation matrix tests pass; E1–E6 E2E journeys green.
 
 ## 5. Phase 2: Finance (Weeks 15–22)
@@ -106,6 +107,8 @@ gantt
 | Assignments | Create, submit, grade, feedback (FR-163) |
 | Communication | Announcements targeted by audience, bulk SMS/email, teacher–parent messages, notification log (FR-150–154) |
 | Calendar | Events and term dates (FR-190) |
+| Public website | CMS pages, news, gallery, events, contact form (FR-230–237) |
+| Online admissions | Applications, review, offers, convert to learner (FR-240–249) |
 | Discipline | Incidents, actions, parent notification, history (FR-100–104) |
 | Houses | Houses, points, leaderboard (FR-094–095) |
 | Boarding | Dormitories, beds, allocation, roll call, exeats (FR-090–093) |
@@ -120,6 +123,7 @@ gantt
 | Transport | Vehicles, routes, assignments, fees (FR-130–133) |
 | Inventory & assets | Assets, stock, movements (FR-140–142) |
 | Staff management | Leave, staff attendance, documents (FR-073) |
+| Expenses & budgets | Expense approval, budgets, petty cash, income vs expenditure (FR-250–257) if not delivered in Phase 2 |
 | Document management | Categories, access control, signed links (FR-193) |
 
 ## 9. Phase 5: Integrations & Advanced (Weeks 48–58)
@@ -140,10 +144,10 @@ gantt
 
 | ID | Milestone | Target week |
 |---|---|---|
-| M0 | Requirements confirmed, repo and CI live | 3 |
-| M1 | Setup, learners, staff, curriculum modules demoable | 9 |
-| M2 | Attendance + CBC assessment entry in staging | 13 |
-| M3 | CBC report forms generated and verified | 15 |
+| M0 | Requirements signed off, repo and CI live | 3 |
+| M1 | Setup, students, staff modules demoable | 9 |
+| M2 | Attendance + marks entry in staging | 13 |
+| M3 | Report cards generated and verified | 15 |
 | M4 | Fees and receipts complete | 22 |
 | M5 | UAT passed, pilot ready | 26 |
 | **M6** | **MVP go-live at term start** | **28** |
@@ -189,8 +193,8 @@ gantt
 
 | Metric | Target (after 1 term) |
 |---|---|
-| Teachers entering marks in HSMS | ≥ 90% |
-| Report cards generated from HSMS | 100% of students |
+| Teachers recording assessments in HSMS | ≥ 90% |
+| CBC report forms generated from HSMS | 100% of learners |
 | Time to produce report cards | ≥ 70% faster than manual |
 | Fee balances reconciled | 100% to the shilling |
 | Attendance recorded daily | ≥ 95% of class sessions |

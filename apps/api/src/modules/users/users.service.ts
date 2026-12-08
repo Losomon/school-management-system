@@ -1,394 +1,248 @@
-import bcrypt from 'bcryptjs';
-import { and, asc, count, desc, eq, ilike, inArray, or } from 'drizzle-orm';
+import { and, count, eq, gt, ilike, inArray, isNull, ne, or } from 'drizzle-orm';
+import type { CreateUserInput, ListQuery, UpdateUserInput, UserSummary } from '@hsms/shared';
 import { db } from '../../db/client';
-import { permissions, refreshTokens, rolePermissions, roles, userRoles, users } from '../../db/schema';
-import { AppError, notFound } from '../../utils/errors';
+import { roles, userRoles, users } from '../../db/schema';
 import type { Principal } from '../../types';
+import { AppError, notFound } from '../../utils/errors';
+import { generateTempPassword, hashPassword } from '../../utils/password';
+import { revokeAllSessions } from '../auth/auth.service';
 
-export interface UserWithRoles {
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type Executor = typeof db | Tx;
+
+const rule = (message: string) => new AppError(422, 'BUSINESS_RULE', message);
+const conflict = (message: string) => new AppError(409, 'CONFLICT', message);
+
+const cols = {
+  id: users.id,
+  fullName: users.fullName,
+  email: users.email,
+  phone: users.phone,
+  status: users.status,
+  mustChangePassword: users.mustChangePassword,
+  lastLoginAt: users.lastLoginAt,
+  createdAt: users.createdAt,
+};
+
+type Row = {
   id: string;
+  fullName: string;
   email: string | null;
   phone: string | null;
-  fullName: string;
   status: 'active' | 'inactive' | 'locked';
   mustChangePassword: boolean;
-  twofaEnabled: boolean;
-  failedAttempts: number;
-  lockedUntil: Date | null;
   lastLoginAt: Date | null;
   createdAt: Date;
-  updatedAt: Date;
-  roleIds: string[];
-  roleNames: string[];
-}
+};
 
-export async function listUsers(
-  principal: Principal,
-  query: { page: number; pageSize: number; q?: string; status?: string; sort?: string },
-): Promise<{ data: UserWithRoles[]; total: number }> {
-  const { page, pageSize, q, status, sort } = query;
+const toSummary = (r: Row, roleNames: string[]): UserSummary => ({
+  id: r.id,
+  full_name: r.fullName,
+  email: r.email,
+  phone: r.phone,
+  status: r.status,
+  must_change_password: r.mustChangePassword,
+  last_login_at: r.lastLoginAt?.toISOString() ?? null,
+  created_at: r.createdAt.toISOString(),
+  roles: roleNames,
+});
 
-  const conditions = [];
-  if (q) {
-    conditions.push(
-      or(
-        ilike(users.fullName, `%${q}%`),
-        ilike(users.email, `%${q}%`),
-        ilike(users.phone, `%${q}%`),
-      ),
-    );
-  }
-  if (status) {
-    conditions.push(eq(users.status, status as 'active' | 'inactive' | 'locked'));
-  }
-
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-
-  const sortColumn = sort?.startsWith('-') ? sort.slice(1) : sort;
-  const isDesc = sort?.startsWith('-') ?? false;
-  
-  function getSortColumn(col: string) {
-    switch (col) {
-      case 'fullName': return users.fullName;
-      case 'email': return users.email;
-      case 'phone': return users.phone;
-      case 'status': return users.status;
-      case 'createdAt': return users.createdAt;
-      case 'updatedAt': return users.updatedAt;
-      default: return users.createdAt;
-    }
-  }
-  
-  const orderBy = sortColumn ? (isDesc ? desc(getSortColumn(sortColumn)) : asc(getSortColumn(sortColumn))) : desc(users.createdAt);
-
-  const [data, totalResult] = await Promise.all([
-    db
-      .select({
-        id: users.id,
-        email: users.email,
-        phone: users.phone,
-        fullName: users.fullName,
-        status: users.status,
-        mustChangePassword: users.mustChangePassword,
-        twofaEnabled: users.twofaEnabled,
-        failedAttempts: users.failedAttempts,
-        lockedUntil: users.lockedUntil,
-        lastLoginAt: users.lastLoginAt,
-        createdAt: users.createdAt,
-        updatedAt: users.updatedAt,
-      })
-      .from(users)
-      .where(whereClause)
-      .orderBy(orderBy ?? desc(users.createdAt))
-      .limit(pageSize)
-      .offset((page - 1) * pageSize),
-    db.select({ count: count() }).from(users).where(whereClause),
-  ]);
-
-  // Fetch roles for each user
-  const userIds = data.map((u) => u.id);
-  const roleMap: Map<string, { roleIds: string[]; roleNames: string[] }> = new Map();
-  if (userIds.length > 0) {
-    const userRoleRows = await db
-      .select({
-        userId: userRoles.userId,
-        roleId: roles.id,
-        roleName: roles.name,
-      })
-      .from(userRoles)
-      .innerJoin(roles, eq(roles.id, userRoles.roleId))
-      .where(inArray(userRoles.userId, userIds));
-
-    for (const row of userRoleRows) {
-      const existing = roleMap.get(row.userId) ?? { roleIds: [], roleNames: [] };
-      existing.roleIds.push(row.roleId);
-      existing.roleNames.push(row.roleName);
-      roleMap.set(row.userId, existing);
-    }
-  }
-
-  const result = data.map((u) => ({
-    ...u,
-    roleIds: roleMap.get(u.id)?.roleIds ?? [],
-    roleNames: roleMap.get(u.id)?.roleNames ?? [],
-  }));
-
-  return { data: result, total: totalResult[0]?.count ?? 0 };
-}
-
-export async function getUserById(id: string): Promise<UserWithRoles | null> {
-  const [user] = await db
-    .select({
-      id: users.id,
-      email: users.email,
-      phone: users.phone,
-      fullName: users.fullName,
-      status: users.status,
-      mustChangePassword: users.mustChangePassword,
-      twofaEnabled: users.twofaEnabled,
-      failedAttempts: users.failedAttempts,
-      lockedUntil: users.lockedUntil,
-      lastLoginAt: users.lastLoginAt,
-      createdAt: users.createdAt,
-      updatedAt: users.updatedAt,
-    })
-    .from(users)
-    .where(eq(users.id, id))
-    .limit(1);
-
-  if (!user) return null;
-
-  const userRoleRows = await db
-    .select({
-      roleId: roles.id,
-      roleName: roles.name,
-    })
+async function rolesByUser(ex: Executor, ids: string[]) {
+  const map = new Map<string, string[]>();
+  if (ids.length === 0) return map;
+  const rows = await ex
+    .select({ userId: userRoles.userId, name: roles.name })
     .from(userRoles)
     .innerJoin(roles, eq(roles.id, userRoles.roleId))
-    .where(eq(userRoles.userId, id));
+    .where(inArray(userRoles.userId, ids));
+  for (const r of rows) map.set(r.userId, [...(map.get(r.userId) ?? []), r.name]);
+  return map;
+}
 
+const escapeLike = (v: string) => v.replace(/[\\%_]/g, '\\$&');
+
+export async function list(q: ListQuery) {
+  const where = q.q
+    ? or(
+        ilike(users.fullName, `%${escapeLike(q.q)}%`),
+        ilike(users.email, `%${escapeLike(q.q)}%`),
+        ilike(users.phone, `%${escapeLike(q.q)}%`),
+      )
+    : undefined;
+  const [{ total } = { total: 0 }] = await db.select({ total: count() }).from(users).where(where);
+  const rows = await db
+    .select(cols)
+    .from(users)
+    .where(where)
+    .orderBy(users.fullName)
+    .limit(q.page_size)
+    .offset((q.page - 1) * q.page_size);
+  const roleMap = await rolesByUser(
+    db,
+    rows.map((r) => r.id),
+  );
   return {
-    ...user,
-    roleIds: userRoleRows.map((r) => r.roleId),
-    roleNames: userRoleRows.map((r) => r.roleName),
+    data: rows.map((r) => toSummary(r, roleMap.get(r.id) ?? [])),
+    total: Number(total),
   };
 }
 
-export async function createUser(
-  input: { email: string | null; phone: string | null; fullName: string; password: string; status: 'active' | 'inactive' | 'locked'; roleIds: string[] },
-) {
-  const { email, phone, fullName, password, status, roleIds } = input;
+export async function get(id: string): Promise<UserSummary> {
+  const [row] = await db.select(cols).from(users).where(eq(users.id, id)).limit(1);
+  if (!row) throw notFound('User not found');
+  const roleMap = await rolesByUser(db, [id]);
+  return toSummary(row, roleMap.get(id) ?? []);
+}
 
-  // Check if email or phone already exists
-  if (email) {
-    const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
-    if (existing) throw new AppError(409, 'CONFLICT', 'Email already in use');
-  }
-  if (phone) {
-    const [existing] = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
-    if (existing) throw new AppError(409, 'CONFLICT', 'Phone already in use');
-  }
-
-  const passwordHash = await bcrypt.hash(password, 12);
-
-  const [createdUser] = await db
-    .insert(users)
-    .values({
-      email,
-      phone,
-      fullName,
-      passwordHash,
-      status,
-      mustChangePassword: true,
-    })
-    .returning({ id: users.id });
-
-  if (!createdUser) throw new AppError(500, 'INTERNAL_ERROR', 'Failed to create user');
-
-  // Assign roles
-  if (roleIds.length > 0) {
-    await db.insert(userRoles).values(
-      roleIds.map((roleId) => ({
-        userId: createdUser.id,
-        roleId,
-      })),
+/** Active Super Admins other than `exceptUserId` — used to prevent locking everyone out. */
+async function otherActiveSuperAdmins(ex: Executor, exceptUserId: string) {
+  const rows = await ex
+    .select({ id: users.id })
+    .from(userRoles)
+    .innerJoin(roles, eq(roles.id, userRoles.roleId))
+    .innerJoin(users, eq(users.id, userRoles.userId))
+    .where(
+      and(
+        eq(roles.name, 'SUPER_ADMIN'),
+        eq(users.status, 'active'),
+        ne(users.id, exceptUserId),
+        or(isNull(userRoles.validTo), gt(userRoles.validTo, new Date())),
+      ),
     );
-  }
-
-  return createdUser.id;
+  return rows.length;
 }
 
-export async function updateUser(
-  id: string,
-  input: { email?: string | null; phone?: string | null; fullName?: string; status?: 'active' | 'inactive' | 'locked'; roleIds?: string[]; password?: string },
-) {
-  const [existing] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  if (!existing) throw notFound('User not found');
+async function isSuperAdmin(ex: Executor, userId: string) {
+  const rows = await ex
+    .select({ id: userRoles.id })
+    .from(userRoles)
+    .innerJoin(roles, eq(roles.id, userRoles.roleId))
+    .where(and(eq(userRoles.userId, userId), eq(roles.name, 'SUPER_ADMIN')));
+  return rows.length > 0;
+}
 
-  // Check email/phone uniqueness if changing
-  if (input.email !== undefined && input.email !== existing.email) {
-    const [conflict] = await db.select().from(users).where(eq(users.email, input.email!)).limit(1);
-    if (conflict) throw new AppError(409, 'CONFLICT', 'Email already in use');
+async function resolveRoles(ex: Executor, actor: Principal, names: string[]) {
+  const unique = [...new Set(names)];
+  const rows = await ex.select().from(roles).where(inArray(roles.name, unique));
+  const missing = unique.filter((n) => !rows.some((r) => r.name === n));
+  if (missing.length) {
+    throw new AppError(400, 'VALIDATION_ERROR', `Unknown role(s): ${missing.join(', ')}`, [
+      { field: 'roles', issue: `Unknown role(s): ${missing.join(', ')}` },
+    ]);
   }
-  if (input.phone !== undefined && input.phone !== existing.phone) {
-    const [conflict] = await db.select().from(users).where(eq(users.phone, input.phone!)).limit(1);
-    if (conflict) throw new AppError(409, 'CONFLICT', 'Phone already in use');
+  if (unique.includes('SUPER_ADMIN') && !actor.roles.includes('SUPER_ADMIN')) {
+    throw rule('Only a Super Administrator can assign the Super Administrator role');
   }
+  return rows;
+}
 
+export async function create(actor: Principal, input: CreateUserInput) {
+  const conds = [
+    input.email ? eq(users.email, input.email) : undefined,
+    input.phone ? eq(users.phone, input.phone) : undefined,
+  ].filter((c) => c !== undefined);
+  const dupe = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(or(...conds))
+    .limit(1);
+  if (dupe.length) throw conflict('A user with this email or phone already exists');
+
+  const temporaryPassword = generateTempPassword();
+  const passwordHash = await hashPassword(temporaryPassword);
+
+  const id = await db.transaction(async (tx) => {
+    const roleRows = await resolveRoles(tx, actor, input.roles);
+    const [u] = await tx
+      .insert(users)
+      .values({
+        fullName: input.full_name,
+        email: input.email ?? null,
+        phone: input.phone ?? null,
+        passwordHash,
+        mustChangePassword: true,
+      })
+      .returning({ id: users.id });
+    await tx.insert(userRoles).values(roleRows.map((r) => ({ userId: u!.id, roleId: r.id })));
+    return u!.id;
+  });
+
+  return { user: await get(id), temporaryPassword };
+}
+
+export async function update(id: string, input: UpdateUserInput) {
+  const before = await get(id);
+  const conds = [
+    input.email ? eq(users.email, input.email) : undefined,
+    input.phone ? eq(users.phone, input.phone) : undefined,
+  ].filter((c) => c !== undefined);
+  if (conds.length) {
+    const dupe = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(or(...conds), ne(users.id, id)))
+      .limit(1);
+    if (dupe.length) throw conflict('Another user already has this email or phone');
+  }
+  const next = {
+    fullName: input.full_name ?? before.full_name,
+    email: input.email === undefined ? before.email : input.email,
+    phone: input.phone === undefined ? before.phone : input.phone,
+  };
+  if (!next.email && !next.phone) throw rule('A user needs an email or a phone number');
   await db
     .update(users)
-    .set({
-      ...(input.email !== undefined && { email: input.email }),
-      ...(input.phone !== undefined && { phone: input.phone }),
-      ...(input.fullName !== undefined && { fullName: input.fullName }),
-      ...(input.status !== undefined && { status: input.status }),
-      ...(input.password !== undefined && { passwordHash: await bcrypt.hash(input.password, 12), mustChangePassword: true }),
-    })
+    .set({ ...next, updatedAt: new Date() })
     .where(eq(users.id, id));
-
-  if (input.password !== undefined) {
-    await db.update(refreshTokens).set({ revokedAt: new Date() }).where(eq(refreshTokens.userId, id));
-  }
-
-  // Update roles if provided
-  if (input.roleIds !== undefined) {
-    await db.delete(userRoles).where(eq(userRoles.userId, id));
-    if (input.roleIds.length > 0) {
-      await db.insert(userRoles).values(
-        input.roleIds.map((roleId) => ({
-          userId: id,
-          roleId,
-        })),
-      );
-    }
-  }
+  return { before, after: await get(id) };
 }
 
-export async function deleteUser(id: string, currentUserId: string) {
-  if (id === currentUserId) {
-    throw new AppError(400, 'BUSINESS_RULE', 'Cannot delete your own account');
-  }
-
-  const [existing] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  if (!existing) throw notFound('User not found');
-
-  // Check if user is a Super Admin (prevent deleting the last super admin)
-  const superAdminRole = await db.select().from(roles).where(eq(roles.name, 'SUPER_ADMIN')).limit(1);
-  if (superAdminRole[0]) {
-    const superAdminUsers = await db
-      .select()
-      .from(userRoles)
-      .where(eq(userRoles.roleId, superAdminRole[0].id));
-    if (superAdminUsers.length <= 1) {
-      // Check if the user being deleted is a super admin
-      const isSuperAdmin = superAdminUsers.some((u) => u.userId === id);
-      if (isSuperAdmin) {
-        throw new AppError(400, 'BUSINESS_RULE', 'Cannot delete the last Super Admin');
-      }
+export async function setStatus(actor: Principal, id: string, status: 'active' | 'inactive') {
+  const before = await get(id);
+  if (status === 'inactive') {
+    if (id === actor.userId) throw rule('You cannot deactivate your own account');
+    if ((await isSuperAdmin(db, id)) && (await otherActiveSuperAdmins(db, id)) === 0) {
+      throw rule('At least one active Super Administrator must remain');
     }
   }
+  await db.update(users).set({ status, updatedAt: new Date() }).where(eq(users.id, id));
+  if (status === 'inactive') await revokeAllSessions(id);
+  return { before, after: await get(id) };
+}
 
-  // Revoke all refresh tokens
-  await db.update(refreshTokens).set({ revokedAt: new Date() }).where(eq(refreshTokens.userId, id));
-
-  // Delete user roles
-  await db.delete(userRoles).where(eq(userRoles.userId, id));
-
-  // Soft delete user (set status to inactive and clear sensitive data)
+export async function resetPassword(id: string) {
+  await get(id); // 404 if missing
+  const temporaryPassword = generateTempPassword();
   await db
     .update(users)
     .set({
-      status: 'inactive',
-      email: null,
-      phone: null,
-      passwordHash: '',
+      passwordHash: await hashPassword(temporaryPassword),
+      mustChangePassword: true,
       failedAttempts: 0,
       lockedUntil: null,
-      twofaEnabled: false,
-      twofaSecretEnc: null,
-      mustChangePassword: false,
+      updatedAt: new Date(),
     })
     .where(eq(users.id, id));
-
+  await revokeAllSessions(id);
+  return temporaryPassword;
 }
 
-// Roles
-export interface RoleWithPermissions {
-  id: string;
-  name: string;
-  description: string | null;
-  isSystem: boolean;
-  permissions: { permissionId: string; permissionKey: string; scope: string }[];
-}
-
-export async function listRoles(): Promise<RoleWithPermissions[]> {
-  const roleRows = await db.select().from(roles);
-
-  const roleIds = roleRows.map((r) => r.id);
-  const permissionMap: Map<string, { permissionId: string; permissionKey: string; scope: string }[]> = new Map();
-  if (roleIds.length > 0) {
-    const grantRows = await db
-      .select({
-        roleId: rolePermissions.roleId,
-        permissionId: permissions.id,
-        permissionKey: permissions.key,
-        scope: rolePermissions.scope,
-      })
-      .from(rolePermissions)
-      .innerJoin(permissions, eq(permissions.id, rolePermissions.permissionId))
-      .where(inArray(rolePermissions.roleId, roleIds));
-
-    for (const row of grantRows) {
-      const existing = permissionMap.get(row.roleId) ?? [];
-      existing.push({ permissionId: row.permissionId, permissionKey: row.permissionKey, scope: row.scope });
-      permissionMap.set(row.roleId, existing);
-    }
-  }
-
-  return roleRows.map((r) => ({
-    ...r,
-    permissions: permissionMap.get(r.id) ?? [],
-  }));
-}
-
-export async function createRole(input: { name: string; description: string | null }) {
-  const [existing] = await db.select().from(roles).where(eq(roles.name, input.name)).limit(1);
-  if (existing) throw new AppError(409, 'CONFLICT', 'Role name already exists');
-
-  const [createdRole] = await db
-    .insert(roles)
-    .values({ name: input.name, description: input.description, isSystem: false })
-    .returning({ id: roles.id });
-
-  if (!createdRole) throw new AppError(500, 'INTERNAL_ERROR', 'Failed to create role');
-
-  return createdRole.id;
-}
-
-export async function updateRole(id: string, input: { name?: string; description?: string | null }) {
-  const [existing] = await db.select().from(roles).where(eq(roles.id, id)).limit(1);
-  if (!existing) throw notFound('Role not found');
-  if (existing.isSystem) throw new AppError(400, 'BUSINESS_RULE', 'Cannot modify system roles');
-
-  if (input.name && input.name !== existing.name) {
-    const [conflict] = await db.select().from(roles).where(eq(roles.name, input.name)).limit(1);
-    if (conflict) throw new AppError(409, 'CONFLICT', 'Role name already exists');
-  }
-
-  await db
-    .update(roles)
-    .set({
-      ...(input.name !== undefined && { name: input.name }),
-      ...(input.description !== undefined && { description: input.description }),
-    })
-    .where(eq(roles.id, id));
-}
-
-export async function deleteRole(id: string) {
-  const [existing] = await db.select().from(roles).where(eq(roles.id, id)).limit(1);
-  if (!existing) throw notFound('Role not found');
-  if (existing.isSystem) throw new AppError(400, 'BUSINESS_RULE', 'Cannot delete system roles');
-
-  // Check if role is assigned to any users
-  const [assigned] = await db.select().from(userRoles).where(eq(userRoles.roleId, id)).limit(1);
-  if (assigned) throw new AppError(400, 'BUSINESS_RULE', 'Role is assigned to users');
-
-  await db.delete(roles).where(eq(roles.id, id));
-}
-
-export async function updateRolePermissions(roleId: string, grants: { permissionId: string; scope: string }[]) {
-  const [role] = await db.select().from(roles).where(eq(roles.id, roleId)).limit(1);
-  if (!role) throw notFound('Role not found');
-  if (role.isSystem) throw new AppError(400, 'BUSINESS_RULE', 'Cannot modify system role permissions');
-
+export async function setRoles(actor: Principal, id: string, names: string[]) {
+  const before = await get(id);
   await db.transaction(async (tx) => {
-    await tx.delete(rolePermissions).where(eq(rolePermissions.roleId, roleId));
-    if (grants.length > 0) {
-      await tx.insert(rolePermissions).values(grants.map((g) => ({ roleId, permissionId: g.permissionId, scope: g.scope })));
+    const roleRows = await resolveRoles(tx, actor, names);
+    const losingSuperAdmin = before.roles.includes('SUPER_ADMIN') && !names.includes('SUPER_ADMIN');
+    if (losingSuperAdmin) {
+      if (id === actor.userId) throw rule('You cannot remove your own Super Administrator role');
+      if ((await otherActiveSuperAdmins(tx, id)) === 0) {
+        throw rule('At least one active Super Administrator must remain');
+      }
+      if (!actor.roles.includes('SUPER_ADMIN')) {
+        throw rule('Only a Super Administrator can remove the Super Administrator role');
+      }
     }
+    await tx.delete(userRoles).where(eq(userRoles.userId, id));
+    await tx.insert(userRoles).values(roleRows.map((r) => ({ userId: id, roleId: r.id })));
   });
-}
-
-export async function listPermissions() {
-  return db.select().from(permissions).orderBy(permissions.key);
+  return { before, after: await get(id) };
 }

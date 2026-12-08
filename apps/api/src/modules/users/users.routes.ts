@@ -1,66 +1,40 @@
 import { Router } from 'express';
-import { authenticate } from '../../middleware/authenticate';
-import { requirePermission } from '../../middleware/permissions';
-import { validate } from '../../middleware/validate';
-import { audit } from '../../middleware/audit';
-import { loadPrincipal as defaultLoader } from '../auth/principal';
-import * as service from './users.service';
 import {
   createUserSchema,
-  updateUserSchema,
-  userQuerySchema,
   idParam,
-  createRoleSchema,
-  updateRoleSchema,
-  rolePermissionGrantsSchema,
+  listQuery,
+  setUserRolesSchema,
+  updateUserSchema,
+  type CreateUserInput,
+  type ListQuery,
+  type UpdateUserInput,
 } from '@hsms/shared';
+import { audit } from '../../middleware/audit';
+import { requirePermission } from '../../middleware/permissions';
+import { validate } from '../../middleware/validate';
+import * as service from './users.service';
 
 export const usersRouter = Router();
+const meta = (req: { requestId?: string }) => ({ request_id: req.requestId });
 
-const authed = authenticate(defaultLoader);
-
-// Users
 usersRouter.get(
   '/',
-  authed,
   requirePermission('users.view'),
-  validate(userQuerySchema),
+  validate(listQuery, 'query'),
   async (req, res, next) => {
     try {
-      const { page, page_size, q, status, sort } = req.query as {
-        page: string;
-        page_size: string;
-        q?: string;
-        status?: string;
-        sort?: string;
-      };
-      const result = await service.listUsers(req.principal!, {
-        page: parseInt(page, 10),
-        pageSize: parseInt(page_size, 10),
-        q,
-        status,
-        sort,
+      const q = req.query as unknown as ListQuery;
+      const { data, total } = await service.list(q);
+      res.json({
+        data,
+        meta: {
+          ...meta(req),
+          page: q.page,
+          page_size: q.page_size,
+          total,
+          total_pages: Math.ceil(total / q.page_size),
+        },
       });
-      res.json({ data: result.data, meta: { request_id: req.requestId, total: result.total, page: parseInt(page, 10), page_size: parseInt(page_size, 10) } });
-    } catch (e) {
-      next(e);
-    }
-  },
-);
-
-usersRouter.get(
-  '/:id',
-  authed,
-  requirePermission('users.view'),
-  validate(idParam),
-  async (req, res, next) => {
-    try {
-      const userId = req.params.id!;
-      const user = await service.getUserById(userId);
-      if (!user) {
-        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'User not found' }, meta: { request_id: req.requestId } });
-      }
-      res.json({ data: user, meta: { request_id: req.requestId } });
     } catch (e) {
       next(e);
     }
@@ -69,28 +43,42 @@ usersRouter.get(
 
 usersRouter.post(
   '/',
-  authed,
   requirePermission('users.create'),
   validate(createUserSchema),
   async (req, res, next) => {
     try {
-      const input = req.body as {
-        email: string | null;
-        phone: string | null;
-        fullName: string;
-        password: string;
-        status: 'active' | 'inactive' | 'locked';
-        roleIds: string[];
-      };
-      const id = await service.createUser(input);
+      const { user, temporaryPassword } = await service.create(
+        req.principal!,
+        req.body as CreateUserInput,
+      );
       await audit(req, {
-        userId: req.principal!.userId,
         action: 'user.create',
         resource: 'user',
-        resourceId: id,
-        newValues: { ...input, password: '[REDACTED]' },
+        resourceId: user.id,
+        newValues: {
+          full_name: user.full_name,
+          email: user.email,
+          phone: user.phone,
+          roles: user.roles,
+        },
       });
-      res.status(201).json({ data: { id }, meta: { request_id: req.requestId } });
+      // The temporary password is shown ONCE; it is never stored in plain text or logged.
+      res
+        .status(201)
+        .json({ data: { user, temporary_password: temporaryPassword }, meta: meta(req) });
+    } catch (e) {
+      next(e);
+    }
+  },
+);
+
+usersRouter.get(
+  '/:id',
+  requirePermission('users.view'),
+  validate(idParam, 'params'),
+  async (req, res, next) => {
+    try {
+      res.json({ data: await service.get(req.params.id!), meta: meta(req) });
     } catch (e) {
       next(e);
     }
@@ -99,178 +87,91 @@ usersRouter.post(
 
 usersRouter.patch(
   '/:id',
-  authed,
   requirePermission('users.update'),
-  validate(idParam),
+  validate(idParam, 'params'),
   validate(updateUserSchema),
   async (req, res, next) => {
     try {
-      const userId = req.params.id!;
-      const input = req.body as {
-        email?: string | null;
-        phone?: string | null;
-        fullName?: string;
-        status?: 'active' | 'inactive' | 'locked';
-        roleIds?: string[];
-        password?: string;
-      };
-      await service.updateUser(userId, input);
+      const { before, after } = await service.update(req.params.id!, req.body as UpdateUserInput);
       await audit(req, {
-        userId: req.principal!.userId,
         action: 'user.update',
         resource: 'user',
-        resourceId: userId,
-        newValues: { ...input, ...(input.password ? { password: '[REDACTED]' } : {}) },
+        resourceId: after.id,
+        oldValues: before,
+        newValues: after,
       });
-      res.json({ data: { message: 'User updated' }, meta: { request_id: req.requestId } });
+      res.json({ data: after, meta: meta(req) });
     } catch (e) {
       next(e);
     }
   },
 );
 
-usersRouter.delete(
-  '/:id',
-  authed,
-  requirePermission('users.delete'),
-  validate(idParam),
-  async (req, res, next) => {
-    try {
-      const userId = req.params.id!;
-      await service.deleteUser(userId, req.principal!.userId);
-      await audit(req, {
-        userId: req.principal!.userId,
-        action: 'user.delete',
-        resource: 'user',
-        resourceId: userId,
-      });
-      res.status(204).end();
-    } catch (e) {
-      next(e);
-    }
-  },
-);
-
-// Roles
-usersRouter.get(
-  '/roles',
-  authed,
-  requirePermission('roles.view'),
-  async (req, res, next) => {
-    try {
-      const roles = await service.listRoles();
-      res.json({ data: roles, meta: { request_id: req.requestId } });
-    } catch (e) {
-      next(e);
-    }
-  },
-);
+for (const [path, status] of [
+  ['deactivate', 'inactive'],
+  ['activate', 'active'],
+] as const) {
+  usersRouter.post(
+    `/:id/${path}`,
+    requirePermission('users.update'),
+    validate(idParam, 'params'),
+    async (req, res, next) => {
+      try {
+        const { before, after } = await service.setStatus(req.principal!, req.params.id!, status);
+        await audit(req, {
+          action: `user.${path}`,
+          resource: 'user',
+          resourceId: after.id,
+          oldValues: { status: before.status },
+          newValues: { status: after.status },
+        });
+        res.json({ data: after, meta: meta(req) });
+      } catch (e) {
+        next(e);
+      }
+    },
+  );
+}
 
 usersRouter.post(
-  '/roles',
-  authed,
-  requirePermission('roles.create'),
-  validate(createRoleSchema),
+  '/:id/reset-password',
+  requirePermission('users.update'),
+  validate(idParam, 'params'),
   async (req, res, next) => {
     try {
-      const input = req.body as { name: string; description: string | null };
-      const id = await service.createRole(input);
+      const temporaryPassword = await service.resetPassword(req.params.id!);
       await audit(req, {
-        userId: req.principal!.userId,
-        action: 'role.create',
-        resource: 'role',
-        resourceId: id,
-        newValues: input,
+        action: 'user.reset_password',
+        resource: 'user',
+        resourceId: req.params.id!,
       });
-      res.status(201).json({ data: { id }, meta: { request_id: req.requestId } });
+      res.json({ data: { temporary_password: temporaryPassword }, meta: meta(req) });
     } catch (e) {
       next(e);
     }
   },
 );
 
-usersRouter.patch(
-  '/roles/:id',
-  authed,
-  requirePermission('roles.update'),
-  validate(idParam),
-  validate(updateRoleSchema),
-  async (req, res, next) => {
-    try {
-      const roleId = req.params.id!;
-      const input = req.body as { name?: string; description?: string | null };
-      await service.updateRole(roleId, input);
-      await audit(req, {
-        userId: req.principal!.userId,
-        action: 'role.update',
-        resource: 'role',
-        resourceId: roleId,
-        newValues: input,
-      });
-      res.json({ data: { message: 'Role updated' }, meta: { request_id: req.requestId } });
-    } catch (e) {
-      next(e);
-    }
-  },
-);
-
-usersRouter.delete(
-  '/roles/:id',
-  authed,
-  requirePermission('roles.delete'),
-  validate(idParam),
-  async (req, res, next) => {
-    try {
-      const roleId = req.params.id!;
-      await service.deleteRole(roleId);
-      await audit(req, {
-        userId: req.principal!.userId,
-        action: 'role.delete',
-        resource: 'role',
-        resourceId: roleId,
-      });
-      res.status(204).end();
-    } catch (e) {
-      next(e);
-    }
-  },
-);
-
-// Role permissions
 usersRouter.put(
-  '/roles/:id/permissions',
-  authed,
-  requirePermission('permissions.update'),
-  validate(idParam),
-  validate(rolePermissionGrantsSchema),
+  '/:id/roles',
+  requirePermission('roles.update'),
+  validate(idParam, 'params'),
+  validate(setUserRolesSchema),
   async (req, res, next) => {
     try {
-      const roleId = req.params.id!;
-      const grants = req.body as { permissionId: string; scope: string }[];
-      await service.updateRolePermissions(roleId, grants);
+      const { before, after } = await service.setRoles(
+        req.principal!,
+        req.params.id!,
+        (req.body as { roles: string[] }).roles,
+      );
       await audit(req, {
-        userId: req.principal!.userId,
-        action: 'role.update_permissions',
-        resource: 'role',
-        resourceId: roleId,
-        newValues: grants,
+        action: 'user.set_roles',
+        resource: 'user',
+        resourceId: after.id,
+        oldValues: { roles: before.roles },
+        newValues: { roles: after.roles },
       });
-      res.json({ data: { message: 'Role permissions updated' }, meta: { request_id: req.requestId } });
-    } catch (e) {
-      next(e);
-    }
-  },
-);
-
-// Permissions catalogue
-usersRouter.get(
-  '/permissions',
-  authed,
-  requirePermission('permissions.view'),
-  async (req, res, next) => {
-    try {
-      const permissions = await service.listPermissions();
-      res.json({ data: permissions, meta: { request_id: req.requestId } });
+      res.json({ data: after, meta: meta(req) });
     } catch (e) {
       next(e);
     }

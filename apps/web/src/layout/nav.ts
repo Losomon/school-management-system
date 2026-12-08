@@ -23,11 +23,9 @@ export const NAV: NavItem[] = [
   { label: 'Admissions', to: '/admissions', anyOf: ['applications.view'] },
   { label: 'Communication', to: '/communication', anyOf: ['announcements.view', 'messages.view'] },
   { label: 'Website', to: '/website', anyOf: ['website.view'] },
-  { label: 'Users', to: '/users', anyOf: ['users.view'] },
-  { label: 'Roles', to: '/roles', anyOf: ['roles.view'] },
-  { label: 'Audit Logs', to: '/audit-logs', anyOf: ['audit_logs.view'] },
-  { label: 'Two-factor authentication', to: '/two-factor', anyOf: ['users.view'] },
-  { label: 'Settings', to: '/settings', anyOf: ['settings.view'] },
+  { label: 'Users', to: '/settings/users', anyOf: ['users.view'] },
+  { label: 'Roles', to: '/settings/roles', anyOf: ['roles.view'] },
+  { label: 'Audit log', to: '/settings/audit-log', anyOf: ['audit_logs.view'] },
 ];
 
 export function visibleNav(permissions: Record<string, string[]>): NavItem[] {

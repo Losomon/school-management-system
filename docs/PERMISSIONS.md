@@ -10,8 +10,6 @@ Each permission follows:
 resource.action
 ```
 
-Permission keys are case-sensitive. The API must use keys defined in this document; do not invent aliases such as `manage` when a route is intended to require `create`, `update`, `approve`, or `publish`. Where the API specifies multiple keys (for example `students.view/update`), each action is checked independently. Scope is enforced in addition to the key.
-
 Examples:
 
 ```text
@@ -51,7 +49,7 @@ students.update
 students.delete
 students.export
 students.approve
-students.transfer
+students.transfer       # transfer in/out, withdrawal (Principal approval configurable)
 ```
 
 ---
@@ -63,7 +61,6 @@ academic.view
 academic.create
 academic.update
 academic.delete
-academic.manage
 
 classes.view
 classes.create
@@ -103,71 +100,35 @@ assessments.view
 assessments.create
 assessments.update
 assessments.delete
-assessments.lock
-assessments.unlock
-assessments.record
 
 marks.view
 marks.create
 marks.update
 marks.export
-marks.lock
-marks.unlock
-marks.enter
 
 results.view
 results.publish
 results.export
-
-competency.rate
-values.rate
-
-remarks.class
-remarks.principal
-
-progress.read
-
-reportform.generate
-reportform.approve
-reportform.publish
-reportform.view
 ```
 
 ---
 
-# 7. Curriculum Permissions
-
-```text
-curriculum.manage
-scales.manage
-assessment.review
-assessment.moderate
-rubrics.manage
-```
-
----
-
-# 8. Finance Permissions
+# 7. Finance Permissions
 
 ```text
 fees.view
 fees.create
 fees.update
 fees.delete
-fees.approve
-fees.manage
-fees.structure.manage
-fees.invoice
-fees.read
-fees.payment.record
-fees.payment.reverse
-fees.waiver.request
-fees.waiver.approve
-fees.report
 
 payments.view
 payments.create
 payments.update
+payments.reverse        # reversal creates a new ledger entry; reason required
+
+adjustments.view        # waivers, bursaries, scholarships
+adjustments.create      # request (Bursar)
+adjustments.approve     # approve/reject (Principal); requester cannot approve own request
 
 receipts.view
 receipts.create
@@ -175,13 +136,11 @@ receipts.export
 
 finance_reports.view
 finance_reports.export
-financial_reports.view
-financial_reports.export
 ```
 
 ---
 
-# 9. Communication Permissions
+# 8. Communication Permissions
 
 ```text
 announcements.view
@@ -199,7 +158,7 @@ notifications.send
 
 ---
 
-# 10. Library Permissions
+# 9. Library Permissions
 
 ```text
 books.view
@@ -218,7 +177,7 @@ fines.update
 
 ---
 
-# 11. Boarding Permissions
+# 10. Boarding Permissions
 
 ```text
 dormitories.view
@@ -241,20 +200,21 @@ boarding_attendance.update
 
 ---
 
-# 12. Medical Permissions
+# 11. Medical Permissions
 
 ```text
 medical.view
 medical.create
 medical.update
 medical.export
+medical.breakglass      # audited emergency access; reason required; not granted to any role by default
 ```
 
 Medical permissions should be restricted to authorized medical personnel and designated administrators.
 
 ---
 
-# 13. Discipline Permissions
+# 12. Discipline Permissions
 
 ```text
 discipline.view
@@ -266,7 +226,7 @@ discipline.export
 
 ---
 
-# 14. Transport Permissions
+# 13. Transport Permissions
 
 ```text
 vehicles.view
@@ -286,7 +246,7 @@ routes.delete
 
 ---
 
-# 15. Inventory Permissions
+# 14. Inventory Permissions
 
 ```text
 inventory.view
@@ -298,49 +258,7 @@ inventory.export
 
 ---
 
-# 16. Website & Admissions Permissions
-
-```text
-website.manage
-website.publish
-
-applications.view
-applications.manage
-applications.decide
-applications.convert
-
-contact_messages.read
-contact_messages.reply
-```
-
----
-
-# 17. Expense & Budget Permissions
-
-```text
-expenses.view
-expenses.create
-expenses.update
-expenses.delete
-expenses.approve
-
-budgets.view
-budgets.create
-budgets.update
-budgets.delete
-budgets.approve
-
-petty_cash.view
-petty_cash.create
-petty_cash.update
-
-financial_reports.view
-financial_reports.export
-```
-
----
-
-# 18. System Permissions
+# 15. System Permissions
 
 ```text
 users.view
@@ -364,7 +282,72 @@ audit_logs.view
 
 ---
 
-# 19. Scope
+# 15A. CBC Permissions
+
+```text
+curriculum.view / create / update / delete        # learning areas, strands, sub-strands, outcomes
+rating_scales.view / create / update / delete     # performance levels, score bands, rubrics
+
+assessment_results.view
+assessment_results.create
+assessment_results.update
+assessment_results.submit     # teacher submits for review
+assessment_results.review     # CBC coordinator / academic head returns or approves
+assessment_results.lock
+assessment_results.unlock     # reason required; Principal above threshold
+
+competencies.view
+competencies.rate             # competencies and values ratings
+
+report_forms.view
+report_forms.create           # generate
+report_forms.approve          # class teacher / head teacher approval chain
+report_forms.publish
+report_forms.export
+
+progress.view                 # learner progress profile
+```
+
+Rule: parents and learners only receive results after `report_forms.publish` / `results.publish`.
+`marks.*` and `results.*` remain for marks-based assessment modes; CBC level/rubric recording uses `assessment_results.*`.
+
+---
+
+# 15B. People & Operations Permissions
+
+```text
+guardians.view / create / update / delete
+staff.view / create / update / delete / export
+timetable.view / create / update / delete
+assignments.view / create / update / delete / submit / grade
+calendar.view / create / update / delete
+documents.view / create / delete
+houses.view / create / update / delete / award
+exeats.view / create / approve
+dashboard.view
+reports.view / export
+backups.view / create
+```
+
+---
+
+# 15C. Admissions, Finance Operations & Website Permissions
+
+```text
+applications.view / review / decide / convert     # online admissions workflow
+expenses.view / create / update / delete / approve  # approver cannot approve own entry
+budgets.view / create / update / delete
+website.view / update / publish                   # public pages, news, gallery, events
+contact_messages.view / update                    # public contact form inbox
+```
+
+---
+
+# 15D. Single source of truth
+
+The machine-readable catalogue is `packages/shared/src/permissions.ts`. If this document and the code differ, the code wins and this document must be updated in the same pull request. The default role grants are in the same file (`DEFAULT_ROLE_GRANTS`) and are seeded by `pnpm db:seed`.
+
+# 16. Scope
 
 Permissions should support scopes.
 
@@ -406,57 +389,7 @@ This prevents users from accessing unrelated records.
 
 ---
 
-## API Route Permission Keys
-
-These keys are also referenced by `API-SPECIFICATION.md` and must remain byte-for-byte identical there:
-
-```text
-applications.create
-assessments.manage
-assignments.grade
-assignments.submit
-discipline.notify_parent
-discipline.parent_notify
-documents.create
-library.loan
-library.manage
-library.read
-payments.manage
-timetable.manage
-timetable.read
-roles.manage
-guardians.manage
-staff.view/create/update/delete
-documents.read/view/create/update/delete
-assignments.view/create/update/delete/submit/grade
-academic.manage
-timetable.manage/read
-calendar.manage
-announcements.create/update/publish
-messages.send
-notifications.manage
-audit.read
-backups.manage
-boarding.manage
-boarding.attendance
-houses.view/manage
-discipline.view/create/update/notify_parent
-medical.manage
-medical.breakglass
-library.manage/loan/read
-transport.manage
-inventory.manage
-expenses.manage
-budgets.manage
-petty_cash.create
-applications.create/view/manage
-```
-
-The shorthand `/` in this inventory denotes separate complete permission keys (for example, `staff.view` and `staff.create`), not a wildcard. Public endpoints explicitly marked `public` do not require an authenticated permission. Staff inbox, CMS, and application administration endpoints remain authenticated.
-
----
-
-# 20. Permission Enforcement
+# 17. Permission Enforcement
 
 Permissions must be enforced at:
 

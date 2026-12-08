@@ -9,14 +9,14 @@ import {
 } from 'react';
 import type { MeResponse, PermissionKey } from '@hsms/shared';
 import { api, refreshSession, setAccessToken } from './api';
-import { queryClient } from './queryClient';
 
 interface AuthState {
   user: MeResponse | null;
   loading: boolean;
-  login: (identifier: string, password: string, twoFactorCode?: string) => Promise<void>;
+  login: (identifier: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  /** Re-read /me (after a password change or role edit). */
+  reloadUser: () => Promise<void>;
   /** UI convenience only — the API enforces permissions. */
   can: (permission: PermissionKey) => boolean;
 }
@@ -37,11 +37,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
-  const login = useCallback(async (identifier: string, password: string, twoFactorCode?: string) => {
-    queryClient.clear();
+  const login = useCallback(async (identifier: string, password: string) => {
     const res = await api<{ access_token: string }>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ identifier, password, ...(twoFactorCode ? { twoFactorCode } : {}) }),
+      body: JSON.stringify({ identifier, password }),
     });
     setAccessToken(res.access_token);
     setUser(await api<MeResponse>('/me'));
@@ -51,15 +50,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
     setAccessToken(null);
     setUser(null);
-    queryClient.clear();
   }, []);
 
-  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
-    await api('/auth/change-password', {
-      method: 'POST',
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
-    // Refresh user to clear mustChangePassword flag
+  const reloadUser = useCallback(async () => {
     setUser(await api<MeResponse>('/me'));
   }, []);
 
@@ -69,10 +62,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       login,
       logout,
-      changePassword,
+      reloadUser,
       can: (p) => (user?.permissions[p]?.length ?? 0) > 0,
     }),
-    [user, loading, login, logout, changePassword],
+    [user, loading, login, logout, reloadUser],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -41,21 +41,47 @@ export async function refreshSession(): Promise<boolean> {
   return true;
 }
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function call(path: string, init: RequestInit = {}) {
   let res = await raw(path, init);
   if (res.status === 401 && !path.startsWith('/auth/') && (await refreshSession())) {
     res = await raw(path, init);
   }
-  if (res.status === 204) return undefined as T;
+  if (res.status === 204) return { data: undefined, meta: undefined };
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = body?.error;
+    const detail =
+      Array.isArray(e?.details) && e.details[0]?.issue ? `: ${e.details[0].issue}` : '';
     throw new ApiError(
       res.status,
       e?.code ?? 'ERROR',
-      e?.message ?? 'Request failed',
+      `${e?.message ?? 'Request failed'}${e?.code === 'VALIDATION_ERROR' ? detail : ''}`,
       e?.request_id,
     );
   }
-  return body.data as T;
+  return body as { data: unknown; meta: unknown };
 }
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  return (await call(path, init)).data as T;
+}
+
+export interface PageMeta {
+  page: number;
+  page_size: number;
+  total: number;
+  total_pages: number;
+}
+export async function apiPage<T>(path: string): Promise<{ data: T[]; meta: PageMeta }> {
+  return (await call(path)) as { data: T[]; meta: PageMeta };
+}
+
+export const jsonBody = (v: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(v) });
+export const send = (method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', v?: unknown): RequestInit => ({
+  method,
+  body: v === undefined ? undefined : JSON.stringify(v),
+});
+
+/** POST helper for public (unauthenticated) endpoints such as forgot/reset password. */
+export const publicPost = <T>(path: string, body: unknown): Promise<T> =>
+  api<T>(path, jsonBody(body));

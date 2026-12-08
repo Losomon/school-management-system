@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ROLES, type RoleId } from './roles';
-import { SCOPES, type Scope } from './scopes';
-import { PERMISSIONS, type PermissionKey, DEFAULT_ROLE_GRANTS, type Grant } from './permissions';
+import { SCOPES } from './scopes';
+import { PERMISSIONS, DEFAULT_ROLE_GRANTS } from './permissions';
 
 describe('AuthZ Test Matrix', () => {
   describe('Role definitions', () => {
@@ -237,7 +237,7 @@ describe('AuthZ Test Matrix', () => {
     });
 
     it('SCHOOL_ADMIN should have grants defined (not empty)', () => {
-      const grants = DEFAULT_ROLE_GRANTS.SCHOOL_ADMIN ?? [];
+      const _grants = DEFAULT_ROLE_GRANTS.SCHOOL_ADMIN ?? [];
       // SCHOOL_ADMIN is not explicitly defined, so it should be empty (deny by default)
       // This is intentional - new roles must be explicitly configured
     });

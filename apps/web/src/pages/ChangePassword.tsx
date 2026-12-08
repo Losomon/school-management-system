@@ -1,36 +1,37 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { checkPassword } from '@hsms/shared';
+import { Alert, Button, Field, errMsg, inputCls } from '../components/ui';
+import { api, jsonBody, setAccessToken } from '../lib/api';
 import { useAuth } from '../lib/auth';
 
 export default function ChangePassword() {
-  const { user, changePassword } = useAuth();
-
-  // Only show this page if user is logged in and must change password
-  if (!user || !user.mustChangePassword) return <Navigate to="/" replace />;
-
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const { user, reloadUser, logout } = useAuth();
+  const nav = useNavigate();
+  const forced = user?.must_change_password ?? false;
+  const [current, setCurrent] = useState('');
+  const [pw, setPw] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setError(null);
-    if (newPassword !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-    if (newPassword.length < 12) {
-      setError('Password must be at least 12 characters');
-      return;
-    }
+    const policy = checkPassword(pw, user?.email);
+    if (policy) return setError(policy);
+    if (pw !== confirm) return setError('Passwords do not match');
     setBusy(true);
+    setError(null);
     try {
-      await changePassword(currentPassword, newPassword);
-      // changePassword already refreshes user, so we'll redirect
+      const res = await api<{ access_token: string }>(
+        '/auth/change-password',
+        jsonBody({ current_password: current, new_password: pw }),
+      );
+      setAccessToken(res.access_token);
+      await reloadUser();
+      nav('/', { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not change password. Try again.');
+      setError(errMsg(err));
     } finally {
       setBusy(false);
     }
@@ -42,56 +43,65 @@ export default function ChangePassword() {
         onSubmit={submit}
         className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
       >
-        <h1 className="text-xl font-semibold">Change your password</h1>
-        <p className="text-sm text-slate-600">
-          You must change your password before continuing. Minimum 12 characters.
-        </p>
-        <label className="block text-sm">
-          Current password
+        <h1 className="text-xl font-semibold">
+          {forced ? 'Choose a new password' : 'Change password'}
+        </h1>
+        {forced && (
+          <Alert kind="info">
+            Your password was set by an administrator. Choose your own before continuing.
+          </Alert>
+        )}
+        <Field label={forced ? 'Temporary password' : 'Current password'}>
           <input
             type="password"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
+            className={inputCls}
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
             autoComplete="current-password"
             required
           />
-        </label>
-        <label className="block text-sm">
-          New password
-          <input
-            type="password"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            autoComplete="new-password"
-            required
-            minLength={12}
-          />
-        </label>
-        <label className="block text-sm">
-          Confirm new password
-          <input
-            type="password"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            autoComplete="new-password"
-            required
-            minLength={12}
-          />
-        </label>
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
-        <button
-          disabled={busy}
-          className="w-full rounded-md bg-blue-700 px-3 py-2 font-medium text-white hover:bg-blue-800 disabled:opacity-60"
+        </Field>
+        <Field
+          label="New password"
+          hint="At least 10 characters. Avoid common passwords and your email."
         >
-          {busy ? 'Changing…' : 'Change password'}
-        </button>
+          <input
+            type="password"
+            className={inputCls}
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+        </Field>
+        <Field label="Confirm new password">
+          <input
+            type="password"
+            className={inputCls}
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+        </Field>
+        {error && <Alert>{error}</Alert>}
+        <Button disabled={busy} className="w-full">
+          {busy ? 'Saving…' : 'Update password'}
+        </Button>
+        <p className="text-xs text-slate-500">You will be signed out of other devices.</p>
+        {forced ? (
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="text-sm text-blue-700 hover:underline"
+          >
+            Sign out
+          </button>
+        ) : (
+          <Link to="/" className="text-sm text-blue-700 hover:underline">
+            Cancel
+          </Link>
+        )}
       </form>
     </div>
   );

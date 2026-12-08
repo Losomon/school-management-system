@@ -48,7 +48,7 @@ The system contains four major categories of users.
 - Principal
 - Deputy Principal
 - Academic Administrator
-- **CBC Coordinator**
+- CBC Coordinator
 - Teacher
 - Class Teacher
 - Head of Department
@@ -62,52 +62,51 @@ The system contains four major categories of users.
 - Transport Administrator
 - Store/Inventory Officer
 - ICT Administrator
-- **Admissions Officer**
-- **Website Editor**
+- Admissions Officer
+- Website Editor
 
 ## 2.4 School Community
 
 - Parent/Guardian
-- Learner
+- Student (shown as **Learner** in the user interface)
 
 ---
 
 # 3. Role Hierarchy
 
+> Added for CBC: `CBC_COORDINATOR` and `ADMISSIONS_OFFICER` sit beside the Academic Administrator and School Administrator; `WEBSITE_EDITOR` is a standalone public-content role.
+
 ```text
                            SUPER ADMINISTRATOR
                                   │
-                      ┌─────────────┴─────────────┐
-                      │                           │
-               SCHOOL ADMINISTRATOR          ICT ADMIN
-                      │
-          ┌───────────┼──────────────────┐
-          │           │                  │
-      PRINCIPAL   ACADEMIC          BURSAR
-          │       ADMINISTRATOR
-          │           │
-          │       ┌───┴──────────────────┐
-          │       │                      │
-          │    HOD / HEAD            TEACHER
-          │    OF DEPARTMENT              │
-          │                               │
-          │                          CLASS TEACHER
-          │
-          ├── DEPUTY PRINCIPAL
-          ├── CBC COORDINATOR
-          ├── BOARDING ADMIN
-          ├── LIBRARIAN
-          ├── MEDICAL STAFF
-          ├── TRANSPORT ADMIN
-          ├── INVENTORY OFFICER
-          ├── ADMISSIONS OFFICER
-          └── WEBSITE EDITOR
+                    ┌─────────────┴─────────────┐
+                    │                           │
+             SCHOOL ADMINISTRATOR          ICT ADMIN
+                    │
+        ┌───────────┼───────────────┐
+        │           │               │
+    PRINCIPAL   ACADEMIC        BURSAR
+        │       ADMINISTRATOR
+        │           │
+        │       ┌───┴─────────────┐
+        │       │                 │
+        │    HOD / HEAD       TEACHER
+        │    OF DEPARTMENT        │
+        │                         │
+        │                    CLASS TEACHER
+        │
+        ├── DEPUTY PRINCIPAL
+        ├── BOARDING ADMIN
+        ├── LIBRARIAN
+        ├── MEDICAL STAFF
+        ├── TRANSPORT ADMIN
+        └── INVENTORY OFFICER
 
                 SCHOOL COMMUNITY
                        │
-             ┌─────────┴─────────┐
-             │                   │
-          PARENT             LEARNER
+              ┌────────┴────────┐
+              │                 │
+           PARENT            STUDENT
 ```
 
 The hierarchy represents administrative responsibility. It does not automatically mean that a higher role inherits every permission from lower roles.
@@ -287,8 +286,9 @@ Controls academic operations.
 - Assessments
 - Examinations
 - Results
-- Report cards
+- Report forms (CBC) and report cards
 - Academic reports
+- Lock and unlock assessments (unlock requires a reason)
 
 ## Scope
 
@@ -572,7 +572,7 @@ The ICT Administrator should not automatically have access to financial, medical
 
 ---
 
-# 19. CBC Coordinator
+# 18A. CBC Coordinator
 
 ## Role ID
 
@@ -582,19 +582,17 @@ CBC_COORDINATOR
 
 ## Purpose
 
-Oversees Competency-Based Curriculum implementation, assessment quality, and reporting standards.
+Monitors the quality and completeness of competency-based assessment across the school.
 
 ## Responsibilities
 
-- Configure and manage curriculum (learning areas, strands, sub-strands, learning outcomes)
-- Manage rating scales, score bands, and rubrics
-- Review and moderate assessment submissions across all learning areas
-- Run moderation samples and quality checks
-- View CBC analytics: completion by class/learning area, level distributions, learners flagged for support
-- Manage report form templates
-- Review and return assessment submissions with feedback
-- View learners flagged for academic support
-- Coordinate competency and values rating processes
+- Maintain learning areas, strands, sub-strands and outcomes
+- Maintain rating scales, score bands and rubrics (changes to scales apply to new terms, with administrator approval)
+- Review assessment submissions: return with reason or approve
+- Moderate assessment evidence (sampling)
+- Monitor completion by class and learning area
+- View learners flagged for support and level distributions
+- Manage report-form templates
 
 ## Scope
 
@@ -602,35 +600,13 @@ Oversees Competency-Based Curriculum implementation, assessment quality, and rep
 ACADEMIC
 ```
 
-## Access Level
+## Restrictions
 
-The CBC Coordinator has broad academic oversight but **cannot**:
-- Edit finance records
-- Manage users or roles
-- View medical or discipline details
-- Change locked results without the unlock approval workflow
-
-## Key Permissions
-
-```text
-curriculum.manage
-scales.manage
-assessments.record
-assessments.lock
-assessments.unlock
-assessment.review
-assessment.moderate
-rubrics.manage
-competency.rate
-values.rate
-remarks.class
-progress.read
-reportform.generate
-```
+Cannot edit finance, manage users, view medical or discipline details, or change locked results without the unlock workflow.
 
 ---
 
-# 20. Admissions Officer
+# 18B. Admissions Officer
 
 ## Role ID
 
@@ -640,44 +616,27 @@ ADMISSIONS_OFFICER
 
 ## Purpose
 
-Manages the complete admissions lifecycle from application to enrolment.
+Runs the admissions process from online application to enrolment (this extends the Registrar function).
 
 ## Responsibilities
 
-- Review and process online applications
-- Schedule and manage interviews/assessments
-- Make admission decisions (offer, waitlist, decline)
-- Generate offer letters and acknowledgement receipts
-- Convert applications to learner records
-- Manage admission intakes and capacity limits
-- Handle application fees and payments
-- Communicate with applicants and guardians
+- Review online applications and documents
+- Shortlist, schedule interviews, record decisions, send offers
+- Manage intake capacity and waitlists
+- Convert accepted applications into learner records
+- Register learners, guardians and documents
 
 ## Scope
 
 ```text
-ADMISSIONS
+SCHOOL
 ```
 
-## Key Permissions
-
-```text
-students.create
-students.view
-students.update
-applications.view
-applications.manage
-applications.decide
-applications.convert
-documents.read
-documents.create
-contact_messages.read
-contact_messages.reply
-```
+Applicant data has a retention limit. Unsuccessful applications are removed after the configured retention period unless consent says otherwise.
 
 ---
 
-# 21. Website Editor
+# 18C. Website Editor
 
 ## Role ID
 
@@ -687,16 +646,13 @@ WEBSITE_EDITOR
 
 ## Purpose
 
-Manages public website content without access to sensitive school operations.
+Maintains the public school website without access to learner records.
 
 ## Responsibilities
 
-- Create and edit public pages (Home, About, Academics, Admissions, News, Events, Gallery, Contact)
-- Write and publish news articles and announcements
-- Manage event calendar (public events only)
-- Upload and manage gallery albums and images
-- Update leadership team profiles and facilities information
-- Manage downloadable documents (fee structure, admission forms, policies)
+- Edit public pages, news, events, gallery and leadership profiles
+- Publish content (sensitive pages may require review)
+- Read and respond to public contact-form messages
 
 ## Scope
 
@@ -704,22 +660,11 @@ Manages public website content without access to sensitive school operations.
 PUBLIC
 ```
 
-## Key Permissions
-
-```text
-website.manage
-website.publish
-announcements.create
-announcements.update
-announcements.publish
-calendar.manage
-documents.create
-documents.update
-```
+Gallery photos may only show learners with recorded guardian consent.
 
 ---
 
-# 22. Parent / Guardian
+# 19. Parent / Guardian
 
 ## Role ID
 
@@ -759,19 +704,21 @@ Parents must never access another student's information.
 
 ---
 
-# 23. Learner
+# 20. Student (Learner)
+
+> The interface says "Learner". Code and database use `student`. Lower grades are parent-only by default (learner login disabled until the school enables it).
 
 ## Role ID
 
 ```text
-LEARNER
+STUDENT
 ```
 
 ## Can View
 
 - Own profile
 - Own timetable
-- Own learning areas
+- Own subjects
 - Own attendance
 - Own results
 - Own assignments
@@ -789,11 +736,11 @@ LEARNER
 SELF
 ```
 
-Learners cannot modify official academic, attendance, financial, or disciplinary records.
+Students cannot modify official academic, attendance, financial, or disciplinary records.
 
 ---
 
-# 24. Guest / Applicant
+# 21. Guest / Applicant
 
 ## Role ID
 
@@ -818,7 +765,7 @@ PUBLIC
 
 ---
 
-# 25. Role Scope
+# 22. Role Scope
 
 Every role should have an access scope.
 
@@ -840,7 +787,6 @@ BOARDING
 MEDICAL
 TRANSPORT
 INVENTORY
-ADMISSIONS
 PUBLIC
 ```
 
@@ -867,7 +813,7 @@ However, access scope must still be enforced.
 
 ---
 
-# 26. Temporary Roles
+# 24. Temporary Roles
 
 The system should support temporary role assignments.
 
@@ -891,7 +837,7 @@ After the end date, the role automatically expires.
 
 ---
 
-# 27. Role Assignment Rules
+# 25. Role Assignment Rules
 
 Only authorized administrators may assign roles.
 
@@ -910,7 +856,7 @@ created_at
 
 ---
 
-# 28. Role Design Principles
+# 26. Role Design Principles
 
 1. Least privilege
 2. Separation of duties
@@ -923,15 +869,15 @@ created_at
 
 ---
 
-# 29. Example
+# 27. Example
 
 A teacher attempts:
 
 ```text
-GET /learners
+GET /students
 ```
 
-The system should not simply return every learner.
+The system should not simply return every student.
 
 It should determine:
 
@@ -942,7 +888,7 @@ Teacher
  ↓
 Assigned Classes
  ↓
-Allowed Learners
+Allowed Students
  ↓
 Return records
 ```

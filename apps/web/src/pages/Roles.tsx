@@ -1,430 +1,207 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { SCOPES, type RoleSummary, type Scope } from '@hsms/shared';
+import { Alert, Badge, Button, Field, errMsg, inputCls } from '../components/ui';
 import { Can } from '../components/Can';
-import { api } from '../lib/api';
-import { Table } from '../components/Table';
-import type { PermissionKey } from '@hsms/shared';
+import { api, jsonBody, send } from '../lib/api';
+import { useAuth } from '../lib/auth';
 
-interface RoleWithPermissions {
-  id: string;
-  name: string;
-  description: string | null;
-  isSystem: boolean;
-  permissions: { permissionId: string; permissionKey: string; scope: string }[];
+interface RoleDetail extends Omit<RoleSummary, 'permission_count' | 'user_count'> {
+  grants: { permission: string; scope: Scope }[];
+}
+interface Catalogue {
+  permissions: string[];
+  scopes: string[];
 }
 
-interface Permission {
-  id: string;
-  key: PermissionKey;
-  description: string | null;
-}
+export default function RolesPage() {
+  const { can, reloadUser } = useAuth();
+  const [roles, setRoles] = useState<RoleSummary[]>([]);
+  const [cat, setCat] = useState<Catalogue | null>(null);
+  const [selected, setSelected] = useState<RoleDetail | null>(null);
+  // permission -> scope (one scope per permission in this editor; the API supports several)
+  const [draft, setDraft] = useState<Record<string, Scope>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [newName, setNewName] = useState('');
+  const [filter, setFilter] = useState('');
 
-interface PermissionCatalogue {
-  [resource: string]: { key: PermissionKey; description: string | null; id: string }[];
-}
-
-export default function Roles() {
-  const [roles, setRoles] = useState<RoleWithPermissions[]>([]);
-  const [permissions, setPermissions] = useState<PermissionCatalogue>({});
-  const [loading, setLoading] = useState(true);
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [editingRole, setEditingRole] = useState<RoleWithPermissions | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-  });
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
-  const [permissionModal, setPermissionModal] = useState<RoleWithPermissions | null>(null);
-  const [permissionGrants, setPermissionGrants] = useState<{ permissionId: string; scope: string }[]>([]);
-  const [permissionSubmitting, setPermissionSubmitting] = useState(false);
-
-  const fetchRoles = async () => {
-    setLoading(true);
-    try {
-      const res = await api<{ data: RoleWithPermissions[] }>('/users/roles');
-      setRoles(res.data);
-    } catch (err) {
-      console.error('Failed to fetch roles:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchPermissions = async () => {
-    try {
-      const res = await api<{ data: Permission[] }>('/users/permissions');
-      const catalogue: PermissionCatalogue = {};
-      for (const perm of res.data) {
-        const resource = perm.key.split('.')[0] as string;
-        if (!catalogue[resource]) catalogue[resource] = [];
-        catalogue[resource].push(perm);
-      }
-      setPermissions(catalogue);
-    } catch (err) {
-      console.error('Failed to fetch permissions:', err);
-    }
-  };
-
+  const loadRoles = () =>
+    api<RoleSummary[]>('/roles')
+      .then(setRoles)
+      .catch((e) => setError(errMsg(e)));
   useEffect(() => {
-    fetchRoles();
-    fetchPermissions();
+    void loadRoles();
+    api<Catalogue>('/permissions')
+      .then(setCat)
+      .catch((e) => setError(errMsg(e)));
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormErrors({});
-    setSubmitting(true);
-
-    const errors: Record<string, string> = {};
-    if (!formData.name.trim()) errors.name = 'Role name is required';
-
-    if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
-      setSubmitting(false);
-      return;
-    }
-
+  async function open(id: string) {
     try {
-      if (editingRole) {
-        await api(`/users/roles/${editingRole.id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({
-            name: formData.name,
-            description: formData.description || null,
-          }),
-        });
-      } else {
-        await api('/users/roles', {
-          method: 'POST',
-          body: JSON.stringify({
-            name: formData.name,
-            description: formData.description || null,
-          }),
-        });
-      }
-      setShowCreateModal(false);
-      setEditingRole(null);
-      resetForm();
-      fetchRoles();
-    } catch (err: unknown) {
-      const error = err as { status?: number; code?: string; message?: string };
-      if (error.status === 409) {
-        setFormErrors({ name: 'Role name already exists' });
-      } else if (error.status === 400 && error.code === 'BUSINESS_RULE') {
-        setFormErrors({ name: error.message || 'Cannot modify system roles' });
-      } else {
-        setFormErrors({ submit: error.message || 'Failed to save role' });
-      }
-    } finally {
-      setSubmitting(false);
+      setError(null);
+      setNotice(null);
+      const d = await api<RoleDetail>(`/roles/${id}`);
+      setSelected(d);
+      setDraft(Object.fromEntries(d.grants.map((g) => [g.permission, g.scope])));
+    } catch (e) {
+      setError(errMsg(e));
     }
-  };
+  }
 
-  const handleEdit = (role: RoleWithPermissions) => {
-    setEditingRole(role);
-    setFormData({
-      name: role.name,
-      description: role.description || '',
-    });
-    setShowCreateModal(true);
-  };
+  const grouped = useMemo(() => {
+    const m = new Map<string, string[]>();
+    for (const p of cat?.permissions ?? []) {
+      const [r] = p.split('.');
+      if (filter && !p.includes(filter.toLowerCase())) continue;
+      m.set(r!, [...(m.get(r!) ?? []), p]);
+    }
+    return [...m.entries()];
+  }, [cat, filter]);
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this role? This action cannot be undone.')) return;
+  const readOnly = !can('roles.update') || selected?.name === 'SUPER_ADMIN';
+  const multiScope = selected
+    ? new Set(selected.grants.map((g) => g.permission)).size !== selected.grants.length
+    : false;
+
+  async function save() {
+    if (!selected) return;
     try {
-      await api(`/users/roles/${id}`, { method: 'DELETE' });
-      fetchRoles();
-    } catch (err) {
-      console.error('Failed to delete role:', err);
-      alert('Failed to delete role');
+      setError(null);
+      const grants = Object.entries(draft).map(([permission, scope]) => ({ permission, scope }));
+      const d = await api<RoleDetail>(`/roles/${selected.id}/permissions`, send('PUT', { grants }));
+      setSelected(d);
+      setNotice('Permissions saved. They apply to users on their next request.');
+      await loadRoles();
+      await reloadUser();
+    } catch (e) {
+      setError(errMsg(e));
     }
-    setDeleteConfirm(null);
-  };
+  }
 
-  const resetForm = () => {
-    setFormData({ name: '', description: '' });
-    setFormErrors({});
-  };
-
-  const openCreateModal = () => {
-    setEditingRole(null);
-    resetForm();
-    setShowCreateModal(true);
-  };
-
-  const openPermissionModal = (role: RoleWithPermissions) => {
-    setPermissionModal(role);
-    setPermissionGrants(role.permissions.map((p) => ({ permissionId: p.permissionId, scope: p.scope })));
-  };
-
-  const handlePermissionChange = (permissionId: string, scope: string, checked: boolean) => {
-    setPermissionGrants((prev) => {
-      const existing = prev.find((g) => g.permissionId === permissionId && g.scope === scope);
-      if (checked) {
-        if (existing) return prev;
-        return [...prev, { permissionId, scope }];
-      } else {
-        return prev.filter((g) => !(g.permissionId === permissionId && g.scope === scope));
-      }
-    });
-  };
-
-  const handlePermissionSubmit = async () => {
-    if (!permissionModal) return;
-    setPermissionSubmitting(true);
+  async function createRole() {
     try {
-      await api(`/users/roles/${permissionModal.id}/permissions`, {
-        method: 'PUT',
-        body: JSON.stringify(permissionGrants),
-      });
-      setPermissionModal(null);
-      fetchRoles();
-    } catch (err) {
-      console.error('Failed to update permissions:', err);
-      alert('Failed to update permissions');
-    } finally {
-      setPermissionSubmitting(false);
+      setError(null);
+      await api('/roles', jsonBody({ name: newName }));
+      setNewName('');
+      await loadRoles();
+    } catch (e) {
+      setError(errMsg(e));
     }
-  };
-
-  const isPermissionGranted = (permissionId: string, scope: string) => {
-    return permissionGrants.some((g) => g.permissionId === permissionId && g.scope === scope);
-  };
-
-  const scopes = ['SYSTEM', 'SCHOOL', 'ACADEMIC', 'FINANCE', 'DEPARTMENT', 'CLASS', 'ASSIGNED_CLASSES', 'ASSIGNED_SUBJECTS', 'OWN_CHILDREN', 'SELF', 'PUBLIC'];
+  }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Roles & Permissions</h1>
-        <Can anyOf={['roles.create']}>
-          <button
-            onClick={openCreateModal}
-            className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
-          >
-            Add Role
-          </button>
-        </Can>
-      </div>
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">Roles & permissions</h1>
+      {error && <Alert>{error}</Alert>}
+      {notice && <Alert kind="success">{notice}</Alert>}
+      <div className="grid gap-4 md:grid-cols-[260px_1fr]">
+        <aside className="space-y-2">
+          <ul className="max-h-[60vh] overflow-auto rounded-lg border border-slate-200 bg-white">
+            {roles.map((r) => (
+              <li key={r.id}>
+                <button
+                  onClick={() => void open(r.id)}
+                  className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-slate-50 ${selected?.id === r.id ? 'bg-blue-50 font-medium' : ''}`}
+                >
+                  <span>{r.name}</span>
+                  <span className="text-xs text-slate-500">
+                    {r.permission_count} perms · {r.user_count} users
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Can permission="roles.create">
+            <div className="flex gap-2">
+              <input
+                className={inputCls}
+                placeholder="NEW_ROLE_NAME"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value.toUpperCase())}
+                aria-label="New role name"
+              />
+              <Button onClick={() => void createRole()} disabled={!newName}>
+                Add
+              </Button>
+            </div>
+          </Can>
+        </aside>
 
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        {loading ? (
-          <div className="p-8 text-center text-slate-500">Loading...</div>
-        ) : (
-          <Table>
-            <table className="w-full">
-              <thead className="bg-slate-50 border-b border-slate-200">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Name</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Description</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Permissions</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {roles.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                      No roles found
-                    </td>
-                  </tr>
-                ) : (
-                  roles.map((role) => (
-                    <tr key={role.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 text-sm font-medium">{role.name}</td>
-                      <td className="px-4 py-3 text-sm text-slate-600">{role.description || '—'}</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${role.isSystem ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}`}>
-                          {role.isSystem ? 'System' : 'Custom'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-slate-600">{role.permissions.length} grants</td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <Can anyOf={['roles.update']}>
-                            {!role.isSystem && (
-                              <button
-                                onClick={() => handleEdit(role)}
-                                className="text-blue-600 hover:text-blue-900 text-sm font-medium"
-                              >
-                                Edit
-                              </button>
-                            )}
-                          </Can>
-                          <Can anyOf={['permissions.update']}>
-                            {!role.isSystem && <button
-                              onClick={() => openPermissionModal(role)}
-                              className="text-purple-600 hover:text-purple-900 text-sm font-medium"
-                            >Permissions</button>}
-                          </Can>
-                          <Can anyOf={['roles.delete']}>
-                            {!role.isSystem && (
-                              <button
-                                onClick={() => setDeleteConfirm(role.id)}
-                                className="text-red-600 hover:text-red-900 text-sm font-medium"
-                              >
-                                Delete
-                              </button>
-                            )}
-                          </Can>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </Table>
-        )}
-      </div>
-
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <h2 className="text-xl font-semibold mb-4">
-              {editingRole ? 'Edit Role' : 'Create Role'}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium">Name *</label>
+        <section className="rounded-lg border border-slate-200 bg-white p-4">
+          {!selected ? (
+            <p className="text-slate-500">Select a role to view or edit its permissions.</p>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold">
+                  {selected.name} {selected.is_system && <Badge>system</Badge>}
+                </h2>
+                {!readOnly && <Button onClick={() => void save()}>Save changes</Button>}
+              </div>
+              {selected.name === 'SUPER_ADMIN' && (
+                <Alert kind="info">
+                  Super Administrator permissions are managed in code to prevent lock-out.
+                </Alert>
+              )}
+              {multiScope && (
+                <Alert kind="info">
+                  This role holds some permissions at more than one scope. Saving here keeps one
+                  scope per permission.
+                </Alert>
+              )}
+              <Field label="Filter permissions">
                 <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  disabled={editingRole?.isSystem}
-                  className={`mt-1 w-full rounded-md border px-3 py-2 ${formErrors.name ? 'border-red-500' : 'border-slate-300'} ${editingRole?.isSystem ? 'bg-slate-100 cursor-not-allowed' : ''}`}
-                  required
+                  className={`${inputCls} max-w-xs`}
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder="e.g. students"
                 />
-                {formErrors.name && <p className="mt-1 text-sm text-red-600">{formErrors.name}</p>}
-                {editingRole?.isSystem && <p className="mt-1 text-sm text-slate-500">System role names cannot be changed</p>}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium">Description</label>
-                <textarea
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  rows={3}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-                />
-              </div>
-
-              {formErrors.submit && (
-                <p className="text-sm text-red-600">{formErrors.submit}</p>
-              )}
-
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => { setShowCreateModal(false); setEditingRole(null); resetForm(); }}
-                  className="rounded-md border border-slate-300 px-4 py-2 text-sm"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting || editingRole?.isSystem}
-                  className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
-                >
-                  {submitting ? 'Saving...' : editingRole ? 'Update' : 'Create'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {permissionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="w-full max-w-4xl rounded-xl bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold">Permissions for {permissionModal.name}</h2>
-              {permissionModal.isSystem && (
-                <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
-                  System Role
-                </span>
-              )}
-            </div>
-
-            <div className="space-y-4 max-h-[60vh] overflow-y-auto">
-              {Object.entries(permissions).map(([resource, perms]) => (
-                <div key={resource} className="border border-slate-200 rounded-lg">
-                  <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 font-medium text-slate-700 uppercase text-sm">
-                    {resource}
-                  </div>
-                  <div className="p-4 space-y-2">
-                    {perms.map((perm) => (
-                      <div key={perm.id} className="flex flex-wrap gap-2">
-                        <label className="flex items-center gap-2 w-full sm:w-auto">
+              </Field>
+              <div className="space-y-3">
+                {grouped.map(([resource, perms]) => (
+                  <fieldset key={resource} className="rounded-md border border-slate-200 p-3">
+                    <legend className="px-1 text-sm font-semibold">{resource}</legend>
+                    <div className="grid gap-1 sm:grid-cols-2">
+                      {perms.map((p) => (
+                        <div key={p} className="flex items-center gap-2 text-sm">
                           <input
+                            id={p}
                             type="checkbox"
-                            checked={isPermissionGranted(perm.id, 'SYSTEM')}
-                            onChange={(e) => handlePermissionChange(perm.id, 'SYSTEM', e.target.checked)}
-                            disabled={permissionSubmitting}
+                            disabled={readOnly}
+                            checked={p in draft}
+                            onChange={(e) => {
+                              const next = { ...draft };
+                              if (e.target.checked) next[p] = next[p] ?? 'SCHOOL';
+                              else delete next[p];
+                              setDraft(next);
+                            }}
                           />
-                          <span className="text-sm font-medium capitalize">{perm.key.split('.')[1]}</span>
-                        </label>
-                        {scopes.filter((s) => s !== 'SYSTEM').map((scope) => (
-                          <label key={scope} className="flex items-center gap-2 w-full sm:w-auto">
-                            <input
-                              type="checkbox"
-                              checked={isPermissionGranted(perm.id, scope)}
-                              onChange={(e) => handlePermissionChange(perm.id, scope, e.target.checked)}
-                              disabled={permissionSubmitting}
-                            />
-                            <span className="text-xs text-slate-600">{scope}</span>
+                          <label htmlFor={p} className="min-w-0 flex-1 truncate">
+                            {p.split('.')[1]}
                           </label>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                          {p in draft && (
+                            <select
+                              aria-label={`Scope for ${p}`}
+                              disabled={readOnly}
+                              value={draft[p]}
+                              onChange={(e) => setDraft({ ...draft, [p]: e.target.value as Scope })}
+                              className="rounded border border-slate-300 px-1 py-0.5 text-xs"
+                            >
+                              {SCOPES.map((s) => (
+                                <option key={s}>{s}</option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
+              </div>
             </div>
-
-            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
-              <button
-                onClick={() => setPermissionModal(null)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handlePermissionSubmit}
-                disabled={permissionSubmitting}
-                className="rounded-md bg-purple-700 px-4 py-2 text-sm font-medium text-white hover:bg-purple-800 disabled:opacity-50"
-              >
-                {permissionSubmitting ? 'Saving...' : 'Save Permissions'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <h2 className="text-xl font-semibold mb-4">Confirm Delete</h2>
-            <p className="mb-6 text-slate-600">Are you sure you want to delete this role? This action cannot be undone.</p>
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => handleDelete(deleteConfirm)}
-                className="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          )}
+        </section>
+      </div>
     </div>
   );
 }

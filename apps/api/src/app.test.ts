@@ -13,6 +13,7 @@ const people: Record<string, Principal> = {
     name: 'T',
     email: null,
     roles: ['TEACHER'],
+    mustChangePassword: false,
     permissions: { 'students.view': ['ASSIGNED_CLASSES'] },
   },
   accountant: {
@@ -20,6 +21,7 @@ const people: Record<string, Principal> = {
     name: 'A',
     email: null,
     roles: ['ACCOUNTANT'],
+    mustChangePassword: false,
     permissions: { 'fees.view': ['FINANCE'] },
   },
 };

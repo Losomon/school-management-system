@@ -1,17 +1,5 @@
 # TESTING.md
 
-## Database-backed integration test
-
-The user and role integration test lives in `apps/api/src/modules/users/users.integration.test.ts`. Run it only against a dedicated PostgreSQL test database after applying migrations. In PowerShell:
-
-```powershell
-$env:HSMS_INTEGRATION = '1'
-$env:HSMS_TEST_DATABASE_URL = 'postgres://test:test@localhost:5432/hsms_test'
-pnpm --filter @hsms/api test:integration
-```
-
-It uses uniquely named fixtures and cleans them up. It is skipped by the standard unit test run.
-
 ## 1. Goals
 1. Prevent wrong marks, wrong balances and data leaks, the three failures that destroy trust in a school system.
 2. Keep releases safe during term time.
@@ -67,7 +55,20 @@ Coverage is a floor, not a goal: critical rules need explicit tests regardless.
 
 ## 6. Unit Tests (examples)
 
-### Grading & results
+### CBC levels & results
+| Case | Expected |
+|---|---|
+| Score at band boundary converts to the right level (e.g. 90 → EE1, 89 → EE2) | Correct level via shared `scoreToLevel` |
+| Max marks other than 100 | Converted to percent before banding |
+| Absent / exempt | Excluded from learning-area points; shown as ABS/EX |
+| Rubric derivation (average-round / lowest / highest) | Correct overall level |
+| Weighted assessments (e.g. formative 30% + end-term 70%) | Correct term points to 2 dp |
+| Scale edited for a new term | Past report forms keep their original scale version |
+| Support flag rule (AE/BE in two consecutive terms) | Flag raised once, closes when resolved |
+| Ranking disabled by default | No class position shown unless enabled |
+| Missing results at publish | Blocked unless explicitly absent/exempt |
+
+### Marks-based mode (if the school enables it)
 | Case | Expected |
 |---|---|
 | Score at band boundary (e.g. 80 → A, 79.99 → B) | Correct grade/points |
@@ -101,7 +102,7 @@ Coverage is a floor, not a goal: critical rules need explicit tests regardless.
 Run against a real database with migrations applied.
 
 ### 7.1 Authorisation matrix (generated)
-For **each route × each role**, assert allowed (2xx) or forbidden (403/404). Generated from PERMISSIONS.md so the matrix and tests cannot drift.
+For **each route × each role**, assert allowed (2xx) or forbidden (403/404). Generate it from `DEFAULT_ROLE_GRANTS` in `packages/shared` so the matrix and tests cannot drift. A docs-sync test already checks that every permission named in `API-SPECIFICATION.md` exists in the catalogue (`packages/shared/src/docs-sync.test.ts`).
 
 Key scenarios:
 | Scenario | Expected |
@@ -109,7 +110,11 @@ Key scenarios:
 | Teacher A enters marks for Teacher B's subject | 403 |
 | Teacher views student in a class they don't teach | 404/403 |
 | Parent requests another family's child | 404 |
-| Parent requests own child's unpublished results | Hidden/empty |
+| Parent requests own child's unpublished results or report form | Hidden/empty |
+| Teacher reads results outside own allocation | 403/404 |
+| CBC coordinator edits a locked result | 409 until unlock workflow |
+| Website Editor reads learner data | 403 |
+| Public API returns draft or unpublished content | Never |
 | Bursar reads discipline or medical | 403 |
 | Super Admin reads medical without break-glass | 403; with reason → 200 + audit |
 | Student views another student's results | 403 |
@@ -149,6 +154,10 @@ CSV/XLSX import: valid file, duplicates, bad dates, wrong columns, 5,000 rows; e
 | E10 | Boarding allocation and exeat | Boarding Admin |
 | E11 | Year-end promotion wizard (preview + confirm) | Registrar/Admin |
 | E12 | Mobile viewport: parent portal and teacher attendance at 360 px | Parent, Teacher |
+| E13 | CBC chain: record (level/marks/rubric) → submit → coordinator returns → resubmit → approve → lock → compute → remarks → approve → publish → parent sees report form | Teacher, CBC Coordinator, Academic Admin, Principal, Parent |
+| E14 | Online application → review → offer → accept → convert to learner → parent activates account | Parent, Admissions Officer |
+| E15 | Expense above threshold → Principal approves (recorder blocked from approving own) → reports update | Bursar, Principal |
+| E16 | Public site: publish news and page, contact form with spam protection, gallery blocked without consent | Website Editor, visitor |
 
 Each E2E uses seeded data and cleans up; flaky tests are quarantined and fixed within a week.
 
@@ -166,6 +175,7 @@ Each E2E uses seeded data and cleans up; flaky tests are quarantined and fixed w
 | Security | OWASP ZAP baseline, dependency scan, pen test, authz fuzzing | No high/critical open |
 | Backup/restore | Restore into staging, run smoke suite | Data intact |
 | Localisation | Currency, dates, time zone (EAT), long names | Correct rendering |
+| Public site | Lighthouse SEO/accessibility ≥ 90, LCP ≤ 2.5 s on 4G | Meets budget |
 
 ## 10. Security-Focused Test Cases
 - SQL injection and XSS payloads in search, names, comments (stored XSS in announcements).
@@ -175,6 +185,8 @@ Each E2E uses seeded data and cleans up; flaky tests are quarantined and fixed w
 - Rate limiting and lockout behaviour.
 - CSRF on cookie-authenticated endpoints.
 - Webhook spoofing (M-Pesa) rejected.
+- Public forms: CAPTCHA bypass attempts, oversized/malicious uploads, spam bursts, stored XSS in news/pages.
+- Application data: access by non-admissions roles denied; retention job deletes expired applications.
 
 ## 11. User Acceptance Testing (UAT)
 
@@ -184,7 +196,7 @@ Each E2E uses seeded data and cleans up; flaky tests are quarantined and fixed w
 | Pilot UAT | Principal, deputy, 2–3 teachers, bursar, registrar, 5 parents | Real workflows with last term's anonymised data |
 | Parallel run | One full term | Run beside existing paper/Excel; compare results and balances |
 
-Acceptance criteria: all MVP FRs passed; report-card output identical (within rounding rules) to the school's manual calculation for a sample of 100 students; fee balances reconcile to the bursar's records to the shilling; no S1/S2 defects open.
+Acceptance criteria: all MVP FRs passed; CBC report forms match the school's manual levels for a sample of 100 learners; fee balances reconcile to the bursar's records to the shilling; no S1/S2 defects open.
 
 ## 12. CI/CD Quality Gates
 

@@ -2,7 +2,7 @@ import type { RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import type { PrincipalLoader } from '../types';
-import { unauthenticated } from '../utils/errors';
+import { AppError, unauthenticated } from '../utils/errors';
 
 /**
  * Verifies the Bearer access token, then loads the user's CURRENT permissions from the DB
@@ -30,3 +30,20 @@ export const authenticate =
       next(e);
     }
   };
+
+/**
+ * Accounts with a temporary/reset password may only call /me, change-password and logout
+ * until they set their own password.
+ */
+export const enforcePasswordCurrent: RequestHandler = (req, _res, next) => {
+  if (req.principal?.mustChangePassword) {
+    return next(
+      new AppError(
+        403,
+        'PASSWORD_CHANGE_REQUIRED',
+        'You must change your password before continuing',
+      ),
+    );
+  }
+  next();
+};

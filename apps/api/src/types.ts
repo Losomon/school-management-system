@@ -6,6 +6,7 @@ export interface Principal {
   name: string;
   email: string | null;
   roles: string[];
+  mustChangePassword: boolean;
   /** permission key -> scopes granted */
   permissions: Record<string, Scope[]>;
 }

@@ -15,14 +15,15 @@
 | Academic Admin / Deputy | Desktop | Tables, bulk actions, reports |
 | Bursar | Desktop | Search student → record payment → receipt |
 | Parent | Phone (Android first) | Results, fees, attendance at a glance |
-| Student | Phone | Timetable, assignments, results |
+| Learner | Phone | Timetable, assignments, progress |
 
 Breakpoints: `sm 640`, `md 768`, `lg 1024`, `xl 1280`. Test at 360 px width.
 
 ## 3. Information Architecture
 
 ```text
-Public:  Login · Forgot password · Activate account
+Public site: Home · About · Academics · Admissions/Apply · News · Events · Gallery · Contact · Login
+Auth pages: Login · Forgot password · Activate account
 App shell: Top bar (school, search, notifications, profile) + Sidebar (role-filtered) + Content
 ```
 
@@ -32,7 +33,10 @@ App shell: Top bar (school, search, notifications, profile) + Sidebar (role-filt
 👨‍🎓 Students      All · Admissions · Transfers · Graduated · Promotion
 👨‍🏫 Staff         Teachers · Departments
 📚 Academics      Years & Terms · Grades & Streams · Pathways · Subjects · Class Allocation
-📝 Assessment     Exams · Enter Marks · Results · Report Cards
+📝 Assessment     Plan · Record · Review queue · Progress · Report Forms
+📥 Admissions     Applications · Intakes
+🌐 Website        Pages · News · Gallery · Contact inbox
+💸 Expenses       Expenses · Budgets · Petty cash
 📅 Attendance
 🕐 Timetable
 📋 Assignments
@@ -156,6 +160,40 @@ Weekly grid by class/teacher/room; drag-and-drop editing (desktop); conflict cel
 ### 5.13 Settings / Roles
 Permission matrix editor (rows = permissions grouped by module, columns = scopes), with diff preview before save.
 
+### 5.14 CBC Assessment Entry (level picker)
+Context bar: Year · Term · Grade · Learning area · Assessment. Rows are learners. The entry control follows the assessment mode:
+- **Level mode:** tap-to-select chips (EE1 … BE2), coloured and labelled, large touch targets.
+- **Marks mode:** numeric cell; derived level appears beside it.
+- **Rubric mode:** expandable row with one level selector per criterion; derived level shown.
+Each row has "Evidence" (add photo/file/note) and "Feedback" (strengths, areas to improve, next steps). Autosave indicator, status chip (Draft → Submitted → Returned/Approved → Locked), sticky **Submit for review** bar. Returned items show the reviewer's reason at the top.
+
+### 5.15 CBC Coordinator Dashboard
+Completion by class and learning area (progress bars), overdue submissions, review queue (Approve / Return with reason), level distribution by learning area, learners flagged for support, moderation samples.
+
+### 5.16 Learner Progress Profile
+Header (learner, class, term) → learning-area table with level per term and trend arrows (▲ ▬ ▼), competencies and values summary, attendance, teacher feedback, support flags (class teacher view only). Parent view shows only published terms and hides internal flags.
+
+### 5.17 Competencies and Values Rating
+Grid of learners × the 7 competencies / 8 values with level chips and optional comment; "Apply to all" for quick defaults; comment bank suggestions that the teacher edits.
+
+### 5.18 CBC Report Form
+A4 layout per `CBC-SPECIFICATION.md` §9. Preview, approval chips (Draft → Approved → Published), batch generate dialog with progress, bulk download.
+
+### 5.19 Public Website (visitors)
+Home (hero, welcome, key stats, latest news, upcoming events, Apply and Portal buttons), About, Academics/CBC, Admissions, News, Events, Gallery, Contact. Mobile-first, accessible, fast, SEO-ready; school logo and colours from Settings.
+
+### 5.20 Online Application Wizard (public)
+Steps: 1 Learner details → 2 Guardians → 3 Previous school and documents → 4 Consent and privacy notice → 5 Review and submit. Save-and-resume link, inline validation, upload progress, confirmation with reference number.
+
+### 5.21 Admissions Dashboard (staff)
+Pipeline columns (Submitted · Review · Interview · Offered · Accepted · Enrolled), filters by grade and intake, application detail with documents, decision buttons, **Convert to learner**.
+
+### 5.22 Website CMS
+Page and news editor (rich text, image upload with alt text, draft/schedule/publish, preview), gallery manager (consent confirmation required), leadership profiles, contact inbox.
+
+### 5.23 Expenses
+Record expense (category, vendor, amount, attachment), approval queue with threshold indicator, budget vs actual chart, income-vs-expenditure report.
+
 ## 6. Interaction Patterns
 | Pattern | Rule |
 |---|---|
@@ -182,7 +220,7 @@ Contrast ≥ 4.5:1; full keyboard access; visible focus rings; labelled inputs; 
 Initial JS ≤ 200 KB gz (route-level code splitting), LCP ≤ 2.5 s on 4G, table pages virtualised above 200 rows, images lazy-loaded and resized (profile photos ≤ 200 KB), PWA caching for shell (phase 5).
 
 ## 10. Print & PDF Layouts
-Report card (A4 portrait): header with logo and school details; student block; subjects table (marks, grade, points, remark); summary (mean, position, attendance); comments; signature lines; footer with term and date. Fee receipt (A5 or thermal 80 mm); fee statement (A4); class lists.
+CBC report form (A4 portrait): header with logo and school details; learner block; learning-area table (level, points, remark); competencies and values; co-curricular; attendance; class teacher and head teacher remarks; signature lines; key to performance levels; next term dates. Layout follows the school's approved template per level. Fee receipt (A5 or thermal 80 mm); fee statement (A4); class lists.
 
 ## 11. Frontend Structure
 ```text

@@ -1,437 +1,323 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import type { RoleSummary, UserSummary } from '@hsms/shared';
+import { Alert, Badge, Button, Field, Modal, Pager, errMsg, inputCls } from '../components/ui';
 import { Can } from '../components/Can';
-import { api } from '../lib/api';
-import { Table } from '../components/Table';
-import { Pagination } from '../components/Pagination';
-import { Modal } from '../components/Modal';
+import { api, apiPage, jsonBody, send } from '../lib/api';
+import { useAuth } from '../lib/auth';
 
-interface UserWithRoles {
-  id: string;
-  email: string | null;
-  phone: string | null;
-  fullName: string;
-  status: 'active' | 'inactive' | 'locked';
-  mustChangePassword: boolean;
-  twofaEnabled: boolean;
-  failedAttempts: number;
-  lockedUntil: string | null;
-  lastLoginAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  roleIds: string[];
-  roleNames: string[];
+function TempPassword({ value, onDone }: { value: string; onDone: () => void }) {
+  return (
+    <div className="space-y-3">
+      <Alert kind="info">
+        Give this temporary password to the user. It is shown <b>only once</b> and they must change
+        it at first sign-in.
+      </Alert>
+      <code className="block select-all rounded-md bg-slate-100 p-3 text-center text-lg tracking-wide">
+        {value}
+      </code>
+      <div className="flex justify-end gap-2">
+        <Button variant="secondary" onClick={() => void navigator.clipboard?.writeText(value)}>
+          Copy
+        </Button>
+        <Button onClick={onDone}>Done</Button>
+      </div>
+    </div>
+  );
 }
 
-interface UserListResponse {
-  data: UserWithRoles[];
-  meta: {
-    total: number;
-    page: number;
-    page_size: number;
-  };
+function RoleChecklist({
+  all,
+  value,
+  onChange,
+}: {
+  all: RoleSummary[];
+  value: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const toggle = (name: string) =>
+    onChange(value.includes(name) ? value.filter((n) => n !== name) : [...value, name]);
+  return (
+    <div className="grid max-h-56 grid-cols-1 gap-1 overflow-auto rounded-md border border-slate-200 p-2 sm:grid-cols-2">
+      {all.map((r) => (
+        <label key={r.id} className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={value.includes(r.name)} onChange={() => toggle(r.name)} />
+          {r.name}
+        </label>
+      ))}
+    </div>
+  );
 }
 
-interface Role {
-  id: string;
-  name: string;
-  description: string | null;
-  isSystem: boolean;
-}
-
-export default function Users() {
+export default function UsersPage() {
+  const { user: me } = useAuth();
+  const [rows, setRows] = useState<UserSummary[]>([]);
+  const [roles, setRoles] = useState<RoleSummary[]>([]);
+  const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const pageSize = 25;
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [editingUser, setEditingUser] = useState<UserWithRoles | null>(null);
-  const [formData, setFormData] = useState({
-    email: '',
-    phone: '',
-    fullName: '',
-    password: '',
-    status: 'active' as 'active' | 'inactive' | 'locked',
-    roleIds: [] as string[],
-  });
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [pages, setPages] = useState(1);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [modal, setModal] = useState<
+    null | { kind: 'create' } | { kind: 'roles'; u: UserSummary } | { kind: 'temp'; pw: string }
+  >(null);
 
-  const { data: userResult, isLoading: loading, isError: usersFailed, refetch: fetchUsers } = useQuery({
-    queryKey: ['users', page, pageSize, search, statusFilter],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        page_size: pageSize.toString(),
-        ...(search && { q: search }),
-        ...(statusFilter && { status: statusFilter }),
-      });
-      return api<UserListResponse>(`/users?${params}`);
-    },
-  });
-  const users = userResult?.data ?? [];
-  const total = userResult?.meta.total ?? 0;
-  const { data: roles = [] } = useQuery({
-    queryKey: ['roles'],
-    queryFn: async () => (await api<{ data: Role[] }>('/users/roles')).data,
-  });
+  const load = useCallback(async () => {
+    try {
+      const res = await apiPage<UserSummary>(
+        `/users?page=${page}&page_size=15${q ? `&q=${encodeURIComponent(q)}` : ''}`,
+      );
+      setRows(res.data);
+      setPages(res.meta.total_pages || 1);
+      setError(null);
+    } catch (e) {
+      setError(errMsg(e));
+    }
+  }, [page, q]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useEffect(() => {
+    api<RoleSummary[]>('/roles')
+      .then(setRoles)
+      .catch(() => undefined);
+  }, []);
+
+  async function act(fn: () => Promise<unknown>, ok: string) {
+    try {
+      setError(null);
+      await fn();
+      setNotice(ok);
+      await load();
+    } catch (e) {
+      setError(errMsg(e));
+    }
+  }
+
+  const [form, setForm] = useState({ full_name: '', email: '', phone: '', roles: [] as string[] });
+  async function create(e: FormEvent) {
     e.preventDefault();
-    setFormErrors({});
-    setSubmitting(true);
-
-    const errors: Record<string, string> = {};
-    if (!formData.fullName.trim()) errors.fullName = 'Full name is required';
-    if (!editingUser && !formData.password) errors.password = 'Password is required';
-    if (formData.password && formData.password.length < 12) errors.password = 'Password must be at least 12 characters';
-    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errors.email = 'Invalid email format';
-
-    if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
-      setSubmitting(false);
-      return;
-    }
-
     try {
-      if (editingUser) {
-        await api(`/users/${editingUser.id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({
-            email: formData.email || null,
-            phone: formData.phone || null,
-            fullName: formData.fullName,
-            status: formData.status,
-            roleIds: formData.roleIds,
-            ...(formData.password ? { password: formData.password } : {}),
-          }),
-        });
-      } else {
-        await api('/users', {
-          method: 'POST',
-          body: JSON.stringify({
-            email: formData.email || null,
-            phone: formData.phone || null,
-            fullName: formData.fullName,
-            password: formData.password,
-            status: formData.status,
-            roleIds: formData.roleIds,
-          }),
-        });
-      }
-      setShowCreateModal(false);
-      setEditingUser(null);
-      resetForm();
-      fetchUsers();
-    } catch (err: unknown) {
-      const error = err as { status?: number; code?: string; message?: string };
-      if (error.status === 409) {
-        setFormErrors({ email: 'Email or phone already in use' });
-      } else {
-        setFormErrors({ submit: error.message || 'Failed to save user' });
-      }
-    } finally {
-      setSubmitting(false);
+      setError(null);
+      const body = {
+        full_name: form.full_name,
+        roles: form.roles,
+        ...(form.email ? { email: form.email } : {}),
+        ...(form.phone ? { phone: form.phone } : {}),
+      };
+      const res = await api<{ temporary_password: string }>('/users', jsonBody(body));
+      setForm({ full_name: '', email: '', phone: '', roles: [] });
+      setModal({ kind: 'temp', pw: res.temporary_password });
+      await load();
+    } catch (e2) {
+      setError(errMsg(e2));
     }
-  };
+  }
 
-  const handleEdit = (u: UserWithRoles) => {
-    setEditingUser(u);
-    setFormData({
-      email: u.email || '',
-      phone: u.phone || '',
-      fullName: u.fullName,
-      password: '',
-      status: u.status,
-      roleIds: u.roleIds,
-    });
-    setShowCreateModal(true);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) return;
-    try {
-      await api(`/users/${id}`, { method: 'DELETE' });
-      fetchUsers();
-    } catch (err) {
-      console.error('Failed to delete user:', err);
-      alert('Failed to delete user');
-    }
-    setDeleteConfirm(null);
-  };
-
-  const resetForm = () => {
-    setFormData({
-      email: '',
-      phone: '',
-      fullName: '',
-      password: '',
-      status: 'active',
-      roleIds: [],
-    });
-    setFormErrors({});
-  };
-
-  const openCreateModal = () => {
-    setEditingUser(null);
-    resetForm();
-    setShowCreateModal(true);
-  };
-
-  const statusBadge = (status: string) => {
-    const colors = {
-      active: 'bg-green-100 text-green-800',
-      inactive: 'bg-slate-100 text-slate-800',
-      locked: 'bg-red-100 text-red-800',
-    };
-    return <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${colors[status as keyof typeof colors] || 'bg-slate-100 text-slate-800'}`}>{status}</span>;
-  };
+  const [editRoles, setEditRoles] = useState<string[]>([]);
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Users</h1>
-        <Can anyOf={['users.create']}>
-          <button
-            onClick={openCreateModal}
-            className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
-          >
-            Add User
-          </button>
+        <Can permission="users.create">
+          <Button onClick={() => setModal({ kind: 'create' })}>Add user</Button>
         </Can>
       </div>
+      <input
+        className={`${inputCls} max-w-sm`}
+        placeholder="Search name, email or phone"
+        value={q}
+        onChange={(e) => {
+          setQ(e.target.value);
+          setPage(1);
+        }}
+        aria-label="Search users"
+      />
+      {error && <Alert>{error}</Alert>}
+      {notice && <Alert kind="success">{notice}</Alert>}
 
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        {usersFailed && <p role="alert" className="border-b border-red-200 bg-red-50 p-3 text-sm text-red-700">Could not load users. Try again.</p>}
-        <div className="border-b border-slate-200 p-4">
-          <div className="flex flex-wrap gap-4">
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-sm font-medium text-slate-700">Search</label>
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, email, phone..."
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="min-w-[150px]">
-              <label className="block text-sm font-medium text-slate-700">Status</label>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              >
-                <option value="">All statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="locked">Locked</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <Table>
-          <table className="w-full">
-            <thead className="bg-slate-50 border-b border-slate-200">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Name</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Email</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Phone</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Roles</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Last Login</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {loading ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
-                    Loading...
-                  </td>
-                </tr>
-              ) : users.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
-                    No users found
-                  </td>
-                </tr>
-              ) : (
-                users.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 text-sm font-medium">{u.fullName}</td>
-                    <td className="px-4 py-3 text-sm text-slate-600">{u.email || '—'}</td>
-                    <td className="px-4 py-3 text-sm text-slate-600">{u.phone || '—'}</td>
-                    <td className="px-4 py-3">{statusBadge(u.status)}</td>
-                    <td className="px-4 py-3 text-sm text-slate-600">{u.roleNames.join(', ') || '—'}</td>
-                    <td className="px-4 py-3 text-sm text-slate-600">
-                      {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : 'Never'}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Can anyOf={['users.update']}>
-                          <button
-                            onClick={() => handleEdit(u)}
-                            className="text-blue-600 hover:text-blue-900 text-sm font-medium"
-                          >
-                            Edit
-                          </button>
-                        </Can>
-                        <Can anyOf={['users.delete']}>
-                          <button
-                            onClick={() => setDeleteConfirm(u.id)}
-                            className="text-red-600 hover:text-red-900 text-sm font-medium"
-                          >
-                            Delete
-                          </button>
-                        </Can>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </Table>
-
-        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} disabled={loading} />
-      </div>
-
-      {showCreateModal && (
-        <Modal open title={editingUser ? 'Edit User' : 'Create User'} className="max-w-md" onClose={() => { setShowCreateModal(false); setEditingUser(null); resetForm(); }}>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium">Full Name *</label>
-                <input
-                  type="text"
-                  value={formData.fullName}
-                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className={`mt-1 w-full rounded-md border px-3 py-2 ${formErrors.fullName ? 'border-red-500' : 'border-slate-300'}`}
-                  required
-                />
-                {formErrors.fullName && <p className="mt-1 text-sm text-red-600">{formErrors.fullName}</p>}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium">Email</label>
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className={`mt-1 w-full rounded-md border px-3 py-2 ${formErrors.email ? 'border-red-500' : 'border-slate-300'}`}
-                />
-                {formErrors.email && <p className="mt-1 text-sm text-red-600">{formErrors.email}</p>}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium">Phone</label>
-                <input
-                  type="tel"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium">
-                  {editingUser ? 'New Password (leave blank to keep current)' : 'Password *'}
-                </label>
-                <input
-                  type="password"
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className={`mt-1 w-full rounded-md border px-3 py-2 ${formErrors.password ? 'border-red-500' : 'border-slate-300'}`}
-                  required={!editingUser}
-                  minLength={12}
-                />
-                {formErrors.password && <p className="mt-1 text-sm text-red-600">{formErrors.password}</p>}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium">Status</label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value as 'active' | 'inactive' | 'locked' })}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-                >
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
-                  <option value="locked">Locked</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium">Roles</label>
-                <div className="mt-1 space-y-2 max-h-40 overflow-y-auto border border-slate-200 rounded-md p-2">
-                  {roles.map((role) => (
-                    <label key={role.id} className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={formData.roleIds.includes(role.id)}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            roleIds: e.target.checked
-                              ? [...formData.roleIds, role.id]
-                              : formData.roleIds.filter((id) => id !== role.id),
-                          })
-                        }
-                      />
-                      <span>{role.name}</span>
-                      {role.description && <span className="text-slate-400 text-xs">({role.description})</span>}
-                    </label>
+      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-slate-50 text-slate-600">
+            <tr>
+              <th className="p-3">Name</th>
+              <th className="p-3">Contact</th>
+              <th className="p-3">Roles</th>
+              <th className="p-3">Status</th>
+              <th className="p-3">Last sign-in</th>
+              <th className="p-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((u) => (
+              <tr key={u.id} className="border-t border-slate-100 align-top">
+                <td className="p-3 font-medium">
+                  {u.full_name}
+                  {u.must_change_password && (
+                    <div className="text-xs text-amber-700">Must change password</div>
+                  )}
+                </td>
+                <td className="p-3 text-slate-600">{u.email ?? u.phone}</td>
+                <td className="space-x-1 p-3">
+                  {u.roles.map((r) => (
+                    <Badge key={r} tone="blue">
+                      {r}
+                    </Badge>
                   ))}
-                </div>
-              </div>
+                </td>
+                <td className="p-3">
+                  <Badge tone={u.status === 'active' ? 'green' : 'red'}>{u.status}</Badge>
+                </td>
+                <td className="p-3 text-slate-600">
+                  {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'Never'}
+                </td>
+                <td className="space-x-1 p-3 text-right whitespace-nowrap">
+                  <Can permission="roles.update">
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setEditRoles(u.roles);
+                        setModal({ kind: 'roles', u });
+                      }}
+                    >
+                      Roles
+                    </Button>
+                  </Can>
+                  <Can permission="users.update">
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        if (
+                          confirm(
+                            `Reset the password for ${u.full_name}? They will be signed out everywhere.`,
+                          )
+                        )
+                          void act(async () => {
+                            const r = await api<{ temporary_password: string }>(
+                              `/users/${u.id}/reset-password`,
+                              send('POST'),
+                            );
+                            setModal({ kind: 'temp', pw: r.temporary_password });
+                          }, 'Password reset.');
+                      }}
+                    >
+                      Reset password
+                    </Button>
+                    {u.id !== me?.id &&
+                      (u.status === 'active' ? (
+                        <Button
+                          variant="danger"
+                          onClick={() =>
+                            confirm(`Deactivate ${u.full_name}?`) &&
+                            void act(
+                              () => api(`/users/${u.id}/deactivate`, send('POST')),
+                              'User deactivated.',
+                            )
+                          }
+                        >
+                          Deactivate
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          onClick={() =>
+                            void act(
+                              () => api(`/users/${u.id}/activate`, send('POST')),
+                              'User activated.',
+                            )
+                          }
+                        >
+                          Activate
+                        </Button>
+                      ))}
+                  </Can>
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={6} className="p-6 text-center text-slate-500">
+                  No users found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <Pager page={page} totalPages={pages} onPage={setPage} />
 
-              {formErrors.submit && (
-                <p className="text-sm text-red-600">{formErrors.submit}</p>
-              )}
-
-              <div className="flex justify-end gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => { setShowCreateModal(false); setEditingUser(null); resetForm(); }}
-                  className="rounded-md border border-slate-300 px-4 py-2 text-sm"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50"
-                >
-                  {submitting ? 'Saving...' : editingUser ? 'Update' : 'Create'}
-                </button>
-              </div>
-            </form>
+      {modal?.kind === 'create' && (
+        <Modal title="Add user" onClose={() => setModal(null)}>
+          <form onSubmit={create} className="space-y-3">
+            <Field label="Full name">
+              <input
+                className={inputCls}
+                value={form.full_name}
+                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                required
+              />
+            </Field>
+            <Field label="Email">
+              <input
+                type="email"
+                className={inputCls}
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </Field>
+            <Field label="Phone" hint="Email or phone is required. Example: +254712345678">
+              <input
+                className={inputCls}
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+            </Field>
+            <Field label="Roles">
+              <RoleChecklist
+                all={roles}
+                value={form.roles}
+                onChange={(v) => setForm({ ...form, roles: v })}
+              />
+            </Field>
+            {error && <Alert>{error}</Alert>}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setModal(null)}>
+                Cancel
+              </Button>
+              <Button disabled={form.roles.length === 0}>Create user</Button>
+            </div>
+          </form>
         </Modal>
       )}
-
-      {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <h2 className="text-xl font-semibold mb-4">Confirm Delete</h2>
-            <p className="mb-6 text-slate-600">Are you sure you want to delete this user? This action cannot be undone.</p>
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm"
-              >
+      {modal?.kind === 'roles' && (
+        <Modal title={`Roles for ${modal.u.full_name}`} onClose={() => setModal(null)}>
+          <div className="space-y-3">
+            <RoleChecklist all={roles} value={editRoles} onChange={setEditRoles} />
+            {error && <Alert>{error}</Alert>}
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setModal(null)}>
                 Cancel
-              </button>
-              <button
-                onClick={() => handleDelete(deleteConfirm)}
-                className="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800"
+              </Button>
+              <Button
+                disabled={editRoles.length === 0}
+                onClick={() =>
+                  void act(async () => {
+                    await api(`/users/${modal.u.id}/roles`, send('PUT', { roles: editRoles }));
+                    setModal(null);
+                  }, 'Roles updated.')
+                }
               >
-                Delete
-              </button>
+                Save roles
+              </Button>
             </div>
           </div>
-        </div>
+        </Modal>
+      )}
+      {modal?.kind === 'temp' && (
+        <Modal title="Temporary password" onClose={() => setModal(null)}>
+          <TempPassword value={modal.pw} onDone={() => setModal(null)} />
+        </Modal>
       )}
     </div>
   );

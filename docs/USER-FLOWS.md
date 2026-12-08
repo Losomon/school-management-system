@@ -5,21 +5,20 @@ Flows map to requirements (FR-xxx) and permissions (PERMISSIONS.md). Diagrams us
 ## Index
 1. Login & first-time setup
 2. School setup (Super Admin / Academic Admin)
-3. Learner admission
+3. Student admission
 4. Daily attendance
-5. CBC Assessment, recording and locking
-6. CBC Report Form generation & publication
+5. CBC assessment: record, review, lock
+6. Learner progress & report form publication
 7. Fee invoicing and payment
 8. Waiver / bursary
 9. Discipline incident
 10. Boarding allocation & exeat
-11. Parent & Learner portal
-12. Online Admissions (Admissions Officer)
-13. Public Website (Website Editor)
-14. CBC Coordinator Workflow
-15. Term close & year-end promotion
-16. Library lending (summary)
-17. Error and edge cases
+11. Parent portal
+12. Term close & year-end promotion
+13. Library lending (summary)
+14. Error and edge cases
+15. Online admission application
+16. Expense approval
 
 ---
 
@@ -55,13 +54,13 @@ Super Admin
 ```
 Blocking rule: attendance, marks and invoices cannot be created until an active year and term exist.
 
-## 3. Learner Admission (Registrar / Admissions Officer)
+## 3. Student Admission (Registrar)
 ```mermaid
 sequenceDiagram
   actor R as Registrar
   participant S as System
   actor P as Parent
-  R->>S: Create learner (bio, previous school)
+  R->>S: Create student (bio, previous school)
   R->>S: Add guardians + upload documents
   S->>S: Generate admission number
   R->>S: Assign grade, stream, pathway, house, day/boarder
@@ -87,40 +86,42 @@ flowchart TD
 ```
 Edge cases: substitute teacher, student transferred mid-day, public holiday (blocked by calendar).
 
-## 5. CBC Assessment, Recording and Locking
+## 5. CBC Assessment: Record, Review, Lock
 ```mermaid
 flowchart TD
-  A[Academic Admin: set term assessments + weights per learning area] --> B[Teachers record results: levels / marks / rubrics per learning area/strand]
-  B --> C[Competency & values rated by class teacher/subject teachers]
-  C --> D[Teachers submit for review]
-  D --> E{CBC Coordinator review enabled?}
-  E -- Yes --> F[CBC Coordinator reviews completeness & moderation] --> G
-  E -- No --> G[Deputy Principal / Academic Head approves]
-  G --> H{Approved?}
-  H -- No --> I[Returned with reason] --> B
-  H -- Yes --> J[Lock assessments]
-  J --> K[System computes learning-area levels + flags learners needing support]
-  K --> L[Teachers + class teacher add remarks]
-  L --> M[Principal approves report forms]
-  M --> N[Publish report forms]
-  N --> O[Parents notified; view/download in portal]
+  A[Academic Admin / CBC Coordinator: plan term assessments, mode, scale, weights] --> B[Teacher picks year · term · grade · learning area]
+  B --> C[Select class or learner]
+  C --> D[Record evidence: project, practical, test, observation]
+  D --> E{Assessment mode}
+  E -- Level --> F[Pick performance level]
+  E -- Marks --> G[Enter score → level via configured bands]
+  E -- Rubric --> H[Rate each criterion → derived level]
+  F --> I[Add strengths, areas to improve, next steps]
+  G --> I
+  H --> I
+  I --> J[Save draft / autosave]
+  J --> K[Teacher submits for review]
+  K --> L{CBC Coordinator / Deputy review}
+  L -- Return with reason --> B
+  L -- Approve --> M[Academic Admin locks]
+  M --> N[System computes learning-area levels + support flags]
 ```
-Corrections after lock: Teacher requests unlock with reason → authorized approver approves → edit → relock → append-only audit entry with old/new values. Each submission and approval records reviewer, stage, decision, comment, and time. The active rating-scale version is pinned when the assessment is opened; later scale changes affect only a future term.
+Review chain is configurable (teacher → CBC coordinator → deputy → principal). Returned items notify the teacher with the reason.
+Corrections after lock: teacher requests unlock with reason → Academic Admin (Principal above threshold) approves → edit → relock → `result_changes` records old/new values.
+Validation: score within `0..max_marks`; level belongs to the assessment's scale; absent/exempt must be explicit.
 
-## 6. CBC Report Form Generation & Publication
+## 6. Learner Progress & Report Form Publication
 ```text
-CBC Coordinator: check all assessments locked
-   → run aggregation (learning-area levels from weighted assessments)
-   → Teachers add strengths/areas-for-improvement/next-steps per learner per learning area
-   → Class Teacher adds overall remark
-   → CBC Coordinator reviews level distributions, flags support learners
-   → Principal adds comment + approves
-   → Generate CBC report forms (batch PDF job, per-level template)
-   → Publish report forms
-   → Notify parents ("Report forms are available")
-   → Parents view/download in portal
+Academic Admin: confirm all targets locked (missing results must be marked absent/exempt)
+   → compute term learning-area levels (scale version recorded)
+   → teachers/class teachers rate competencies and values, add remarks (comment bank helps; teacher edits)
+   → class teacher completes consolidated remark → Deputy / Principal remark + approval
+   → generate report forms (batch PDF job, school's template per level)
+   → publish
+   → notify parents ("Report form available")
+   → parents/learners view progress and download PDF
 ```
-Gate: report forms cannot be generated for a class with missing assessments unless explicitly marked absent/exempt/not-assessed with an authorized reason. Reports retain their assessment-scale and template versions. Parents cannot view unpublished results (D7). KNEC-imported KPSEA/KJSEA records are displayed as external official results and are excluded from school-configured classroom aggregation.
+Class ranking appears only if the school has enabled it. Learners flagged for support (e.g. AE/BE in two consecutive terms) are listed for the class teacher. Parents and learners cannot see unpublished results.
 
 ## 7. Fee Invoicing and Payment
 ```mermaid
@@ -169,78 +170,30 @@ Boarding Admin: select student → choose dormitory/room/bed (capacity checked) 
 Exeat: parent/teacher request → Boarding Admin approves → departure/return logged → missed return triggers alert
 ```
 
-## 11. Parent & Learner Portal
+## 11. Parent Portal
 ```text
-Login → select child (if several) → Overview (attendance %, latest report form, fee balance, announcements)
-   ├── Report Forms (published only) → download PDF
-   ├── Progress by learning area (levels, competencies, values, trend)
+Login → select child (if several) → Overview (attendance %, latest results, fee balance, announcements)
+   ├── Results (published only) → download report card
    ├── Attendance calendar
    ├── Fees → statement → pay instructions / receipts
    ├── Timetable
-   ├── Messages with class teacher
-   ├── Contact school form
-   └── Homework/projects feed (learner view)
+   └── Messages with class teacher
 ```
-Learner view is age-appropriate; lower grades default to parent-only.
 
-## 12. Online Admissions (Admissions Officer)
-```mermaid
-flowchart LR
-  A[Parent opens Apply page] --> B[Fills form + uploads documents]
-  B --> C[Receipt email/SMS with reference no.]
-  C --> D[Admissions Officer reviews]
-  D --> E{Decision}
-  E -- Shortlist --> F[Interview/assessment scheduled]
-  E -- Offer --> G[Offer letter + fee info]
-  E -- Waitlist/Decline --> H[Notify applicant]
-  F --> E
-  G --> I[Parent accepts + pays admission fee]
-  I --> J[Convert application → learner record]
-  J --> K[Assign grade, stream, house, portal accounts]
-```
-Features: save-and-resume, capacity control per grade/stream, duplicate detection, configurable offer letter templates.
-
-## 13. Public Website (Website Editor)
+## 12. Term Close & Year-End Promotion
 ```text
-Website Editor: manages content in admin area
-   ├── Pages: Home, About, Academics/CBC, Admissions, News, Events, Gallery, Contact, Policies
-   ├── News posts: create, schedule, publish
-   ├── Events: add to public calendar
-   ├── Gallery: upload albums, manage captions
-   ├── Leadership: update profiles, photos
-   └── Documents: upload fee structure, admission forms, policies
-Public site: SEO-ready, mobile-first, fast (LCP ≤ 2.5s), accessible
-Contact form: spam protection, routes to staff inbox
-```
-
-## 14. CBC Coordinator Workflow
-```mermaid
-flowchart TD
-  A[CBC Coordinator: configure curriculum, scales, rubrics] --> B[Monitor assessment completion by class/learning area]
-  B --> C{Overdue?}
-  C -- Yes --> D[Send reminders to teachers]
-  C -- No --> E[Run moderation samples]
-  E --> F[Review level distributions]
-  F --> G[Flag learners needing support]
-  G --> H[Review/return teacher submissions]
-  H --> I[Approve report form templates]
-  I --> J[Track approval chain: Teacher → Coordinator → Deputy → Principal]
-```
-
-## 15. Term Close & Year-End Promotion
-```text
-Term close: lock assessments, publish report forms, post fee balances forward, archive attendance
+Term close: lock marks, publish results, post fee balances forward, archive attendance
 Year-end: run promotion wizard
-   → preview (Grade 10→11, 11→12, 12→Graduated; PP/Primary transitions)
+   → preview (Grade 10→11, 11→12, 12→Graduated)
    → exceptions (repeat, transfer, withdraw)
    → confirm → new year class lists created → balances carried forward → graduates archived
 ```
 Wizard is reversible until the new year is activated.
 
-## 16. Library Lending (summary)
-Search book → issue to learner (due date) → return → overdue triggers fine and reminder.
+## 13. Library Lending (summary)
+Search book → issue to student (due date) → return → overdue triggers fine and reminder.
 
-## 17. Error and Edge Cases
+## 14. Error and Edge Cases
 | Situation | Behaviour |
 |---|---|
 | Teacher not assigned to class | 403, message "You are not assigned to this class" |
@@ -249,3 +202,26 @@ Search book → issue to learner (due date) → return → overdue triggers fine
 | Parent has two children in different grades | One login, child switcher |
 | Offline/flaky connection during mark entry | Drafts saved locally, retried on reconnect |
 | SMS fails | Retry 3×, then flagged in message log |
+
+## 15. Online Admission Application
+```mermaid
+flowchart LR
+  A[Parent opens Apply page] --> B[Form + documents + consent]
+  B --> C[Reference no. by email/SMS]
+  C --> D[Admissions Officer reviews]
+  D --> E{Decision}
+  E -- Shortlist --> F[Interview / assessment] --> E
+  E -- Offer --> G[Offer letter]
+  E -- Waitlist / Decline --> H[Notify]
+  G --> I[Parent accepts + pays admission fee]
+  I --> J[Convert to learner: grade, stream, guardians, portal invite, admission invoice]
+```
+Rules: save-and-resume link; duplicate detection (name + DOB + guardian phone); intake capacity with waitlist; applicant data retention limit; spam protection on the public form.
+
+## 16. Expense Approval
+```text
+Bursar records expense (category, vendor, amount, attachment)
+   → below threshold: auto-approved   |  above threshold: Principal approves (recorder cannot approve own entry)
+   → status paid → counted in income-vs-expenditure and budget variance reports
+   → audit logged
+```

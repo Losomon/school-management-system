@@ -5,14 +5,9 @@ export type ErrorCode =
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'BUSINESS_RULE'
+  | 'PASSWORD_CHANGE_REQUIRED'
   | 'RATE_LIMITED'
-  | 'INTERNAL_ERROR'
-  | 'INVALID_CURRENT_PASSWORD'
-  | 'INVALID_TOKEN'
-  | 'INVALID_CODE'
-  | 'INVALID_INPUT'
-  | 'INVALID_CREDENTIALS'
-  | 'TWO_FACTOR_ENABLED';
+  | 'INTERNAL_ERROR';
 
 /** Error envelope per docs/API-SPECIFICATION.md §1 */
 export class AppError extends Error {
