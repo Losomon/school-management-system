@@ -5,7 +5,7 @@ import { Can } from '../components/Can';
 import { Modal } from '../components/Modal';
 import { Pagination } from '../components/Pagination';
 import { Table } from '../components/Table';
-import { api, apiWithMeta } from '../lib/api';
+import { api, apiPage } from '../lib/api';
 
 type StudentStatus = 'active' | 'transferred' | 'suspended' | 'graduated' | 'withdrawn';
 type StudentGender = 'female' | 'male' | 'other';
@@ -104,7 +104,7 @@ export default function Learners() {
         ...(search.trim() ? { q: search.trim() } : {}),
         ...(statusFilter ? { status: statusFilter } : {}),
       });
-      return apiWithMeta<Student[], StudentListResponse['meta']>(`/students?${params}`);
+      return apiPage<Student, StudentListResponse['meta']>(`/students?${params}`);
     },
   });
 

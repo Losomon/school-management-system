@@ -11,7 +11,7 @@ import { studentsRouter } from './modules/students/students.routes';
 import { staffRouter } from './modules/staff/staff.routes';
 import { attendanceRouter } from './modules/attendance/attendance.routes';
 import { assessmentsRouter } from './modules/assessments/assessments.routes';
-import { reportsRouter } from './modules/reports/reports.routes';
+import { reportFormsRouter } from './modules/report-forms/report-forms.routes';
 import { feesRouter } from './modules/fees/fees.routes';
 import { mpesaRouter } from './modules/fees/mpesa.routes';
 import { expensesRouter } from './modules/expenses/expenses.routes';
@@ -26,6 +26,7 @@ import { disciplineRouter } from './modules/discipline/discipline.routes';
 import { timetableRouter } from './modules/timetable/timetable.routes';
 import { communicationRouter } from './modules/communication/communication.routes';
 import { phase3Router } from './modules/phase3/phase3.routes';
+import { guardiansRouter } from './modules/guardians/guardians.routes';
 import { usersRouter } from './modules/users/users.routes';
 import type { PrincipalLoader } from './types';
 
@@ -54,7 +55,8 @@ export function createRouter({ loadPrincipal = defaultLoader }: RouterDeps = {})
   router.use('/', ...guarded, staffRouter);
   router.use('/attendance', ...guarded, attendanceRouter);
   router.use('/', ...guarded, assessmentsRouter);
-  router.use('/report-forms', ...guarded, reportsRouter);
+  router.use('/report-forms', ...guarded, reportFormsRouter);
+  router.use('/guardians', ...guarded, guardiansRouter);
   router.use('/', ...guarded, feesRouter);
   router.use('/', ...guarded, expensesRouter);
   router.use('/finance-reports', ...guarded, financeReportsRouter);

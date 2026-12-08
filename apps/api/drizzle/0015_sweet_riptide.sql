@@ -363,10 +363,10 @@ CREATE TABLE IF NOT EXISTS "unallocated_payments" (
 --> statement-breakpoint
 ALTER TABLE "students" DROP CONSTRAINT "students_admission_no_unique";--> statement-breakpoint
 DROP INDEX IF EXISTS "students_status_idx";--> statement-breakpoint
-ALTER TABLE "students" ADD COLUMN "school_id" uuid NOT NULL;--> statement-breakpoint
-ALTER TABLE "students" ADD COLUMN "photo_url" text;--> statement-breakpoint
-ALTER TABLE "students" ADD COLUMN "house_id" uuid;--> statement-breakpoint
-ALTER TABLE "students" ADD COLUMN "current_pathway_id" uuid;--> statement-breakpoint
+ALTER TABLE "students" ADD COLUMN IF NOT EXISTS "school_id" uuid;--> statement-breakpoint
+ALTER TABLE "students" ADD COLUMN IF NOT EXISTS "photo_url" text;--> statement-breakpoint
+ALTER TABLE "students" ADD COLUMN IF NOT EXISTS "house_id" uuid;--> statement-breakpoint
+ALTER TABLE "students" ADD COLUMN IF NOT EXISTS "current_pathway_id" uuid;--> statement-breakpoint
 DO $$ BEGIN
  ALTER TABLE "assessment_results" ADD CONSTRAINT "assessment_results_target_id_assessment_targets_id_fk" FOREIGN KEY ("target_id") REFERENCES "public"."assessment_targets"("id") ON DELETE cascade ON UPDATE no action;
 EXCEPTION

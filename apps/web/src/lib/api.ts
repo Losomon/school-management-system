@@ -72,8 +72,8 @@ export interface PageMeta {
   total: number;
   total_pages: number;
 }
-export async function apiPage<T>(path: string): Promise<{ data: T[]; meta: PageMeta }> {
-  return (await call(path)) as { data: T[]; meta: PageMeta };
+export async function apiPage<T, M = PageMeta>(path: string): Promise<{ data: T[]; meta: M }> {
+  return (await call(path)) as { data: T[]; meta: M };
 }
 
 export const jsonBody = (v: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(v) });

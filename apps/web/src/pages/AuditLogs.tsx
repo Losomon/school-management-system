@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { apiWithMeta } from '../lib/api';
+import { apiPage } from '../lib/api';
 import { Table } from '../components/Table';
 import { Pagination } from '../components/Pagination';
 
@@ -49,7 +49,7 @@ export default function AuditLogs() {
         ...(dateFrom && { date_from: new Date(dateFrom).toISOString() }),
         ...(dateTo && { date_to: new Date(dateTo).toISOString() }),
       });
-      return apiWithMeta<AuditLog[], AuditLogListResponse['meta']>(`/audit-logs?${params}`);
+      return apiPage<AuditLog, AuditLogListResponse['meta']>(`/audit-logs?${params}`);
     },
   });
   const logs = result?.data ?? [];

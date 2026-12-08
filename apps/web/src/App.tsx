@@ -11,6 +11,8 @@ import Login from './pages/Login';
 import ResetPassword from './pages/ResetPassword';
 import RolesPage from './pages/Roles';
 import UsersPage from './pages/Users';
+import Learners from './pages/Learners';
+import CoreModulesPage from './pages/CoreModules';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -23,7 +25,20 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-const IMPLEMENTED = new Set(['/settings/users', '/settings/roles', '/settings/audit-log']);
+const IMPLEMENTED = new Set([
+  '/learners',
+  '/admissions',
+  '/assignments',
+  '/calendar',
+  '/curriculum',
+  '/documents',
+  '/guardians',
+  '/houses',
+  '/report-forms',
+  '/settings/users',
+  '/settings/roles',
+  '/settings/audit-log',
+]);
 
 export default function App() {
   return (
@@ -47,6 +62,15 @@ export default function App() {
         }
       >
         <Route index element={<Dashboard />} />
+        <Route path="/learners" element={<Learners />} />
+        <Route path="/admissions" element={<CoreModulesPage module="admissions" />} />
+        <Route path="/assignments" element={<CoreModulesPage module="assignments" />} />
+        <Route path="/calendar" element={<CoreModulesPage module="calendar" />} />
+        <Route path="/curriculum" element={<CoreModulesPage module="curriculum" />} />
+        <Route path="/documents" element={<CoreModulesPage module="documents" />} />
+        <Route path="/guardians" element={<CoreModulesPage module="guardians" />} />
+        <Route path="/houses" element={<CoreModulesPage module="houses" />} />
+        <Route path="/report-forms" element={<CoreModulesPage module="report-forms" />} />
         <Route path="/settings/users" element={<UsersPage />} />
         <Route path="/settings/roles" element={<RolesPage />} />
         <Route path="/settings/audit-log" element={<AuditLogPage />} />

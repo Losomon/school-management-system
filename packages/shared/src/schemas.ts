@@ -989,6 +989,17 @@ export const createCalendarEventSchema = z.object({
   starts_at: z.string().datetime({ offset: true }),
   ends_at: z.string().datetime({ offset: true }).optional(),
   audience: z.enum(['all', 'staff', 'parents', 'students']).optional(),
+}).refine((value) => !value.ends_at || Date.parse(value.ends_at) >= Date.parse(value.starts_at), {
+  message: 'Event end must be after its start',
+  path: ['ends_at'],
+});
+export const calendarEventListQuery = z.object({
+  audience: z.enum(['all', 'staff', 'parents', 'students']).optional(),
+  from: z.string().datetime({ offset: true }).optional(),
+  to: z.string().datetime({ offset: true }).optional(),
+}).refine((value) => !value.from || !value.to || Date.parse(value.to) >= Date.parse(value.from), {
+  message: 'End date must be after start date',
+  path: ['to'],
 });
 export const createDocumentSchema = z.object({
   owner_type: z.string().trim().min(1).max(50),
