@@ -20,6 +20,9 @@ const schema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(7),
   SEED_ADMIN_EMAIL: z.string().email().default('admin@school.local'),
   SEED_ADMIN_PASSWORD: z.string().min(12).default('ChangeMe!12345'),
+  MPESA_CALLBACK_SECRET: z.string().min(8).optional(),
+  SMS_WEBHOOK_URL: z.string().url().optional(),
+  SMS_WEBHOOK_TOKEN: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import type { PgDatabase } from 'drizzle-orm/pg-core';
 import { DEFAULT_ROLE_GRANTS, PERMISSIONS, ROLES } from '@hsms/shared';
 import { hashPassword } from '../utils/password';
-import { permissions, rolePermissions, roles, userRoles, users } from './schema';
+import { permissions, rolePermissions, roles, schools, userRoles, users } from './schema';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyDb = PgDatabase<any, any>;
@@ -15,6 +15,10 @@ export interface SeedOptions {
 
 /** Idempotent: permissions, roles, default grants and the first Super Admin. */
 export async function seedDatabase(db: AnyDb, opts: SeedOptions) {
+  const existingSchool = await db.select({ id: schools.id }).from(schools).limit(1);
+  if (existingSchool.length === 0) {
+    await db.insert(schools).values({ name: 'Default School' });
+  }
   await db
     .insert(permissions)
     .values(PERMISSIONS.map((key) => ({ key })))

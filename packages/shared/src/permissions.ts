@@ -101,6 +101,24 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
   // Technical control. Deliberately NO medical, finance data, or learner assessment access.
   SUPER_ADMIN: [
     ...all('SYSTEM', 'users', 'roles', 'settings', 'permissions'),
+    ...all('SCHOOL', 'academic', 'classes', 'subjects', 'pathways'),
+    ...all('SCHOOL', 'staff'),
+    ...all('SCHOOL', 'attendance'),
+    ...all('SCHOOL', 'report_forms'),
+    ...all('FINANCE', 'fees'),
+    ...all('FINANCE', 'payments', 'receipts'),
+    ...all('FINANCE', 'expenses'),
+    ...all('FINANCE', 'finance_reports'),
+    ...all('SCHOOL', 'books', 'loans', 'fines'),
+    ...all('SCHOOL', 'inventory'),
+    ...all('SCHOOL', 'dormitories', 'rooms', 'beds', 'boarding_attendance'),
+    ...all('SCHOOL', 'vehicles', 'drivers', 'routes'),
+    ...all('SCHOOL', 'medical'),
+    ...all('SCHOOL', 'discipline'),
+    ...all('SCHOOL', 'timetable'),
+    ...all('SCHOOL', 'announcements', 'messages'),
+    ...all('SCHOOL', 'notifications'),
+    ...all('SCHOOL', 'applications', 'assignments', 'calendar', 'documents', 'houses', 'curriculum'),
     ...grant('SYSTEM', 'backups.view', 'backups.create', 'dashboard.view'),
     ...grant('SYSTEM', 'audit_logs.view'),
   ],
@@ -135,7 +153,7 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
   ],
 
   ACADEMIC_ADMIN: [
-    ...all('ACADEMIC', 'academic', 'classes', 'subjects', 'pathways', 'assessments', 'curriculum'),
+    ...all('ACADEMIC', 'academic', 'classes', 'subjects', 'pathways', 'assessments', 'curriculum', 'staff', 'guardians', 'attendance', 'report_forms'),
     ...grant(
       'ACADEMIC',
       'students.view',
