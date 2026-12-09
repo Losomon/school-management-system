@@ -144,7 +144,6 @@ export default function EntryGrid() {
         }),
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, roster, liveResultsQ.data, rosterQ.data]);
 
   useEffect(() => {
@@ -159,7 +158,6 @@ export default function EntryGrid() {
   }, [dirty]);
 
   const readOnly = !target || READ_ONLY.includes(target.status);
-  const canEdit = target && !readOnly;
 
   const updateRow = (learnerId: string, patch: Partial<GridRow>) => {
     setRows((prev) =>
@@ -176,9 +174,10 @@ export default function EntryGrid() {
   const derivedLevel = (row: GridRow): string | null => {
     if (target?.mode !== 'marks' || !row.score) return null;
     const score = Number(row.score);
-    if (Number.isNaN(score) || !(target.maxMarks ?? 0)) return null;
+    const max = target.maxMarks;
+    if (Number.isNaN(score) || !max) return null;
     try {
-      return scoreToLevel(score, target.maxMarks, EXAMPLE_SCORE_BANDS);
+      return scoreToLevel(score, max, EXAMPLE_SCORE_BANDS);
     } catch {
       return null;
     }

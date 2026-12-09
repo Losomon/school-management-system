@@ -705,7 +705,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const errorId = `${id}-error`;
     const inputRef = useRef<HTMLInputElement>(null);
 
-    useImperativeHandle(ref, () => inputRef.current, []);
+    useImperativeHandle(ref, () => inputRef.current as HTMLInputElement, []);
 
     useEffect(() => {
       if (inputRef.current) {

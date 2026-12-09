@@ -369,13 +369,13 @@ export default function Dashboard() {
             label="Today's Classes"
             value={teacher?.todays_classes.length ?? 0}
             icon={<BookOpen size={24} />}
-            trend={{ value: 0, label: teacher?.todays_classes.filter((c) => !c.attendanceTaken).length > 0 ? 'Attendance pending' : 'All done' }}
+            trend={{ value: 0, label: (teacher?.todays_classes ?? []).filter((c) => !c.attendanceTaken).length > 0 ? 'Attendance pending' : 'All done' }}
           />
           <StatCard
             label="Pending Marks"
             value={teacher?.pending_marks.length ?? 0}
             icon={<ClipboardCheck size={24} />}
-            trend={teacher?.pending_marks.length > 0 ? { value: 0, label: 'Due this week' } : null}
+            trend={(teacher?.pending_marks?.length ?? 0) > 0 ? { value: 0, label: 'Due this week' } : null}
           />
           <StatCard
             label="Announcements"
@@ -393,7 +393,7 @@ export default function Dashboard() {
                   View timetable
                 </Button>
               </div>
-              {teacher?.todays_classes.length > 0 ? (
+              {(teacher?.todays_classes?.length ?? 0) > 0 ? (
                 <div className="space-y-3">
                   {teacher!.todays_classes.map((cls) => (
                     <div key={cls.id} className="flex items-center justify-between p-3 rounded-lg bg-slate-50">
@@ -431,7 +431,7 @@ export default function Dashboard() {
                   View all
                 </Button>
               </div>
-              {teacher?.pending_marks.length > 0 ? (
+              {(teacher?.pending_marks?.length ?? 0) > 0 ? (
                 <div className="space-y-3">
                   {teacher!.pending_marks.slice(0, 5).map((mark) => (
                     <div key={mark.id} className="flex items-center justify-between p-3 rounded-lg bg-slate-50">

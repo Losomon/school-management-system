@@ -20,7 +20,6 @@ import {
   Badge,
   Button,
   Card,
-  CardBody,
   CardHeader,
   Checkbox,
   ConfirmDialog,

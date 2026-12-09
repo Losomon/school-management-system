@@ -22,7 +22,6 @@ import {
   Button,
   Card,
   CardBody,
-  CardHeader,
   ConfirmDialog,
   Drawer,
   EmptyState,
@@ -265,14 +264,14 @@ export default function ReportForms() {
       {remarksFor && (
         <RemarksDrawer
           report={remarksFor}
-          learnerName={nameOf(remarksFor.learnerId)}
+          learnerNameLabel={nameOf(remarksFor.learnerId)}
           onClose={() => setRemarksFor(null)}
           onSaved={() => { setRemarksFor(null); invalidate(); ctx.notify('Remarks saved.'); }}
         />
       )}
 
       {printFor && (
-        <PrintPreviewDrawer report={printFor} learnerName={nameOf(printFor.learnerId)} onClose={() => setPrintFor(null)} />
+        <PrintPreviewDrawer report={printFor} learnerNameLabel={nameOf(printFor.learnerId)} onClose={() => setPrintFor(null)} />
       )}
 
       <ConfirmDialog

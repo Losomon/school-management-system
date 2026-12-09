@@ -18,7 +18,6 @@ import {
   Button,
   Card,
   CardBody,
-  CardHeader,
   ConfirmDialog,
   EmptyState,
   FormField,
@@ -49,7 +48,7 @@ import {
   SAMPLE_YEAR,
   isUuid,
 } from '../sample';
-import type { AssessmentTargetRow, TargetMode, TargetStatus } from '../types';
+import type { AssessmentTargetRow, TargetMode } from '../types';
 
 const PAGE_SIZE = 10;
 const STATUS_TABS: Array<{ value: string; label: string }> = [
@@ -72,7 +71,6 @@ export default function Assessments() {
   const [lockedNote, setLockedNote] = useState<AssessmentTargetRow | null>(null);
 
   const classesQ = useClasses(ctx.yearId);
-  const termsQ = useTerms(ctx.yearId);
   const areasQ = useLearningAreas();
 
   const classNameOf = (id: string): string => {

@@ -154,7 +154,7 @@ export default function AuditLogDetail() {
               <dd className="mt-1 font-mono text-xs text-slate-600 break-all">{entry.user_agent || 'Not recorded'}</dd>
             </div>
 
-            {entry.old_values && Object.keys(entry.old_values as Record<string, unknown>).length > 0 && (
+            {!!entry.old_values && Object.keys(entry.old_values as Record<string, unknown>).length > 0 && (
               <div>
                 <dt className="text-sm font-medium text-slate-500">Previous Values</dt>
                 <dd className="mt-2">
@@ -163,7 +163,7 @@ export default function AuditLogDetail() {
               </div>
             )}
 
-            {entry.new_values && Object.keys(entry.new_values as Record<string, unknown>).length > 0 && (
+            {!!entry.new_values && Object.keys(entry.new_values as Record<string, unknown>).length > 0 && (
               <div>
                 <dt className="text-sm font-medium text-slate-500">New Values</dt>
                 <dd className="mt-2">

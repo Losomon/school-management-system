@@ -2,7 +2,6 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CalendarCheck2,
-  Check,
   Clock3,
   Download,
   FileX2,
@@ -11,11 +10,13 @@ import {
   Save,
   UserCheck,
   UserX,
+  type LucideIcon,
 } from 'lucide-react';
 import {
   createAttendanceSessionSchema,
   submitAttendanceSchema,
 } from '@hsms/shared';
+import { Can } from '../../../components/Can';
 import {
   Alert,
   Badge,
@@ -41,7 +42,6 @@ import {
   QueryError,
   SampleBanner,
   downloadCsv,
-  isSampleId,
   todayIso,
 } from '../components';
 import { useAttendanceSessions, useClasses, useStudents } from '../hooks';
@@ -54,7 +54,7 @@ import type {
   StudentRow,
 } from '../types';
 
-const STATUS_OPTIONS: Array<{ value: AttendanceStatus; label: string; icon: typeof Check }> = [
+const STATUS_OPTIONS: Array<{ value: AttendanceStatus; label: string; icon: LucideIcon }> = [
   { value: 'present', label: 'Present', icon: UserCheck },
   { value: 'absent', label: 'Absent', icon: UserX },
   { value: 'late', label: 'Late', icon: Clock3 },
@@ -98,7 +98,6 @@ export default function Attendance() {
     const map: Record<AttendanceStatus, number> = { present: 0, absent: 0, late: 0, excused: 0 };
     for (const l of roster) map[statusOf(l.id)] += 1;
     return map;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marks, roster]);
 
   const createSession = useMutation({
@@ -197,7 +196,7 @@ export default function Attendance() {
       />
       <ContextBar />
 
-      <Tabs defaultValue="take" onChange={(v) => { setTab(v); setSaved(false); }}>
+      <Tabs key={tab} defaultValue={tab} onChange={(v) => { setTab(v); setSaved(false); }}>
         <Tab value="take" label="Take attendance" icon={<CalendarCheck2 size={16} />}>
           <div className="space-y-4">
             {!isLiveClass && (

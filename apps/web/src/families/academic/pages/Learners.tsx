@@ -10,7 +10,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { createStudentSchema } from '@hsms/shared';
+import { createStudentSchema, updateStudentSchema } from '@hsms/shared';
 import { Can } from '../../../components/Can';
 import {
   ActionBar,
@@ -35,7 +35,6 @@ import { useAuth } from '../../../lib/auth';
 import {
   ContextBar,
   PageHeader,
-  QueryError,
   SampleBanner,
   downloadCsv,
   formatDateKe,
@@ -210,7 +209,7 @@ export default function Learners() {
       residence: form.residence,
     };
     const schema = editing
-      ? createStudentSchema.partial()
+      ? updateStudentSchema
       : createStudentSchema;
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
@@ -325,10 +324,6 @@ export default function Learners() {
             </p>
           )}
         </CardBody>
-
-        {learnersQ.isError && !usingSample && (
-          <div className="px-4 pb-2"><QueryError error={learnersQ.error} onRetry={() => void learnersQ.refetch()} /></div>
-        )}
 
         <div className="table-container">
           <table className="table">
