@@ -1,0 +1,50 @@
+/*
+ * Design tokens — the single source of visual truth (docs/design/DESIGN-SYSTEM.md).
+ * Components use these tokens (via Tailwind utilities); never hard-code hex values in components.
+ * `@theme` exposes them as Tailwind utilities, e.g. bg-brand-700, text-ink-600, rounded-card.
+ */
+@theme {
+  /* Brand: deep school blue */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-600: #1e5aa8;
+  --color-brand-700: #174a8b;
+  --color-brand-800: #123b70;
+
+  /* Neutral ink + surfaces */
+  --color-ink-900: #0f172a;
+  --color-ink-700: #334155;
+  --color-ink-600: #475569;
+  --color-ink-500: #64748b;
+  --color-line: #e2e8f0;
+  --color-surface: #ffffff;
+  --color-canvas: #f8fafc;
+
+  /* Status (always paired with an icon or text — never colour alone) */
+  --color-ok-100: #dcfce7;
+  --color-ok-800: #166534;
+  --color-warn-100: #fef3c7;
+  --color-warn-800: #92400e;
+  --color-danger-100: #fee2e2;
+  --color-danger-800: #991b1b;
+  --color-info-100: #dbeafe;
+  --color-info-800: #1e40af;
+
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+
+:root {
+  --touch-min: 44px; /* minimum tap target */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
