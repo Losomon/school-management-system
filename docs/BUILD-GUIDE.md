@@ -11,7 +11,7 @@ The monorepo in this folder was built and checked on creation:
 | Check | Result |
 |---|---|
 | `pnpm typecheck` (shared, api, web) | Pass |
-| `pnpm test` | 167 tests pass (shared 17, api 147, web 3). API tests include DB-backed integration tests that run the real migrations in an in-process PostgreSQL (PGlite), no Docker needed |
+| `pnpm test` | 177 tests pass (shared 17, api 147, web 13). API tests include DB-backed integration tests that run the real migrations in an in-process PostgreSQL (PGlite), no Docker needed |
 | `pnpm lint` | Pass (0 warnings) |
 | `pnpm build` | API bundle and web bundle build |
 | Built API started and called | `GET /api/v1/health` → 200; `GET /api/v1/students` without token → 401 |
@@ -43,41 +43,38 @@ The monorepo in this folder was built and checked on creation:
 
 ```text
 hsms/
-├── package.json · pnpm-workspace.yaml · tsconfig.base.json
-├── eslint.config.js · .prettierrc · .editorconfig · .gitignore
-├── docker-compose.yml          # Postgres 16 + Redis 7
-├── .env.example                # copy to .env
-├── .github/
-│   ├── workflows/ci.yml        # lint → typecheck → test → build
-│   └── pull_request_template.md
-├── docs/                       # specs, BUILD-GUIDE.md, adr/
+├── package.json · pnpm-workspace.yaml · tsconfig.base.json · eslint.config.js
+├── docker-compose.yml · .env.example · .github/ (CI, PR template)
+├── docs/
+│   ├── *.md                      specifications, BUILD-GUIDE.md
+│   ├── design/                   UI/UX: playbook, experience map, families, design system, public site, QA checklist
+│   └── adr/                      architecture decision records
 ├── packages/
-│   └── shared/src/             # roles, scopes, permissions, cbc, schemas (+ tests)
+│   └── shared/src/               roles, scopes, permissions, password policy, cbc, schemas (+ tests)
 └── apps/
     ├── api/
-    │   ├── drizzle/            # generated SQL migrations (commit these)
-    │   ├── drizzle.config.ts · tsup.config.ts · vitest.config.ts
+    │   ├── drizzle/              generated SQL migrations (commit these)
     │   └── src/
     │       ├── server.ts · app.ts · router.ts · types.ts
-    │       ├── config/env.ts
-    │       ├── db/             # schema.ts, client.ts, migrate.ts, seed.ts
-    │       ├── middleware/     # authenticate, permissions, validate, audit, error, requestId
-    │       ├── utils/          # errors, logger
-    │       └── modules/        # one folder per feature
-    │           ├── auth/ me/ health/ students/   ← implemented (students = reference stub)
-    │           └── guardians/ staff/ academics/ curriculum/ assessments/ attendance/
-    │               report-forms/ fees/ expenses/ admissions/ timetable/ assignments/
-    │               communication/ calendar/ discipline/ boarding/ houses/ medical/
-    │               library/ transport/ inventory/ documents/ website/ reports/ audit-logs/
-    │                                                      ← empty, to be built
-    └── web/
-        ├── index.html · vite.config.ts
-        └── src/
-            ├── main.tsx · App.tsx · index.css
-            ├── lib/            # api.ts (token + refresh), auth.tsx (context, can())
-            ├── layout/         # AppShell.tsx, nav.ts (+ test)
-            ├── components/     # Can.tsx (add shared UI here)
-            └── pages/          # Login, Dashboard, ComingSoon
+    │       ├── config/ · db/ (schema, client, migrate, seed, seed-core)
+    │       ├── middleware/       authenticate, permissions, validate, audit, error, requestId
+    │       ├── utils/            errors, logger, password, mailer
+    │       ├── test/             PGlite harness, mail capture
+    │       └── modules/          one folder per feature
+    │           ├── auth/ me/ health/ users/ roles/ audit-logs/ students/(stub)   ← implemented
+    │           └── guardians/ staff/ academics/ curriculum/ assessments/ attendance/ report-forms/
+    │               fees/ expenses/ admissions/ timetable/ assignments/ communication/ calendar/
+    │               discipline/ boarding/ houses/ medical/ library/ transport/ inventory/ documents/
+    │               website/ reports/                                              ← empty, to be built
+    ├── web/src/                  AUTHENTICATED app: 19 role views from 7 families + 2 shells
+    │   ├── app/                  App.tsx (router), auth/ (login, forgot, reset, change password), guards/, pages/
+    │   ├── design-system/        tokens/ · primitives/ · components/ · patterns/ · icons/
+    │   ├── shells/               AppShell (built) · MobileShell (to build)
+    │   ├── experiences/          registry.ts (role → experience → family → shell), nav.ts
+    │   ├── families/             console (built: users, roles, audit) · oversight · academic · desk · welfare · family · studio
+    │   ├── features/             shared domain modules (learners, assessments, finance …)
+    │   ├── i18n/ · lib/          strings · api client and auth context
+    └── site/                     PUBLIC website + online admissions (no login); Astro recommended
 ```
 
 When a module is built, it follows this shape:

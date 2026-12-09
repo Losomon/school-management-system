@@ -1,5 +1,7 @@
 # UI-UX-SPECIFICATION.md
 
+> **See also `docs/design/`:** the build plan (`UI-BUILD-PLAYBOOK.md`), the 21 experiences (`EXPERIENCE-MAP.md`), the 7 interface families (`FAMILIES.md`), the design system (`DESIGN-SYSTEM.md`) and the public site (`PUBLIC-SITE-AND-ADMISSIONS.md`). Where this document's navigation and structure sections differ, `docs/design/` wins; this document remains the screen-level spec.
+
 ## 1. Design Principles
 1. **Task-first.** A teacher should mark attendance in ≤ 3 taps; a bursar should record a payment in ≤ 30 seconds.
 2. **Role-shaped.** Each role sees only its own navigation and dashboard (driven by permissions).
