@@ -1024,6 +1024,8 @@ export interface MeResponse {
   id: string;
   name: string;
   email: string | null;
+  phone: string | null;
+  photo_url: string | null;
   roles: string[];
   permissions: Record<string, string[]>; // permission key -> scopes
   must_change_password: boolean;

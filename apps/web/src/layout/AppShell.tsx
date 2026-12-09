@@ -12,11 +12,8 @@ import {
   User,
   Settings,
   LogOut,
-  ChevronDown,
-  Globe,
   Shield,
   LayoutDashboard,
-  HelpCircle,
   Moon,
   Sun,
 } from 'lucide-react';
@@ -40,10 +37,10 @@ export default function AppShell() {
   const [searchQuery, setSearchQuery] = useState('');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const items = visibleNav(user?.permissions ?? {});
-  const sidebarRef = useRef<HTMLAsideElement>(null);
+  const sidebarRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -365,13 +362,13 @@ export default function AppShell() {
                 aria-label="User menu"
                 aria-expanded={userMenuOpen}
               >
-                {user?.photoUrl ? (
-                  <img src={user.photoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-                ) : (
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary font-medium">
-                    {user?.name?.charAt(0).toUpperCase() || 'U'}
-                  </div>
-                )}
+              {user?.photo_url ? (
+                <img src={user.photo_url} alt="" className="h-8 w-8 rounded-full object-cover" />
+              ) : (
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary font-medium">
+                  {user?.name?.charAt(0).toUpperCase() || 'U'}
+                </div>
+              )}
               </button>
 
               {userMenuOpen && (

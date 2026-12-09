@@ -76,7 +76,7 @@ import {
   FileCheck,
   PenSquare,
   Save,
-  Cancel,
+  X as Cancel,
   Cloud,
   Lock,
   Unlock,
@@ -144,7 +144,7 @@ import {
   Medal,
   Trophy,
   Ribbon,
-  Certificate,
+  Award as Certificate,
   BadgeCheck,
   BadgePercent,
   BadgeHelp,
@@ -183,7 +183,7 @@ import {
   Battery,
   BatteryLow,
   BatteryMedium,
-  BatteryHigh,
+  Battery as BatteryHigh,
   Plug,
   Unplug,
   Power,
@@ -192,18 +192,18 @@ import {
   Smartphone,
   Tablet,
   Laptop,
-  Desktop,
+  Monitor as Desktop,
   Printer,
-  Scanner,
+  Scan as Scanner,
   Camera,
-  Microphone,
+  Mic as Microphone,
   Speaker,
   Headphones,
   Volume2,
   VolumeX,
   Mic,
   MicOff,
-  Record,
+  Circle as Record,
   StopCircle,
   Play,
   Pause,
@@ -233,7 +233,7 @@ import {
   Car,
   Bike,
   Bus as BusIcon,
-  Taxi,
+  Car as Taxi,
   MapPin as MapPinIcon,
   Navigation,
   Compass,
@@ -251,23 +251,23 @@ import {
   Flame,
   Leaf,
   Flower,
-  Tree,
+  Trees as Tree,
   Mountain,
-  Wave,
+  Waves as Wave,
   Anchor,
   Sailboat,
-  Ferry,
-  Subway,
-  Tram,
-  Railway,
+  Ship as Ferry,
+  Train as Subway,
+  Train as Tram,
+  Train as Railway,
   Ticket,
-  Passport,
+  IdCard as Passport,
   IdCard,
   CreditCard as CreditCardIcon,
   Banknote as BanknoteIcon,
   Coins as CoinsIcon,
   Receipt as ReceiptIcon,
-  Invoice,
+  FileText as Invoice,
   Calculator as CalculatorIcon2,
   PieChart as PieChartIcon,
   BarChart2 as BarChart2Icon,
@@ -283,14 +283,14 @@ import {
   Crown as CrownIcon,
   Gem as GemIcon,
   Sparkles,
-  MagicWand,
+  Wand2 as MagicWand,
   Wand2,
   Zap as ZapIcon,
   Bolt,
   Flashlight,
   Lamp,
-  Candle,
-  Fire,
+  Flame as Candle,
+  Flame as Fire,
   Droplet,
   Snowflake,
   CloudDrizzle,
@@ -303,11 +303,11 @@ import {
   CloudLightning as CloudLightningIcon,
   Sunrise,
   Sunset,
-  Horizon,
+  Sunrise as Horizon,
   Thermometer,
   ThermometerSun,
   ThermometerSnowflake,
-  Humidity,
+  Droplets as Humidity,
   Wind as WindIcon,
   Compass as CompassIcon,
   Navigation2,
@@ -330,23 +330,23 @@ import {
   Flame as FlameIcon,
   Leaf as LeafIcon,
   Flower as FlowerIcon,
-  Tree as TreeIcon,
+  Trees as TreeIcon,
   Mountain as MountainIcon,
-  Wave as WaveIcon,
+  Waves as WaveIcon,
   Anchor as AnchorIcon,
   Sailboat as SailboatIcon,
-  Ferry as FerryIcon,
-  Subway as SubwayIcon,
-  Tram as TramIcon,
-  Railway as RailwayIcon,
+  Ship as FerryIcon,
+  Train as SubwayIcon,
+  Train as TramIcon,
+  Train as RailwayIcon,
   Ticket as TicketIcon,
-  Passport as PassportIcon,
+  IdCard as PassportIcon,
   IdCard as IdCardIcon,
   CreditCard as CreditCardIcon2,
   Banknote as BanknoteIcon2,
   Coins as CoinsIcon2,
   Receipt as ReceiptIcon2,
-  Invoice as InvoiceIcon,
+  FileText as InvoiceIcon,
   Calculator as CalculatorIcon3,
   PieChart as PieChartIcon2,
   BarChart2 as BarChart2Icon2,
@@ -362,14 +362,14 @@ import {
   Crown as CrownIcon2,
   Gem as GemIcon2,
   Sparkles as SparklesIcon,
-  MagicWand as MagicWandIcon,
+  Wand2 as MagicWandIcon,
   Wand2 as Wand2Icon,
   Zap as ZapIcon2,
   Bolt as BoltIcon,
   Flashlight as FlashlightIcon,
   Lamp as LampIcon,
-  Candle as CandleIcon,
-  Fire as FireIcon,
+  Flame as CandleIcon,
+  Flame as FireIcon,
   Droplet as DropletIcon,
   Snowflake as SnowflakeIcon,
   CloudDrizzle as CloudDrizzleIcon,
@@ -382,11 +382,11 @@ import {
   CloudLightning as CloudLightningIcon3,
   Sunrise as SunriseIcon,
   Sunset as SunsetIcon,
-  Horizon as HorizonIcon,
+  Sunrise as HorizonIcon,
   Thermometer as ThermometerIcon,
   ThermometerSun as ThermometerSunIcon,
   ThermometerSnowflake as ThermometerSnowflakeIcon,
-  Humidity as HumidityIcon,
+  Droplets as HumidityIcon,
 } from 'lucide-react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -690,19 +690,33 @@ export interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   hint?: string;
   error?: string;
+  indeterminate?: boolean;
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ label, hint, error, className = '', id: providedId, ...props }, ref) => {
+  ({ label, hint, error, indeterminate, className = '', id: providedId, ...props }, ref) => {
     const generatedId = useId();
     const id = providedId || generatedId;
     const hintId = `${id}-hint`;
     const errorId = `${id}-error`;
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+      if (inputRef.current) {
+        inputRef.current.indeterminate = indeterminate ?? false;
+      }
+    }, [indeterminate]);
 
     return (
       <div className="flex items-start gap-3">
         <input
-          ref={ref}
+          ref={(el) => {
+            inputRef.current = el;
+            if (ref) {
+              if (typeof ref === 'function') ref(el);
+              else ref.current = el;
+            }
+          }}
           type="checkbox"
           id={id}
           className="mt-1 h-4 w-4 rounded border-slate-300 text-primary focus:ring-2 focus:ring-primary/20 focus:ring-offset-2 cursor-pointer"
@@ -823,6 +837,7 @@ Switch.displayName = 'Switch';
 export interface BadgeProps {
   children: ReactNode;
   variant?: 'primary' | 'success' | 'warning' | 'danger' | 'slate' | 'info';
+  tone?: 'primary' | 'success' | 'warning' | 'danger' | 'slate' | 'info';
   size?: 'sm' | 'md';
   dot?: boolean;
   className?: string;
@@ -831,10 +846,12 @@ export interface BadgeProps {
 export function Badge({
   children,
   variant = 'slate',
+  tone,
   size = 'md',
   dot = false,
   className = '',
 }: BadgeProps) {
+  const effectiveVariant = tone ?? variant;
   const variantClasses = {
     primary: 'bg-blue-50 text-blue-700 ring-blue-600/20',
     success: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
@@ -851,7 +868,7 @@ export function Badge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-medium ring-1 ring-inset ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full font-medium ring-1 ring-inset ${variantClasses[effectiveVariant]} ${sizeClasses[size]} ${className}`}
     >
       {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
       {children}
@@ -958,12 +975,14 @@ export function CardFooter({ children, className = '' }: CardFooterProps) {
 export interface AlertProps {
   children: ReactNode;
   variant?: 'error' | 'success' | 'info' | 'warning';
+  kind?: 'error' | 'success' | 'info' | 'warning';
   className?: string;
   dismissible?: boolean;
   onDismiss?: () => void;
 }
 
-export function Alert({ children, variant = 'error', className = '', dismissible = false, onDismiss }: AlertProps) {
+export function Alert({ children, variant = 'error', kind, className = '', dismissible = false, onDismiss }: AlertProps) {
+  const effectiveVariant = kind ?? variant;
   const variantClasses = {
     error: 'alert-error',
     success: 'alert-success',
@@ -980,11 +999,11 @@ export function Alert({ children, variant = 'error', className = '', dismissible
 
   return (
     <div
-      role={variant === 'error' ? 'alert' : 'status'}
-      className={`alert ${variantClasses[variant]} ${className} ${dismissible ? 'flex items-start justify-between gap-3' : ''}`}
+      role={effectiveVariant === 'error' ? 'alert' : 'status'}
+      className={`alert ${variantClasses[effectiveVariant]} ${className} ${dismissible ? 'flex items-start justify-between gap-3' : ''}`}
     >
       <div className="flex gap-3">
-        <span className="flex-shrink-0 mt-0.5">{icons[variant]}</span>
+        <span className="flex-shrink-0 mt-0.5">{icons[effectiveVariant]}</span>
         <div className="flex-1">{children}</div>
       </div>
       {dismissible && onDismiss && (
@@ -1014,7 +1033,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', showClose
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
 
@@ -1086,7 +1105,7 @@ export interface DrawerProps {
 
 export function Drawer({ isOpen, onClose, title, children, size = 'md' }: DrawerProps) {
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
 
@@ -1979,7 +1998,7 @@ export function LoadingOverlay({ isLoading, children, message = 'Loading…' }: 
   );
 }
 
-export interface SearchInputProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
   placeholder?: string;
   value: string;
   onChange: (value: string) => void;
@@ -2428,3 +2447,133 @@ export const KEYBOARD_SHORTCUTS = {
   ESCAPE: 'Escape',
   ENTER: 'Enter',
 } as const;
+
+// Utility exports
+export const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors';
+
+export function errMsg(error: unknown): string {
+  if (error instanceof Response) return 'Request failed';
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') return error.message;
+  return 'An unknown error occurred';
+}
+
+export interface FieldProps {
+  label: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  children: ReactNode;
+  className?: string;
+}
+
+export function Field({ label, hint, error, required, children, className = '' }: FieldProps) {
+  return (
+    <div className={`field ${className}`}>
+      <label className="label mb-1.5">
+        {label}
+        {required && <span className="text-red-600" aria-hidden="true">*</span>}
+      </label>
+      {children}
+      {hint && !error && <p className="hint">{hint}</p>}
+      {error && <p className="error-text" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+export interface PagerProps {
+  page: number;
+  totalPages: number;
+  onPage: (page: number) => void;
+  className?: string;
+}
+
+export function Pager({ page, totalPages, onPage, className = '' }: PagerProps) {
+  if (totalPages <= 1) return null;
+
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+  const showStart = page > 3;
+  const showEnd = page < totalPages - 2;
+
+  const visiblePages = pages.filter((p) => {
+    if (p === 1 || p === totalPages) return true;
+    if (p >= page - 1 && p <= page + 1) return true;
+    return false;
+  });
+
+  return (
+    <nav className={`pager ${className}`} aria-label="Pagination">
+      <button
+        type="button"
+        onClick={() => onPage(1)}
+        disabled={page === 1}
+        className="pager-btn"
+        aria-label="First page"
+      >
+        <span aria-hidden="true">««</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onPage(page - 1)}
+        disabled={page === 1}
+        className="pager-btn"
+        aria-label="Previous page"
+      >
+        <span aria-hidden="true">«</span>
+      </button>
+      {showStart && <span className="pager-ellipsis" aria-hidden="true">…</span>}
+      {visiblePages.map((p) => (
+        <button
+          key={p}
+          type="button"
+          onClick={() => onPage(p)}
+          className={`pager-btn ${p === page ? 'pager-btn-active' : ''}`}
+          aria-label={`Page ${p}`}
+          aria-current={p === page ? 'page' : undefined}
+        >
+          {p}
+        </button>
+      ))}
+      {showEnd && <span className="pager-ellipsis" aria-hidden="true">…</span>}
+      <button
+        type="button"
+        onClick={() => onPage(page + 1)}
+        disabled={page === totalPages}
+        className="pager-btn"
+        aria-label="Next page"
+      >
+        <span aria-hidden="true">»</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onPage(totalPages)}
+        disabled={page === totalPages}
+        className="pager-btn"
+        aria-label="Last page"
+      >
+        <span aria-hidden="true">»»</span>
+      </button>
+    </nav>
+  );
+}
+
+// Alias for Alert kind/variant compatibility
+export interface AlertProps {
+  children: ReactNode;
+  variant?: 'error' | 'success' | 'info' | 'warning';
+  kind?: 'error' | 'success' | 'info' | 'warning';
+  className?: string;
+  dismissible?: boolean;
+  onDismiss?: () => void;
+}
+
+// Alias for Badge tone/variant compatibility
+export interface BadgeProps {
+  children: ReactNode;
+  variant?: 'primary' | 'success' | 'warning' | 'danger' | 'slate' | 'info';
+  tone?: 'primary' | 'success' | 'warning' | 'danger' | 'slate' | 'info';
+  size?: 'sm' | 'md';
+  dot?: boolean;
+  className?: string;
+}
