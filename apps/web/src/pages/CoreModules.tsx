@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import type { PermissionKey } from '@hsms/shared';
 import { Can } from '../components/Can';
-import { Alert, Button, Field, inputCls, errMsg } from '../components/ui';
+import { Alert, Button, Field, inputCls, errMsg, EmptyState } from '../components/ui';
 import { api, apiPage, send } from '../lib/api';
 import { Card, CardBody, CardHeader, FormField, FormLayout, ActionBar, Badge, Select, Input } from '../components/ui';
 
@@ -475,7 +475,7 @@ export default function CoreModulesPage({ module }: { module: ModuleName }) {
                           {index === 0 ? (
                             <span className="font-medium text-slate-900">{rowValue(row, column.keys)}</span>
                           ) : column.label === 'Status' ? (
-                            <Badge variant={(String(row[column.keys[0]]) as any) || 'slate'}>
+                            <Badge variant={(String(row[column.keys[0]!]) as any) || 'slate'}>
                               {rowValue(row, column.keys).replaceAll('_', ' ')}
                             </Badge>
                           ) : (

@@ -395,7 +395,7 @@ export default function Dashboard() {
               </div>
               {teacher?.todays_classes.length > 0 ? (
                 <div className="space-y-3">
-                  {teacher.todays_classes.map((cls) => (
+                  {teacher!.todays_classes.map((cls) => (
                     <div key={cls.id} className="flex items-center justify-between p-3 rounded-lg bg-slate-50">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -433,7 +433,7 @@ export default function Dashboard() {
               </div>
               {teacher?.pending_marks.length > 0 ? (
                 <div className="space-y-3">
-                  {teacher.pending_marks.slice(0, 5).map((mark) => (
+                  {teacher!.pending_marks.slice(0, 5).map((mark) => (
                     <div key={mark.id} className="flex items-center justify-between p-3 rounded-lg bg-slate-50">
                       <div>
                         <p className="font-medium text-slate-900">{mark.assessment}</p>

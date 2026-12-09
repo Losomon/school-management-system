@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { Shield, Lock, Eye, EyeOff, CheckCircle, AlertCircle, RotateCcw } from 'lucide-react';
+import { Shield, Lock, Eye, EyeOff, CheckCircle, AlertCircle, RotateCcw, Mail } from 'lucide-react';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { publicPost } from '../lib/api';

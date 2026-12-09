@@ -8,12 +8,16 @@ import {
   forwardRef,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
   type ReactNode,
   type ChangeEvent,
   type FocusEvent,
   type KeyboardEvent,
+  Children,
+  isValidElement,
+  cloneElement,
 } from 'react';
 import {
   X,
@@ -701,6 +705,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const errorId = `${id}-error`;
     const inputRef = useRef<HTMLInputElement>(null);
 
+    useImperativeHandle(ref, () => inputRef.current, []);
+
     useEffect(() => {
       if (inputRef.current) {
         inputRef.current.indeterminate = indeterminate ?? false;
@@ -710,13 +716,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     return (
       <div className="flex items-start gap-3">
         <input
-          ref={(el) => {
-            inputRef.current = el;
-            if (ref) {
-              if (typeof ref === 'function') ref(el);
-              else ref.current = el;
-            }
-          }}
+          ref={inputRef}
           type="checkbox"
           id={id}
           className="mt-1 h-4 w-4 rounded border-slate-300 text-primary focus:ring-2 focus:ring-primary/20 focus:ring-offset-2 cursor-pointer"
@@ -1390,17 +1390,17 @@ export function Tabs({ defaultValue, onChange, children, className = '', variant
         className={`tabs ${variant === 'pills' ? 'border-b-0' : ''} ${variant === 'underline' ? 'border-b-2' : ''}`}
         role="tablist"
       >
-        {React.Children.map(children, (child) => {
-          if (!React.isValidElement(child)) return null;
-          return React.cloneElement(child as React.ReactElement<any>, {
+        {Children.map(children, (child) => {
+          if (!isValidElement(child)) return null;
+          return cloneElement(child as React.ReactElement<any>, {
             active: child.props.value === activeTab,
             onClick: () => handleChange(child.props.value),
           });
         })}
       </div>
       <div className="mt-4">
-        {React.Children.map(children, (child) => {
-          if (!React.isValidElement(child)) return null;
+        {Children.map(children, (child) => {
+          if (!isValidElement(child)) return null;
           return child.props.value === activeTab ? child.props.children : null;
         })}
       </div>
@@ -2270,7 +2270,7 @@ function TableIcon({ size = 24, className = '', ...props }: { size?: number; cla
 export interface FormLayoutProps {
   children: ReactNode;
   className?: string;
-  columns?: 1 | 2 | 3;
+  columns?: 1 | 2 | 3 | 4;
 }
 
 export function FormLayout({ children, className = '', columns = 1 }: FormLayoutProps) {
@@ -2278,6 +2278,7 @@ export function FormLayout({ children, className = '', columns = 1 }: FormLayout
     1: '',
     2: 'sm:grid-cols-2',
     3: 'sm:grid-cols-3',
+    4: 'sm:grid-cols-4',
   };
 
   return (
