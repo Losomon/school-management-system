@@ -16,10 +16,10 @@ import {
   Users,
 } from 'lucide-react';
 import type { PermissionKey } from '@hsms/shared';
-import { Can } from '../components/Can';
-import { Alert, Button, Field, inputCls, errMsg, EmptyState } from '../components/ui';
-import { api, apiPage, send } from '../lib/api';
-import { Card, CardBody, CardHeader, FormField, FormLayout, ActionBar, Badge, Select, Input } from '../components/ui';
+import { Can } from '../../../components/Can';
+import { Alert, Button, Field, inputCls, errMsg, EmptyState } from '../../../components/ui';
+import { api, apiPage, send } from '../../../lib/api';
+import { Card, CardBody, CardHeader, FormField, FormLayout, ActionBar, Badge, Select, Input } from '../../../components/ui';
 
 type ModuleName =
   | 'admissions'

@@ -1,7 +1,7 @@
-import { useAuth } from '../lib/auth';
+import { useAuth } from '../../../lib/auth';
 import { useEffect, useState } from 'react';
-import { api } from '../lib/api';
-import { Card, CardBody, StatCard, Badge, Button, Alert, Skeleton, EmptyState } from '../components/ui';
+import { api } from '../../../lib/api';
+import { Card, CardBody, StatCard, Badge, Button, Alert, Skeleton, EmptyState } from '../../../components/ui';
 import {
   Users,
   UserCheck,

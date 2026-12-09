@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Archive, Pencil, Plus, Search, Download, Filter, Eye, UserPlus } from 'lucide-react';
-import { Can } from '../components/Can';
-import { Modal } from '../components/Modal';
-import { Pagination } from '../components/Pagination';
-import { Table } from '../components/Table';
-import { api, apiPage } from '../lib/api';
+import { Can } from '../../../components/Can';
+import { Modal } from '../../../components/Modal';
+import { Pagination } from '../../../components/Pagination';
+import { Table } from '../../../components/Table';
+import { api, apiPage } from '../../../lib/api';
 import {
   Card,
   CardBody,
@@ -21,7 +21,7 @@ import {
   EmptyState,
   Skeleton,
   formatDate,
-} from '../components/ui';
+} from '../../../components/ui';
 
 type StudentStatus = 'active' | 'transferred' | 'suspended' | 'graduated' | 'withdrawn';
 type StudentGender = 'female' | 'male' | 'other';

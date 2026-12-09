@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { apiPage } from '../lib/api';
-import { Table } from '../components/Table';
-import { Pagination } from '../components/Pagination';
+import { apiPage } from '../../../lib/api';
+import { Table } from '../../../components/Table';
+import { Pagination } from '../../../components/Pagination';
 
 interface AuditLog {
   id: string;

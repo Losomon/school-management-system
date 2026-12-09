@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { RoleId } from '@hsms/shared';
 import { resolveExperience, resolveShell, familiesFor, needsSwitcher, findExperience, EXPERIENCES } from './registry';
 
 describe('experience registry', () => {
@@ -13,14 +14,14 @@ describe('experience registry', () => {
   });
 
   it('maps every known role id to exactly one experience', () => {
-    const known = [
+    const known: RoleId[] = [
       'SUPER_ADMIN', 'SCHOOL_ADMIN', 'ICT_ADMIN', 'PRINCIPAL', 'DEPUTY_PRINCIPAL',
       'ACADEMIC_ADMIN', 'CBC_COORDINATOR', 'HOD', 'TEACHER', 'CLASS_TEACHER',
       'ACCOUNTANT', 'ADMISSIONS_OFFICER', 'LIBRARIAN', 'INVENTORY_OFFICER', 'TRANSPORT_ADMIN',
       'BOARDING_ADMIN', 'MEDICAL_STAFF', 'WEBSITE_EDITOR', 'PARENT', 'STUDENT',
     ];
     for (const role of known) {
-      expect(findExperience(role as any)).toBeDefined();
+      expect(findExperience(role)).toBeDefined();
     }
   });
 

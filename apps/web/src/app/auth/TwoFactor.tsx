@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from '../lib/api';
+import { api } from '../../lib/api';
 
 export default function TwoFactor() {
   const [setup, setSetup] = useState<{ secret: string; otpauthUrl: string } | null>(null);
@@ -9,7 +9,7 @@ export default function TwoFactor() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [enabled, setEnabled] = useState(false);
-  useEffect(() => { void api<{ twoFactorEnabled: boolean }>('/me').then((me) => setEnabled(me.twoFactorEnabled)).catch(() => undefined); }, []);
+  useEffect(() => { void api<{ twoFactorEnabled: boolean }>('/me').then((me: { twoFactorEnabled: boolean }) => setEnabled(me.twoFactorEnabled)).catch(() => undefined); }, []);
   async function run(action: () => Promise<unknown>) {
     setBusy(true); setError(''); setMessage('');
     try { const result = await action() as { secret?: string; otpauthUrl?: string }; if (result.secret && result.otpauthUrl) setSetup({ secret: result.secret, otpauthUrl: result.otpauthUrl }); else { setMessage('Two-factor settings updated.'); setEnabled((v) => !v); setSetup(null); setCode(''); setPassword(''); } }

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, User, Clock, Database, Edit2, Trash2, Eye, Copy, ExternalLink } from 'lucide-react';
-import { api } from '../lib/api';
-import { Alert, Badge, Button, Card, CardBody, CardHeader } from '../components/ui';
-import { formatDateTime, formatRelativeTime } from '../components/ui';
+import { api } from '../../../lib/api';
+import { Alert, Badge, Button, Card, CardBody, CardHeader } from '../../../components/ui';
+import { formatDateTime, formatRelativeTime } from '../../../components/ui';
 
 interface AuditEntry {
   id: string;

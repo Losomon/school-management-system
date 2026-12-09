@@ -1,13 +1,15 @@
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './lib/auth';
 import { RequireAuth } from './app/guards/RequireAuth';
-import { resolveExperience, resolveShell, needsSwitcher } from './experiences/registry';
-import Login from './pages/Login';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import ChangePassword from './pages/ChangePassword';
-import Dashboard from './pages/Dashboard';
-import NotFound from './pages/NotFound';
+import { resolveShell } from './experiences/registry';
+import Login from './app/auth/Login';
+import ForgotPassword from './app/auth/ForgotPassword';
+import ResetPassword from './app/auth/ResetPassword';
+import ChangePassword from './app/auth/ChangePassword';
+import Dashboard from './families/console/pages/Dashboard';
+import MobileShell from './shells/MobileShell';
+import ParentHome from './families/family/pages/ParentHome';
+import NotFound from './app/NotFound';
 
 /**
  * After login, send the user to their role-specific home shell.
@@ -32,6 +34,8 @@ export default function App() {
     return <div className="p-6 text-slate-500">Loading…</div>;
   }
 
+  const shell = resolveShell(user?.roles ?? []);
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
@@ -45,16 +49,15 @@ export default function App() {
           </RequireAuth>
         }
       />
-      <Route element={<RequireAuth />}>
-        {resolveShell(user?.roles ?? []) === 'mobile' ? (
-          <Route path="*" element={<div className="p-6 text-slate-500">Mobile shell coming soon</div>} />
-        ) : (
-          <>
-            <Route index element={<Dashboard />} />
-            <Route path="*" element={<NotFound />} />
-          </>
-        )}
-      </Route>
+      {shell === 'mobile' ? (
+        <Route element={<RequireAuth><MobileShell /></RequireAuth>}>
+          <Route index element={<ParentHome />} />
+        </Route>
+      ) : (
+        <Route element={<RequireAuth><Dashboard /></RequireAuth>}>
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      )}
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
