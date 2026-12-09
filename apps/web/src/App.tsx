@@ -1,46 +1,37 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import AppShell from './layout/AppShell';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './lib/auth';
+import { RequireAuth } from './app/guards/RequireAuth';
+import { resolveExperience, resolveShell, needsSwitcher } from './experiences/registry';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import ChangePassword from './pages/ChangePassword';
 import Dashboard from './pages/Dashboard';
-import Learners from './pages/Learners';
-import CoreModulesPage from './pages/CoreModules';
-import UsersPage from './pages/Users';
-import RolesPage from './pages/Roles';
-import AuditLogPage from './pages/AuditLog';
-import AuditLogDetail from './pages/AuditLogDetail';
-import ComingSoon from './pages/ComingSoon';
 import NotFound from './pages/NotFound';
 
-function RequireAuth({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
-  const { pathname } = useLocation();
-  if (loading) return <div className="p-6 text-slate-500">Loading…</div>;
-  if (!user) return <Navigate to="/login" replace />;
-  if (user.must_change_password && pathname !== '/change-password')
-    return <Navigate to="/change-password" replace />;
-  return <>{children}</>;
-}
-
-const IMPLEMENTED = new Set([
-  '/students',
-  '/admissions',
-  '/assignments',
-  '/calendar',
-  '/curriculum',
-  '/documents',
-  '/guardians',
-  '/houses',
-  '/report-forms',
-  '/settings/users',
-  '/settings/roles',
-  '/settings/audit-log',
-]);
-
+/**
+ * After login, send the user to their role-specific home shell.
+ * Staff (app shell) and parents/learners (mobile shell) land on different layouts.
+ */
 export default function App() {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // On login success or auth state change, route to the correct home shell.
+  if (user && !loading) {
+    const shell = resolveShell(user.roles);
+    const isOnAuthRoute = ['/login', '/forgot-password', '/reset-password'].includes(pathname);
+    if (isOnAuthRoute) {
+      const home = shell === 'mobile' ? '/family' : '/';
+      navigate(home, { replace: true });
+    }
+  }
+
+  if (loading) {
+    return <div className="p-6 text-slate-500">Loading…</div>;
+  }
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
@@ -54,28 +45,15 @@ export default function App() {
           </RequireAuth>
         }
       />
-      <Route
-        element={
-          <RequireAuth>
-            <AppShell />
-          </RequireAuth>
-        }
-      >
-        <Route index element={<Dashboard />} />
-        <Route path="students" element={<Learners />} />
-        <Route path="admissions" element={<CoreModulesPage module="admissions" />} />
-        <Route path="assignments" element={<CoreModulesPage module="assignments" />} />
-        <Route path="calendar" element={<CoreModulesPage module="calendar" />} />
-        <Route path="curriculum" element={<CoreModulesPage module="curriculum" />} />
-        <Route path="documents" element={<CoreModulesPage module="documents" />} />
-        <Route path="guardians" element={<CoreModulesPage module="guardians" />} />
-        <Route path="houses" element={<CoreModulesPage module="houses" />} />
-        <Route path="report-forms" element={<CoreModulesPage module="report-forms" />} />
-        <Route path="settings/users" element={<UsersPage />} />
-        <Route path="settings/roles" element={<RolesPage />} />
-        <Route path="settings/audit-log" element={<AuditLogPage />} />
-        <Route path="settings/audit-log/:id" element={<AuditLogDetail />} />
-        {Array.from(new Set([...IMPLEMENTED, '/'])).map((path) => path)}
+      <Route element={<RequireAuth />}>
+        {resolveShell(user?.roles ?? []) === 'mobile' ? (
+          <Route path="*" element={<div className="p-6 text-slate-500">Mobile shell coming soon</div>} />
+        ) : (
+          <>
+            <Route index element={<Dashboard />} />
+            <Route path="*" element={<NotFound />} />
+          </>
+        )}
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
