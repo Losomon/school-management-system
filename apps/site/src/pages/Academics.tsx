@@ -16,8 +16,6 @@ import {
   Heart,
   Palette,
   Code,
-  Microscope,
-  Calculator,
 } from 'lucide-react';
 
 const curriculumOverview = {

@@ -3,7 +3,8 @@
  * and adds site-specific extensions (warmer editorial feel, larger type, generous whitespace).
  */
 
-@import '../../web/src/design-system/tokens/tokens.css';
+@import 'tailwindcss';
+@import '../../../web/src/design-system/tokens/tokens.css';
 
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
 
@@ -84,7 +85,7 @@
   }
 
   .hero-content {
-    @apply relative z-10 container-site;
+    @apply relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-12;
   }
 
   .hero-title {
@@ -109,7 +110,7 @@
   }
 
   .section-eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700 mb-4;
+    @apply inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700 mb-4;
   }
 
   .section-title {

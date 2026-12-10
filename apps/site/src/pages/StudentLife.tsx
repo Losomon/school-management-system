@@ -14,8 +14,6 @@ import {
   Target,
   ChevronRight,
   Calendar,
-  MapPin,
-  Clock,
   GraduationCap,
   Flag,
   Mic,

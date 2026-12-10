@@ -13,8 +13,8 @@ import { NotFound } from './pages/NotFound';
 
 export default function App() {
   return (
-    <SiteLayout>
-      <Routes>
+    <Routes>
+      <Route element={<SiteLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/academics" element={<Academics />} />
@@ -25,7 +25,7 @@ export default function App() {
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<NotFound />} />
-      </Routes>
-    </SiteLayout>
+      </Route>
+    </Routes>
   );
 }

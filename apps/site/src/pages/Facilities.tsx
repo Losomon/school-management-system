@@ -1,21 +1,14 @@
 ﻿import { Link } from 'react-router-dom';
 import {
   Building2,
-  FlaskConical,
-  Library,
   Zap,
   Heart,
-  Utensils,
-  Wifi,
   Shield,
-  Bus,
   TreePine,
   Camera,
   Music,
-  Microscope,
   GraduationCap,
   ChevronRight,
-  MapPin,
   ChevronLeft,
   ChevronRight as ChevronRightIcon,
   X,
@@ -259,7 +252,7 @@ export function Facilities() {
 
           {/* Category Tabs */}
           <div className="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Facility categories">
-            {facilities.map((category, index) => (
+            {facilities.map((category) => (
               <button
                 key={category.category}
                 role="tab"

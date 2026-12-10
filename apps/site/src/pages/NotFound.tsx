@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Home, Search, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Home, ArrowLeft } from 'lucide-react';
 
 export function NotFound() {
   return (

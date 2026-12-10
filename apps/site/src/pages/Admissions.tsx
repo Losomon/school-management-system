@@ -3,7 +3,6 @@ import {
   FileText,
   UserCheck,
   Calendar,
-  Clock,
   AlertCircle,
   CheckCircle,
   ChevronRight,
@@ -291,16 +290,16 @@ export function Admissions() {
             <p className="section-description">We're here to help with any questions about the application process.</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3 mt-12 max-w-4xl mx-auto">
-            <Link href="tel:+254700123456" className="site-card p-6 text-center">
+            <a href="tel:+254700123456" className="site-card p-6 text-center">
               <Phone className="feature-icon mx-auto mb-4" aria-hidden="true" />
               <h3 className="feature-title">Call Us</h3>
               <p className="feature-text">+254 700 123 456<br />Mon–Fri: 8:00 AM – 4:00 PM</p>
-            </Link>
-            <Link href="mailto:admissions@hsms.ac.ke" className="site-card p-6 text-center">
+            </a>
+            <a href="mailto:admissions@hsms.ac.ke" className="site-card p-6 text-center">
               <Mail className="feature-icon mx-auto mb-4" aria-hidden="true" />
               <h3 className="feature-title">Email Us</h3>
               <p className="feature-text">admissions@hsms.ac.ke<br />Response within 24 hours</p>
-            </Link>
+            </a>
             <Link to="/contact" className="site-card p-6 text-center">
               <MapPin className="feature-icon mx-auto mb-4" aria-hidden="true" />
               <h3 className="feature-title">Visit Us</h3>

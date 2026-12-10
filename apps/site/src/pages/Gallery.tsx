@@ -2,16 +2,12 @@
 import {
   Image,
   Video,
-  Grid,
   ChevronLeft,
   ChevronRight,
   X,
   Download,
   Share2,
-  Heart,
-  Search,
-  Filter,
-  ChevronDown,
+  Shield,
 } from 'lucide-react';
 
 const albums = [

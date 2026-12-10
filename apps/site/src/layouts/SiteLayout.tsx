@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Menu, X, GraduationCap, MapPin, Phone, Mail, Facebook, Twitter, Instagram, Linkedin, ExternalLink } from 'lucide-react';
+import { Menu, X, GraduationCap, MapPin, Phone, Mail, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 const navigation = [
