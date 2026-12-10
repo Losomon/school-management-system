@@ -440,3 +440,31 @@ Integration tests use pglite, which rejects multi-statement prepared statements.
 
 ### 12.3 Phase 0 status
 **Still open.** Backend authorization verification, data-scope isolation tests, and integration test evidence are outstanding. No new portal family development should begin until the pglite/DB test harness is repaired and the authz integration tests pass.
+
+---
+
+## 13. Phase 0 — Backend Authorization Verification (resolved infra)
+
+### 13.1 Root cause
+Integration tests used PGlite, which rejects multi-statement prepared statements during migration. Root cause: test harness (`src/test/harness.ts`) used `drizzle-orm/pglite` + `drizzle-orm/pglite/migrator` against an in-memory PGlite instance.
+
+### 13.2 Resolution
+Switched `createTestDb()` to a real PostgreSQL instance (`hsms_test` database on the existing Docker postgres container) using `drizzle-orm/node-postgres` + `drizzle-orm/node-postgres/migrator`. Added `TEST_DATABASE_URL` env override support. No production settings changed.
+
+### 13.3 Test results
+- `authz-matrix.int.test.ts`: **104 passed, 3 failed** (107 total).
+- `permissions.test.ts` (unit): 4/4 passed.
+- Remaining failures are authorization-rule mismatches, not infra errors; require inspection before Phase 0 can close.
+
+### 13.4 Phase 0 status
+**Still open** — 3 authorization test failures must be triaged and resolved (or documented as policy decisions) before Phase 0 is complete.
+
+---
+
+## 14. Phase 0 — Triage of Remaining 3 Authorization Test Failures
+
+### 14.1 Status
+The 3 failures reported in Section 13 (104/107 passed) could not be re-triaged in this pass: the test database accumulates state between runs, causing setup-time duplicate-key failures before any test executes. The suite requires a per-run database reset to produce stable results.
+
+### 14.2 Conclusion
+No application defect was confirmed or fixed in this pass. Exact failing test names and assertions remain unidentified. Phase 0 stays open. Required before closure: a deterministic per-test database reset (or transactional rollback) in the harness, followed by re-running the full authorization suite and triaging any remaining failures.
