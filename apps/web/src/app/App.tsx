@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../shells/AppShell';
 import { RequireAuth } from './guards/RequireAuth';
+import { RequirePermission } from './guards/RequirePermission';
 import { NAV } from '../experiences/nav';
 import { resolveExperience } from '../experiences/registry';
 import { useAuth } from '../lib/auth';
@@ -96,9 +97,9 @@ export default function App() {
         <Route path="/report-forms" element={<Navigate to="/academics/report-forms" replace />} />
         <Route path="/timetable" element={<Navigate to="/academics/timetable" replace />} />
 
-        <Route path="/settings/users" element={<UsersPage />} />
-        <Route path="/settings/roles" element={<RolesPage />} />
-        <Route path="/settings/audit-log" element={<AuditLogPage />} />
+        <Route path="/settings/users" element={<RequirePermission anyOf={['users.view']}><UsersPage /></RequirePermission>} />
+        <Route path="/settings/roles" element={<RequirePermission anyOf={['roles.view']}><RolesPage /></RequirePermission>} />
+        <Route path="/settings/audit-log" element={<RequirePermission anyOf={['audit_logs.view']}><AuditLogPage /></RequirePermission>} />
         {NAV.filter((n) => n.to !== '/' && !IMPLEMENTED.has(n.to)).map((n) => (
           <Route key={n.to} path={n.to} element={<ComingSoon title={n.label} />} />
         ))}

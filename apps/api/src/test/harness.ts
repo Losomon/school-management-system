@@ -1,7 +1,7 @@
-import { PGlite } from '@electric-sql/pglite';
 import { eq } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/pglite';
-import { migrate } from 'drizzle-orm/pglite/migrator';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import pg from 'pg';
 import jwt from 'jsonwebtoken';
 import { resolve } from 'node:path';
 import { env } from '../config/env';
@@ -11,11 +11,15 @@ import { seedDatabase } from '../db/seed-core';
 import { hashPassword } from '../utils/password';
 
 /**
- * In-process PostgreSQL (PGlite) with the REAL migrations applied, so integration tests exercise
- * the actual schema and constraints without Docker.
+ * Integration tests run against an isolated local PostgreSQL test database (hsms_test),
+ * so they exercise the real schema, migrations, and constraints without PGlite limitations.
  */
 export async function createTestDb() {
-  const db = drizzle(new PGlite(), { schema });
+  const pool = new pg.Pool({
+    connectionString: process.env.TEST_DATABASE_URL ?? 'postgres://hsms:hsms@localhost:5432/hsms_test',
+    max: 5,
+  });
+  const db = drizzle(pool, { schema });
   await migrate(db, { migrationsFolder: resolve(__dirname, '../../drizzle') });
   return db;
 }
