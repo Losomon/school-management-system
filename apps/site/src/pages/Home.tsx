@@ -8,19 +8,10 @@ import {
   ChevronRight,
   GraduationCap,
   Palette,
-  Shield,
   Handshake,
   Building2,
-  Music,
-  Zap,
   Calendar,
   MapPin,
-  Phone,
-  Mail,
-  Facebook,
-  Instagram,
-  Twitter,
-  Linkedin,
 } from 'lucide-react';
 
 const pillars = [
