@@ -1,0 +1,16 @@
+# HSMS Public Website - Robots.txt
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://hsms.ac.ke/sitemap.xml
+
+# Disallow private/admin areas
+Disallow: /api/
+Disallow: /admin/
+Disallow: /portal/
+Disallow: /_next/
+Disallow: /*.json$
+
+# Crawl-delay for respectful crawling
+Crawl-delay: 10

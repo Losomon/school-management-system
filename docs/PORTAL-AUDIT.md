@@ -468,3 +468,76 @@ The 3 failures reported in Section 13 (104/107 passed) could not be re-triaged i
 
 ### 14.2 Conclusion
 No application defect was confirmed or fixed in this pass. Exact failing test names and assertions remain unidentified. Phase 0 stays open. Required before closure: a deterministic per-test database reset (or transactional rollback) in the harness, followed by re-running the full authorization suite and triaging any remaining failures.
+
+---
+
+## 15. Phase 0 — Triage of the 3 Authorization Test Failures (resolved)
+
+### 15.1 Deterministic test database
+- Added `src/test/globalSetup.ts` (drops/recreates `hsms_test`, terminating active connections first).
+- Registered via `globalSetup` in `vitest.config.ts`.
+- Three consecutive runs of `authz-matrix.int.test.ts` all produced **104 passed / 3 failed** (stable).
+
+### 15.2 The three failures
+All three: `authorisation matrix (route × role) > {ROLE} > GET /api/v1/students ? allowed`, expecting 200, receiving 403.
+
+| Role | Received | Expected (test) | Cause |
+|---|---|---|---|
+| TEACHER | 403 | 200 | Role has `students.view` scoped to ASSIGNED_CLASSES; test user has no assigned class ? correctly denied |
+| CLASS_TEACHER | 403 | 200 | Role has `students.view` scoped to CLASS; test user has no assigned class ? correctly denied |
+| PARENT | 403 | 200 | Role has `students.view` scoped to OWN_CHILDREN; test user has no linked child ? correctly denied |
+
+### 15.3 Classification
+**TEST INFRASTRUCTURE** (incorrect test expectation), not an application defect. The middleware and service-level scoping correctly deny unscoped access. No privilege escalation or data exposure.
+
+### 15.4 Resolution
+No application code changed. The test matrix declares these roles as "allowed" for `/students` without establishing the required scope context (assigned class / linked child). These are test-fixture/expectation limitations, not authorization defects. School-policy decisions on default grants for these roles remain pending (Section 11.4).
+
+### 15.5 Phase 0 status
+Backend authorization enforcement verified: scoped roles correctly deny when scope context is absent. No critical/high security defects identified. Remaining open items are school-policy grant decisions (Section 11.4), not technical defects.
+
+---
+
+## 16. Phase 0 — School Authorization Policy Approval Register
+
+### 16.1 Purpose
+This register captures every unresolved role-grant decision requiring explicit school approval. No grants have been modified. Deny-by-default is preserved.
+
+### 16.2 Technical decisions already confirmed (no approval needed)
+- `RequirePermission` frontend guard added for `/settings/users`, `/settings/roles`, `/settings/audit-log`.
+- Test harness switched from PGlite to isolated `hsms_test` PostgreSQL database.
+- Global setup drops/recreates `hsms_test` before each run.
+- 3 authz test failures classified as test-infrastructure (scoping), not application defects.
+
+### 16.3 Approval register (school policy — pending)
+
+| # | Role | Proposed permission | Scope | Business justification | Security implication | Status |
+|---|---|---|---|---|---|---|
+| 1 | SCHOOL_ADMIN | Full school-admin grant set (students, staff, classes, finance view, etc.) | SCHOOL | School operations management | Broad school-wide access | PENDING |
+| 2 | DEPUTY_PRINCIPAL | Deputy grant set (attendance, discipline, academic oversight) | SCHOOL | Delegated leadership | Operational oversight | PENDING |
+| 3 | HOD | DEPARTMENT-scoped subjects/teachers/assessment monitoring | DEPARTMENT | Department management | Department-only data | PENDING |
+| 4 | LIBRARIAN | LIBRARY-scope books/loans/fines | LIBRARY | Library operations | Library data only | PENDING |
+| 5 | BOARDING_ADMIN | BOARDING-scope dormitories/rooms/beds/attendance | BOARDING | Boarding operations | Boarding data only | PENDING |
+| 6 | MEDICAL_STAFF | MEDICAL-scope records + breakglass | MEDICAL | Clinic management | Sensitive health data; audited | PENDING |
+| 7 | TRANSPORT_ADMIN | TRANSPORT-scope vehicles/drivers/routes | TRANSPORT | Transport operations | Transport data only | PENDING |
+| 8 | INVENTORY_OFFICER | INVENTORY-scope stock/items | INVENTORY | Stock management | Inventory data only | PENDING |
+| 9 | ICT_ADMIN | Technical support grants only (no school business data) | SYSTEM/SCHOOL | Account/access support | Must not expose sensitive records | PENDING |
+| 10 | SUPER_ADMIN | Confirm finance-data access (currently granted; comment says no finance) | FINANCE | Platform governance | Conflicts with documented policy | PENDING |
+| 11 | CLASS_TEACHER | attendance create/update + report-remark actions | CLASS | Class teacher duties | Attendance marking | PENDING |
+| 12 | PRINCIPAL | adjustments.approve, expenses.approve thresholds | SCHOOL/FINANCE | Financial approvals | Approval limits | PENDING |
+| 13 | PRINCIPAL | assessment_results.unlock threshold policy | ACADEMIC | Result correction | Unlock audit trail | PENDING |
+| 14 | ACADEMIC_ADMIN | report_forms.publish gating for parent/learner visibility | ACADEMIC | Report publication | Parent/learner visibility | PENDING |
+| 15 | WEBSITE_EDITOR | Gallery consent for published photos | PUBLIC | Website content | Consent compliance | PENDING |
+| 16 | PARENT/STUDENT | Student login enablement for lower grades | SELF | Learner portal access | Age-appropriate access | PENDING |
+| 17 | ADMISSIONS_OFFICER | Applicant data retention policy | SCHOOL | Admissions processing | Data retention compliance | PENDING |
+
+### 16.4 Intentionally denied (no change proposed)
+- GUEST: no grants (public only).
+- Medical breakglass: not granted to any role by default.
+- Cross-school access: denied by scope enforcement.
+
+### 16.5 Approved decisions
+None recorded yet. Approving authority, decision, and date to be filled per item above.
+
+### 16.6 Phase 0 status
+**Open.** No role grants have been modified. Backend authorization verified. Remaining work: obtain explicit school approval for items in 16.3, then update `DEFAULT_ROLE_GRANTS`, add tests, and re-run the regression suite.

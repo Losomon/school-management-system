@@ -5,6 +5,7 @@ export default defineConfig({
     environment: 'node',
     testTimeout: 30_000,
     hookTimeout: 60_000,
+    globalSetup: './src/test/globalSetup.ts',
     env: {
       NODE_ENV: 'test',
       DATABASE_URL: 'postgres://test:test@localhost:5432/test',
