@@ -1,225 +1,159 @@
 import { Link } from 'react-router-dom';
 import {
-  Award,
   BookOpen,
   Users,
-  Building2,
-  FlaskConical,
-  Library,
-  Globe,
-  Target,
   Heart,
-  Music,
-  Zap,
+  Star,
   ArrowRight,
   ChevronRight,
-  Calendar,
   GraduationCap,
-  CheckCircle,
+  Palette,
+  Shield,
+  Handshake,
+  Building2,
+  Music,
+  Zap,
+  Calendar,
+  MapPin,
+  Phone,
+  Mail,
+  Facebook,
+  Instagram,
+  Twitter,
+  Linkedin,
 } from 'lucide-react';
 
-const stats = [
-  { value: '1,200+', label: 'Active Learners' },
-  { value: '98%', label: 'Pass Rate' },
-  { value: '85+', label: 'Qualified Staff' },
-  { value: '15+', label: 'Years Excellence' },
-];
-
-const highlights = [
-  {
-    icon: Award,
-    title: 'Academic Excellence',
-    description: 'Consistently top-performing school in national examinations with a holistic approach to learner development.',
-  },
+const pillars = [
   {
     icon: BookOpen,
-    title: 'CBC Curriculum',
-    description: 'Full implementation of the Competency-Based Curriculum with personalized learning pathways for every child.',
+    title: 'Academic Development',
+    description: 'Building strong foundations in literacy, numeracy and all CBC learning areas through engaging, age-appropriate instruction.',
+  },
+  {
+    icon: Palette,
+    title: 'Creativity & Innovation',
+    description: 'Encouraging curiosity, exploration and problem-solving through arts, music, drama and project-based learning.',
+  },
+  {
+    icon: Heart,
+    title: 'Character Development',
+    description: 'Promoting responsibility, respect, integrity and compassion — values that guide learners throughout life.',
   },
   {
     icon: Users,
-    title: 'Dedicated Educators',
-    description: 'Experienced, passionate teachers committed to nurturing each learner\'s unique potential and talents.',
+    title: 'Community & Collaboration',
+    description: 'Developing teamwork, communication skills and positive relationships with peers, teachers and families.',
+  },
+];
+
+const pathways = [
+  {
+    number: '1',
+    title: 'Early Years Education',
+    description: 'Foundational learning through play, discovery and development. Ages 3–5 (PP1–PP2).',
+  },
+  {
+    number: '2',
+    title: 'Primary Education',
+    description: 'Building academic foundations, essential competencies and life skills. Grades 1–6.',
+  },
+  {
+    number: '3',
+    title: 'Junior School',
+    description: 'Developing independence, practical knowledge and future pathways. Grades 7–9.',
+  },
+];
+
+const galleryImages = [
+  { src: '/images/gallery/classroom-1.jpg', alt: 'Learners engaged in a classroom activity', size: 'large' },
+  { src: '/images/gallery/sports-1.jpg', alt: 'Children playing sports on the school field', size: 'medium' },
+  { src: '/images/gallery/arts-1.jpg', alt: 'Creative arts session with learners', size: 'small' },
+  { src: '/images/gallery/classroom-2.jpg', alt: 'Teacher working with a small group of learners', size: 'medium' },
+  { src: '/images/gallery/events-1.jpg', alt: 'School community event with parents and learners', size: 'small' },
+  { src: '/images/gallery/library-1.jpg', alt: 'Learners reading in the school library', size: 'medium' },
+];
+
+const impactItems = [
+  {
+    icon: Handshake,
+    title: 'Parent Partnership',
+    description: 'Active parent-teacher collaboration through regular meetings, workshops and school events.',
   },
   {
     icon: Building2,
-    title: 'Modern Facilities',
-    description: 'State-of-the-art classrooms, laboratories, library, and sports facilities on a spacious, secure campus.',
+    title: 'Community Engagement',
+    description: 'Serving Mathare families with accessible education and community outreach programmes.',
   },
   {
-    icon: FlaskConical,
-    title: 'STEM Focus',
-    description: 'Well-equipped science and computer labs fostering innovation, critical thinking, and digital literacy.',
-  },
-  {
-    icon: Library,
-    title: 'Rich Learning Resources',
-    description: 'Extensive library and digital resources supporting research, reading culture, and independent learning.',
-  },
-];
-
-const programs = [
-  {
-    level: 'Early Years',
-    age: 'Ages 3–5',
-    icon: GraduationCap,
-    features: ['Play-based learning', 'Foundation literacy & numeracy', 'Social & emotional development', 'Creative arts & music'],
-  },
-  {
-    level: 'Lower Primary',
-    age: 'Grades 1–3',
-    icon: BookOpen,
-    features: ['CBC core competencies', 'Reading & writing mastery', 'Mathematical thinking', 'Environmental activities'],
-  },
-  {
-    level: 'Upper Primary',
-    age: 'Grades 4–6',
-    icon: Target,
-    features: ['Expanded learning areas', 'Project-based learning', 'Digital literacy', 'Life skills & values'],
-  },
-  {
-    level: 'Junior Secondary',
-    age: 'Grades 7–9',
-    icon: FlaskConical,
-    features: ['Specialized subjects', 'Career pathway exploration', 'Advanced STEM', 'Community service learning'],
-  },
-];
-
-const facilities = [
-  { name: 'Science Laboratories', icon: FlaskConical, description: 'Modern Physics, Chemistry, and Biology labs' },
-  { name: 'Computer & ICT Labs', icon: Globe, description: 'High-speed internet, coding & robotics' },
-  { name: 'School Library', icon: Library, description: '10,000+ volumes, digital resources, study spaces' },
-  { name: 'Sports Complex', icon: Zap, description: 'Field, courts, swimming pool, gymnasium' },
-  { name: 'Creative Arts Studio', icon: Music, description: 'Music, drama, visual arts, dance spaces' },
-  { name: 'Boarding Facilities', icon: Heart, description: 'Comfortable, secure dormitories with pastoral care' },
-];
-
-const news = [
-  {
-    title: 'HSMS Students Excel in National Science Fair',
-    excerpt: 'Our junior secondary team won 1st place in the regional science competition with their innovative water purification project.',
-    date: '15 Nov 2024',
-    category: 'Achievements',
-    image: '/images/news/science-fair.jpg',
-  },
-  {
-    title: 'Annual Cultural Festival Celebrates Diversity',
-    excerpt: 'Students showcased music, dance, and art from Kenya\'s diverse communities in a vibrant two-day celebration.',
-    date: '28 Oct 2024',
-    category: 'Events',
-    image: '/images/news/cultural-festival.jpg',
-  },
-  {
-    title: 'New STEM Innovation Lab Opens',
-    excerpt: 'State-of-the-art facility equipped with 3D printers, robotics kits, and coding stations to inspire future innovators.',
-    date: '10 Oct 2024',
-    category: 'Facilities',
-    image: '/images/news/stem-lab.jpg',
-  },
-];
-
-const testimonials = [
-  {
-    quote: 'HSMS has transformed our daughter\'s confidence and academic performance. The teachers genuinely care about each child\'s growth.',
-    author: 'Mrs. Wanjiku',
-    role: 'Parent, Grade 5 Learner',
-  },
-  {
-    quote: 'The CBC implementation here is exceptional. My son has discovered his passion for coding through the STEM program.',
-    author: 'Mr. Ochieng',
-    role: 'Parent, Grade 7 Learner',
-  },
-  {
-    quote: 'As an alumna, I\'m proud to see how the school has evolved while maintaining its core values of excellence and integrity.',
-    author: 'Dr. Amina Hassan',
-    role: 'Alumna, Class of 2010',
+    icon: Star,
+    title: 'Learner Growth Stories',
+    description: 'Tracking and celebrating individual progress — every child\'s journey matters here.',
   },
 ];
 
 export function Home() {
   return (
     <>
-      {/* Hero Section */}
-      <section className="hero bg-gradient-to-b from-brand-50 to-white">
-        <div className="absolute inset-0 bg-[url('/images/hero-pattern.svg')] opacity-5" aria-hidden="true" />
+      {/* Section 2 — Hero: Make the first impression count */}
+      <section className="hero bg-ivory-100" aria-labelledby="hero-title">
         <div className="hero-content">
-          <div className="max-w-4xl">
-            <span className="section-eyebrow">Welcome to HSMS</span>
-            <h1 className="hero-title">
-              Nurturing Excellence, Inspiring Futures
-            </h1>
-            <p className="hero-subtitle">
-              A leading CBC school providing holistic education that develops confident, competent, and compassionate learners ready for a dynamic world.
-            </p>
-            <div className="hero-actions">
-              <Link to="/admissions" className="btn-site-primary group">
-                Explore Admissions
-                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-              <Link to="/about" className="btn-site-secondary">
-                Learn More About Us
-              </Link>
-            </div>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white to-transparent" aria-hidden="true" />
-      </section>
-
-      {/* Key Statistics */}
-      <section className="section bg-white" aria-labelledby="stats-heading">
-        <div className="container-site">
-          <div className="stats-grid">
-            {stats.map((stat, index) => (
-              <div key={index} className="stat-item">
-                <div className="stat-value">{stat.value}</div>
-                <div className="stat-label">{stat.label}</div>
+          <div className="hero-asymmetrical">
+            <div className="hero-text-content animate-fade-in">
+              <span className="section-eyebrow">Gospel Victory Academy</span>
+              <h1 id="hero-title" className="hero-title mt-2">
+                Every Child Deserves a Chance to Shine.
+              </h1>
+              <p className="hero-subtitle mt-6 text-lg sm:text-xl leading-relaxed">
+                Learning Today. Leading Tomorrow.
+              </p>
+              <p className="mt-4 text-charcoal-600 max-w-xl">
+                Building knowledge, nurturing character and creating opportunities for every learner in Mathare, Nairobi.
+              </p>
+              <div className="hero-actions mt-8">
+                <Link to="/admissions" className="btn-site-primary group">
+                  Explore Admissions
+                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
+                <Link to="/about" className="btn-site-secondary">
+                  Discover Our School
+                </Link>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Welcome Message */}
-      <section className="section bg-canvas" aria-labelledby="welcome-heading">
-        <div className="container-site">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div>
-              <span className="section-eyebrow">From Our Leadership</span>
-              <h2 id="welcome-heading" className="section-title">
-                A Message from Our Principal
-              </h2>
-              <div className="section-description space-y-4">
-                <p>
-                  Welcome to HSMS, where education goes beyond academic achievement. For nearly two decades, we have been committed to nurturing well-rounded individuals who excel not only in their studies but also in character, creativity, and community engagement.
-                </p>
-                <p>
-                  Our implementation of the Competency-Based Curriculum ensures that every learner develops the core competencies needed for the 21st century: critical thinking, problem-solving, collaboration, communication, and digital literacy. We believe that when children are encouraged to explore their interests and talents, they become lifelong learners and responsible citizens.
-                </p>
-                <p>
-                  I invite you to explore our website, visit our campus, and experience the HSMS difference — where every child is known, valued, and inspired to reach their full potential.
-                </p>
+              <div className="mt-10 flex items-center gap-4 text-sm text-charcoal-500">
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4 text-forest-700" aria-hidden="true" />
+                  <span>Mathare, Nairobi, Kenya</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Calendar className="h-4 w-4 text-forest-700" aria-hidden="true" />
+                  <span>Est. 2015</span>
+                </div>
               </div>
-              <Link to="/about" className="btn-site-outline mt-6 inline-flex items-center gap-2">
-                Read More
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
             </div>
-            <div className="relative">
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-xl bg-slate-200">
+            <div className="hero-image-wrapper relative animate-slide-up">
+              <div className="hero-image-main">
                 <img
-                  src="/images/principal-message.jpg"
-                  alt="Principal addressing students at assembly"
+                  src="/images/hero-main.jpg"
+                  alt="Gospel Victory Academy learners smiling and engaged in learning"
                   className="h-full w-full object-cover"
                 />
               </div>
-              <div className="absolute -bottom-6 -left-6 bg-white rounded-2xl p-6 shadow-lg max-w-xs">
-                <div className="flex items-center gap-3">
-                  <div className="h-14 w-14 rounded-full bg-brand-100 flex items-center justify-center">
-                    <GraduationCap className="h-7 w-7 text-brand-700" aria-hidden="true" />
+              <div className="hero-floating-panel" aria-label="School facts">
+                <div className="grid grid-cols-2 gap-4 text-center">
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-bold text-forest-700 font-sans">200+</div>
+                    <div className="text-xs text-charcoal-500 font-sans">Learners</div>
                   </div>
                   <div>
-                    <p className="font-semibold text-ink-900">Mrs. Jane Kamau</p>
-                    <p className="text-sm text-ink-500">Principal, HSMS</p>
+                    <div className="text-2xl sm:text-3xl font-bold text-forest-700 font-sans">15+</div>
+                    <div className="text-xs text-charcoal-500 font-sans">Teachers</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-bold text-forest-700 font-sans">3</div>
+                    <div className="text-xs text-charcoal-500 font-sans">Learning Stages</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-bold text-forest-700 font-sans">10</div>
+                    <div className="text-xs text-charcoal-500 font-sans">Years Serving</div>
                   </div>
                 </div>
               </div>
@@ -228,58 +162,88 @@ export function Home() {
         </div>
       </section>
 
-      {/* Educational Highlights */}
-      <section className="section bg-white" aria-labelledby="highlights-heading">
+      {/* Section 3 — A school with a story */}
+      <section className="section bg-white" aria-labelledby="story-heading">
+        <div className="container-site">
+          <div className="story-split">
+            <div className="story-image">
+              <img
+                src="/images/story-founding.jpg"
+                alt="Pastor Jennifer Jomo with learners at Gospel Victory Academy"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="max-w-2xl">
+              <span className="section-eyebrow">Our Story</span>
+              <h2 id="story-heading" className="section-title mt-2 text-left">
+                More Than a School. A Place to Grow.
+              </h2>
+              <div className="section-description space-y-4 mt-6 text-left">
+                <p>
+                  Gospel Victory Academy was founded in 2015 by Pastor Jennifer Jomo with a clear vision:
+                  to provide quality, accessible education to children in Mathare — one of Nairobi's
+                  most underserved communities.
+                </p>
+                <p>
+                  What began as a small faith-based initiative has grown into a thriving CBC school
+                  serving over 200 learners. The school was born from the conviction that every child,
+                  regardless of background, deserves a chance to learn, grow and shine.
+                </p>
+                <p>
+                  Today, Gospel Victory Academy stands as a pillar in the Mathare community — a place
+                  where children are known by name, where teachers go beyond the curriculum to nurture
+                  character, and where families find a supportive partner in their children's education.
+                </p>
+              </div>
+              <Link to="/about" className="btn-site-outline mt-8 inline-flex items-center gap-2">
+                Discover Our Story
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4 — Our educational approach */}
+      <section className="section bg-ivory-100" aria-labelledby="pillars-heading">
         <div className="container-site">
           <div className="section-header">
-            <span className="section-eyebrow">Our Strengths</span>
-            <h2 id="highlights-heading" className="section-title">Why Families Choose HSMS</h2>
-            <p className="section-description">Six pillars that define our educational approach and set our learners up for success.</p>
+            <span className="section-eyebrow">Our Educational Approach</span>
+            <h2 id="pillars-heading" className="section-title">Learning That Develops the Whole Child</h2>
+            <p className="section-description">Four pillars that guide every classroom, every lesson and every interaction at Gospel Victory Academy.</p>
           </div>
-          <div className="feature-grid mt-12">
-            {highlights.map((item, index) => (
-              <article key={index} className="feature-card">
-                <div className="feature-icon">
-                  <item.icon className="h-6 w-6" aria-hidden="true" />
+          <div className="pillars-grid mt-12">
+            {pillars.map((pillar, index) => (
+              <article key={index} className="pillar-card">
+                <div className="pillar-icon" aria-hidden="true">
+                  <pillar.icon className="h-7 w-7" />
                 </div>
-                <h3 className="feature-title">{item.title}</h3>
-                <p className="feature-text">{item.description}</p>
+                <h3 className="pillar-title">{pillar.title}</h3>
+                <p className="pillar-text">{pillar.description}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Academic Programmes */}
-      <section className="section bg-canvas" aria-labelledby="programmes-heading">
+      {/* Section 5 — Learning pathways */}
+      <section className="section bg-white" aria-labelledby="pathways-heading">
         <div className="container-site">
           <div className="section-header">
             <span className="section-eyebrow">Learning Pathways</span>
-            <h2 id="programmes-heading" className="section-title">Academic Programmes</h2>
-            <p className="section-description">Age-appropriate, competency-based learning from early years through junior secondary.</p>
+            <h2 id="pathways-heading" className="section-title">Growing Through Every Stage</h2>
+            <p className="section-description">Our CBC-aligned programmes support learners from their first steps in education through to junior school.</p>
           </div>
-          <div className="grid gap-6 lg:grid-cols-4 mt-12">
-            {programs.map((program, index) => (
-              <article key={index} className="site-card">
-                <div className="p-6">
-                  <div className="feature-icon">
-                    <program.icon className="h-6 w-6" aria-hidden="true" />
-                  </div>
-                  <h3 className="feature-title">{program.level}</h3>
-                  <p className="text-sm text-brand-700 font-medium">{program.age}</p>
-                  <ul className="mt-4 space-y-2">
-                    {program.features.map((feature, i) => (
-                      <li key={i} className="flex items-center gap-2 text-sm text-ink-600">
-                        <CheckCircle className="h-4 w-4 text-brand-600 flex-shrink-0" aria-hidden="true" />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
+          <div className="pathway-track mt-16">
+            {pathways.map((pathway, index) => (
+              <div key={index} className="pathway-step">
+                <div className="pathway-number">{pathway.number}</div>
+                <h3 className="pathway-title">{pathway.title}</h3>
+                <p className="pathway-description">{pathway.description}</p>
+              </div>
             ))}
           </div>
-          <div className="text-center mt-10">
+          <div className="text-center mt-12">
             <Link to="/academics" className="btn-site-outline inline-flex items-center gap-2">
               View Full Curriculum
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -288,118 +252,147 @@ export function Home() {
         </div>
       </section>
 
-      {/* Facilities Highlights */}
-      <section className="section bg-white" aria-labelledby="facilities-heading">
+      {/* Section 6 — Life at Gospel Victory Academy */}
+      <section className="section bg-ivory-100" aria-labelledby="gallery-heading">
         <div className="container-site">
           <div className="section-header">
-            <span className="section-eyebrow">Campus Life</span>
-            <h2 id="facilities-heading" className="section-title">Our Facilities</h2>
-            <p className="section-description">Purpose-built spaces that inspire learning, creativity, and physical development.</p>
+            <span className="section-eyebrow">School Life</span>
+            <h2 id="gallery-heading" className="section-title">Life at Gospel Victory Academy</h2>
+            <p className="section-description">Real moments from our classrooms, playgrounds and community — where learning comes alive.</p>
           </div>
-          <div className="feature-grid mt-12">
-            {facilities.map((facility, index) => (
-              <article key={index} className="site-card">
-                <div className="feature-icon">
-                  <facility.icon className="h-6 w-6" aria-hidden="true" />
+          <div className="gallery-masonry mt-12" role="list">
+            {galleryImages.map((image, index) => (
+              <article key={index} className={`gallery-item overflow-hidden rounded-xl ${image.size === 'large' ? 'gallery-item-large' : image.size === 'medium' ? 'gallery-item-medium' : 'gallery-item-small'}`} role="listitem">
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="gallery-item-image"
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                />
+                <div className="gallery-item-overlay">
+                  <span className="text-white text-lg font-medium px-4 py-2 bg-black/50 rounded-lg">
+                    View Photo
+                  </span>
                 </div>
-                <h3 className="feature-title">{facility.name}</h3>
-                <p className="feature-text">{facility.description}</p>
               </article>
             ))}
           </div>
           <div className="text-center mt-10">
-            <Link to="/facilities" className="btn-site-outline inline-flex items-center gap-2">
-              Tour Our Campus
+            <Link to="/gallery" className="btn-site-outline inline-flex items-center gap-2">
+              View Full Gallery
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Latest News */}
-      <section className="section bg-canvas" aria-labelledby="news-heading">
-        <div className="container-site">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
-            <div>
-              <span className="section-eyebrow">Latest Updates</span>
-              <h2 id="news-heading" className="section-title">News & Announcements</h2>
-            </div>
-            <Link to="/news" className="btn-site-outline">
-              View All News
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {news.map((article, index) => (
-              <article key={index} className="news-card">
-                <div className="news-card-image bg-slate-200 relative overflow-hidden">
-                  <img
-                    src={article.image}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                  <span className="absolute top-3 left-3 badge badge-primary text-xs">{article.category}</span>
-                </div>
-                <div className="news-card-content">
-                  <div className="news-card-meta">
-                    <time dateTime="2024-11-15">
-                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      {article.date}
-                    </time>
-                  </div>
-                  <h3 className="news-card-title">{article.title}</h3>
-                  <p className="news-card-excerpt">{article.excerpt}</p>
-                  <Link to="/news" className="news-card-link">
-                    Read more
-                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="section bg-white" aria-labelledby="testimonials-heading">
+      {/* Section 7 — Meet the leadership */}
+      <section className="section bg-white" aria-labelledby="leadership-heading">
         <div className="container-site">
           <div className="section-header">
-            <span className="section-eyebrow">Community Voices</span>
-            <h2 id="testimonials-heading" className="section-title">What Our Community Says</h2>
-            <p className="section-description">Hear from parents, alumni, and staff about their HSMS experience.</p>
+            <span className="section-eyebrow">Leadership</span>
+            <h2 id="leadership-heading" className="section-title">Leadership with a Purpose</h2>
+            <p className="section-description">Meet the visionary leader who founded Gospel Victory Academy and guides its educational mission.</p>
           </div>
-          <div className="grid gap-6 md:grid-cols-3 mt-12">
-            {testimonials.map((testimonial, index) => (
-              <article key={index} className="testimonial-card">
-                <blockquote className="testimonial-quote">"{testimonial.quote}"</blockquote>
-                <div className="testimonial-author">
-                  <div className="testimonial-avatar" aria-hidden="true" />
-                  <div>
-                    <p className="testimonial-name">{testimonial.author}</p>
-                    <p className="testimonial-role">{testimonial.role}</p>
-                  </div>
+          <div className="leadership-card mt-12">
+            <div className="leadership-portrait">
+              <img
+                src="/images/leadership-pastor-jennifer.jpg"
+                alt="Pastor Jennifer Jomo, Founder and Director of Gospel Victory Academy"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-3 mb-6">
+                <div className="h-12 w-12 rounded-full bg-gold-100 flex items-center justify-center">
+                  <GraduationCap className="h-6 w-6 text-gold-700" aria-hidden="true" />
                 </div>
-              </article>
-            ))}
+                <div>
+                  <p className="font-semibold text-xl text-charcoal-900">Pastor Jennifer Jomo</p>
+                  <p className="text-gold-700 font-medium">Founder & Director</p>
+                </div>
+              </div>
+              <div className="space-y-4 text-charcoal-600">
+                <p>
+                  "When we started Gospel Victory Academy, we had a simple belief: every child in Mathare
+                  deserves the same quality of education as any child anywhere else. That belief still
+                  drives everything we do today."
+                </p>
+                <p>
+                  Pastor Jennifer Jomo founded the school in 2015 after years of community ministry work
+                  in Mathare. She saw firsthand the barriers families faced in accessing good education
+                  and responded by creating a school rooted in faith, excellence and community service.
+                </p>
+                <p>
+                  Under her leadership, the school has grown from a handful of learners to over 200,
+                  implemented the Competency-Based Curriculum, and become a trusted institution for
+                  families across Mathare. Her vision remains unchanged — a school where every child
+                  is seen, valued and given the tools to shine.
+                </p>
+              </div>
+              <Link to="/about" className="btn-site-primary mt-6 inline-flex items-center gap-2">
+                Meet Our Full Team
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="section bg-canvas" aria-labelledby="cta-heading">
+      {/* Section 8 — Community impact */}
+      <section className="section bg-ivory-100" aria-labelledby="impact-heading">
         <div className="container-site">
-          <div className="cta-section">
-            <h2 id="cta-heading" className="cta-title">Ready to Join the HSMS Family?</h2>
-            <p className="cta-text">
-              Discover how we can support your child's educational journey. Schedule a visit or start your application today.
+          <div className="section-header">
+            <span className="section-eyebrow">Community Impact</span>
+            <h2 id="impact-heading" className="section-title">Together, We Create Opportunities</h2>
+            <p className="section-description">Gospel Victory Academy is more than a school — it's a community hub where families, educators and supporters work together for children's futures.</p>
+          </div>
+          <div className="impact-grid mt-12">
+            {impactItems.map((item, index) => (
+              <article key={index} className="impact-card">
+                <div className="feature-icon-gold" aria-hidden="true">
+                  <item.icon className="h-6 w-6" />
+                </div>
+                <h3 className="feature-title">{item.title}</h3>
+                <p className="feature-text">{item.description}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-12 p-6 sm:p-10 rounded-2xl bg-white border border-charcoal-100">
+            <div className="grid lg:grid-cols-3 gap-8 items-center text-center lg:text-left">
+              <div>
+                <p className="text-4xl sm:text-5xl font-bold text-forest-700 font-sans">200+</p>
+                <p className="text-charcoal-600 mt-1">Families Served</p>
+              </div>
+              <div className="border-l lg:border-l-0 lg:border-t lg:pt-8">
+                <p className="text-4xl sm:text-5xl font-bold text-forest-700 font-sans">100%</p>
+                <p className="text-charcoal-600 mt-1">Transition Rate to Junior School</p>
+              </div>
+              <div className="border-l lg:border-l-0 lg:border-t lg:pt-8">
+                <p className="text-4xl sm:text-5xl font-bold text-forest-700 font-sans">10+</p>
+                <p className="text-charcoal-600 mt-1">Years in Mathare</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 9 — Admissions call to action */}
+      <section className="section bg-charcoal-900" aria-labelledby="admissions-heading">
+        <div className="container-site">
+          <div className="admissions-cta">
+            <h2 id="admissions-heading" className="admissions-cta-title">Give Your Child a Place to Grow.</h2>
+            <p className="admissions-cta-text">
+              Discover a learning environment where every child matters and every opportunity counts.
+              Join the Gospel Victory Academy family today.
             </p>
             <div className="cta-actions">
-              <Link to="/admissions" className="btn-site-primary">
-                Start Application
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              <Link to="/admissions" className="btn-site-gold group">
+                Enquire About Admission
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
-              <Link to="/contact" className="btn-site-secondary">
-                Schedule a Visit
+              <Link to="/contact" className="btn-site-secondary border-white text-white hover:bg-white/10">
+                Arrange a School Visit
               </Link>
             </div>
           </div>
