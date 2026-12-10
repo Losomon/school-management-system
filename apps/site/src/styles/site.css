@@ -5,9 +5,12 @@
 
 @import '../../web/src/design-system/tokens/tokens.css';
 
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+
 @theme {
   /* Site-specific: warmer, more editorial type scale */
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
 
   /* Extended spacing for editorial layouts */
   --spacing-18: 4.5rem;
@@ -30,6 +33,13 @@
   --color-brand-warm-700: #856438;
   --color-brand-warm-800: #6e5332;
   --color-brand-warm-900: #5a452d;
+}
+
+:root {
+  --forest: #183c32;
+  --ivory: #f4f0e6;
+  --gold: #b99a61;
+  --charcoal: #252a28;
 }
 
 @layer base {

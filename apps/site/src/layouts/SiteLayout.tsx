@@ -36,7 +36,7 @@ export function SiteLayout() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/95 backdrop-blur-sm shadow-sm' : 'bg-white'}`}>
+      <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? 'bg-[#f4f0e6]/95 backdrop-blur-md shadow-sm' : 'bg-[#f4f0e6]/95 backdrop-blur-md'}`}>
         <nav className="container-site" aria-label="Main navigation">
           <div className="flex h-16 sm:h-20 items-center justify-between">
             <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="HSMS Home">

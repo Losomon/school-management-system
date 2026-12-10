@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import {
   GraduationCap,
   Target,
@@ -18,25 +18,25 @@ const leadership = [
     name: 'Mrs. Jane Kamau',
     role: 'Principal',
     bio: 'Over 20 years of educational leadership experience. M.Ed in Curriculum Studies. Passionate about CBC implementation and learner-centered education.',
-    image: '/images/leadership/principal.jpg',
+    image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=900&q=86',
   },
   {
     name: 'Mr. Peter Ochieng',
     role: 'Deputy Principal, Academics',
     bio: '15 years teaching experience. B.Ed Science, M.Ed Leadership. Leads curriculum delivery, assessment, and teacher professional development.',
-    image: '/images/leadership/deputy-academics.jpg',
+    image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=900&q=86',
   },
   {
     name: 'Mrs. Grace Wanjiku',
     role: 'Deputy Principal, Administration',
     bio: '12 years school administration experience. BA Economics, Diploma in Educational Management. Oversees operations, finance, and human resources.',
-    image: '/images/leadership/deputy-admin.jpg',
+    image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=900&q=86',
   },
   {
     name: 'Dr. James Mwangi',
     role: 'Director of Studies',
     bio: 'PhD in Education. 18 years in curriculum development and educational research. Drives academic innovation and STEM programmes.',
-    image: '/images/leadership/director-studies.jpg',
+    image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=900&q=86',
   },
 ];
 

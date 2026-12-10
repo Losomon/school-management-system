@@ -14,8 +14,11 @@ import {
   Users,
   BookOpen,
   Shield,
+  Clock,
+  MapPin,
 } from 'lucide-react';
 import { useState, useMemo } from 'react';
+import { publicImages } from '../config/images';
 
 const categories = ['All', 'Announcements', 'Events', 'Achievements', 'Academic', 'Community', 'Sports', 'Arts'];
 
@@ -27,7 +30,7 @@ const newsItems = [
     category: 'Achievements',
     date: '15 Nov 2024',
     author: 'Dr. James Mwangi',
-    image: '/images/news/science-fair.jpg',
+    image: publicImages.science,
     featured: true,
     tags: ['STEM', 'Competition', 'Junior Secondary'],
   },
@@ -38,7 +41,7 @@ const newsItems = [
     category: 'Events',
     date: '28 Oct 2024',
     author: 'Mrs. Grace Wanjiku',
-    image: '/images/news/cultural-festival.jpg',
+    image: publicImages.cultural,
     featured: true,
     tags: ['Culture', 'Community', 'Arts'],
   },
@@ -49,7 +52,7 @@ const newsItems = [
     category: 'Academic',
     date: '10 Oct 2024',
     author: 'Mr. Peter Ochieng',
-    image: '/images/news/stem-lab.jpg',
+    image: publicImages.computerLab,
     featured: false,
     tags: ['Facilities', 'STEM', 'Innovation'],
   },
@@ -60,7 +63,7 @@ const newsItems = [
     category: 'Announcements',
     date: '05 Oct 2024',
     author: 'Finance Office',
-    image: '/images/news/fees.jpg',
+    image: publicImages.library,
     featured: false,
     tags: ['Fees', 'Parents', 'Administration'],
   },
@@ -71,7 +74,7 @@ const newsItems = [
     category: 'Sports',
     date: '22 Sep 2024',
     author: 'Sports Department',
-    image: '/images/news/football-champs.jpg',
+    image: publicImages.football,
     featured: true,
     tags: ['Football', 'Championship', 'County Selection'],
   },
@@ -82,7 +85,7 @@ const newsItems = [
     category: 'Community',
     date: '18 Sep 2024',
     author: 'Learning Support',
-    image: '/images/news/parent-workshop.jpg',
+    image: publicImages.campusLife,
     featured: false,
     tags: ['Parents', 'CBC', 'Workshop'],
   },
@@ -93,7 +96,7 @@ const newsItems = [
     category: 'Arts',
     date: '12 Sep 2024',
     author: 'Arts Department',
-    image: '/images/news/arts-showcase.jpg',
+    image: publicImages.arts,
     featured: true,
     tags: ['Arts', 'Performance', 'Exhibition'],
   },
@@ -104,7 +107,7 @@ const newsItems = [
     category: 'Announcements',
     date: '01 Sep 2024',
     author: 'Administration',
-    image: '/images/news/boarding-wing.jpg',
+    image: publicImages.boarding,
     featured: false,
     tags: ['Boarding', 'Facilities', 'Development'],
   },
@@ -115,7 +118,7 @@ const newsItems = [
     category: 'Academic',
     date: '25 Aug 2024',
     author: 'Career Guidance',
-    image: '/images/news/career-week.jpg',
+    image: publicImages.students,
     featured: false,
     tags: ['Careers', 'Grade 9', 'Guidance'],
   },
@@ -126,7 +129,7 @@ const newsItems = [
     category: 'Community',
     date: '15 Aug 2024',
     author: 'Environmental Club',
-    image: '/images/news/tree-planting.jpg',
+    image: publicImages.campus,
     featured: false,
     tags: ['Environment', 'Service', 'Clubs'],
   },
@@ -137,7 +140,7 @@ const newsItems = [
     category: 'Achievements',
     date: '10 Aug 2024',
     author: 'Academic Office',
-    image: '/images/news/kpsea-results.jpg',
+    image: publicImages.graduation,
     featured: true,
     tags: ['KPSEA', 'Results', 'Excellence'],
   },
@@ -148,7 +151,7 @@ const newsItems = [
     category: 'Announcements',
     date: '01 Aug 2024',
     author: 'Admissions Office',
-    image: '/images/news/admissions-2025.jpg',
+    image: publicImages.admissions,
     featured: false,
     tags: ['Admissions', '2025', 'Early Bird'],
   },
@@ -439,7 +442,7 @@ export function News() {
             <div className="space-y-4 max-w-3xl mx-auto">
               {upcomingEvents.map((event) => (
                 <article key={event.id} className="site-card">
-                  <Link href="#" className="block p-6 flex flex-col md:flex-row md:items-center gap-6">
+                  <Link to="/news" className="block p-6 flex flex-col md:flex-row md:items-center gap-6">
                     <div className="flex-shrink-0 w-20 h-20 rounded-xl bg-brand-100 flex flex-col items-center justify-center text-center">
                       <span className="text-2xl font-bold text-brand-700">
                         {new Date(event.date.split('–')[0].trim()).getDate()}

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import {
   Building2,
   FlaskConical,
@@ -32,25 +32,25 @@ const facilities = [
         name: 'Modern Classrooms',
         description: 'Spacious, well-lit classrooms with flexible seating, interactive displays, and learning corners for collaborative work.',
         features: ['Interactive smart boards', 'Flexible furniture', 'Reading corners', 'Climate controlled', 'Acoustic treatment'],
-        image: '/images/facilities/classrooms.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Science Laboratories',
         description: 'Three fully equipped labs for Physics, Chemistry, and Biology with modern apparatus and safety systems.',
         features: ['Fume cupboards', 'Gas & water points', 'Digital microscopes', 'Data logging equipment', 'Safety showers'],
-        image: '/images/facilities/science-labs.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Computer & ICT Suites',
         description: 'Two air-conditioned labs with high-spec computers, high-speed internet, and specialized software for coding and design.',
         features: ['1:1 computer ratio', 'Fiber internet', 'Coding & robotics kits', '3D printers', 'Adobe Creative Cloud'],
-        image: '/images/facilities/ict-labs.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'School Library',
         description: 'A vibrant learning hub with 15,000+ volumes, digital databases, study carrels, and collaborative zones.',
         features: ['15,000+ books', 'E-library access', 'Quiet study zones', 'Group discussion rooms', 'Librarian support'],
-        image: '/images/facilities/library.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
     ],
   },
@@ -62,25 +62,25 @@ const facilities = [
         name: 'Multi-Sport Complex',
         description: 'Indoor sports hall accommodating basketball, badminton, volleyball, and gymnastics with sprung flooring.',
         features: ['Sprung wooden floor', 'Retractable seating', 'Climate controlled', 'Sound system', 'Equipment storage'],
-        image: '/images/facilities/sports-hall.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Swimming Pool',
         description: '25-meter heated pool with 6 lanes, learner pool, and spectator seating. Lifeguard supervised.',
         features: ['25m x 6 lanes', 'Learner pool (1m)', 'Heated year-round', 'Changing facilities', 'Pool cover'],
-        image: '/images/facilities/pool.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Athletics Facilities',
         description: '400m all-weather track, long jump pits, shot put circle, and grass field for field events.',
         features: ['400m synthetic track', 'Field event areas', 'Floodlighting', 'Seating pavilion', 'Equipment store'],
-        image: '/images/facilities/athletics.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Outdoor Courts',
         description: 'Tennis courts, basketball courts, netball courts, and multi-use games areas with floodlighting.',
         features: ['3 tennis courts', '2 basketball courts', '2 netball courts', 'Floodlit', 'All-weather surfaces'],
-        image: '/images/facilities/outdoor-courts.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
     ],
   },
@@ -92,19 +92,19 @@ const facilities = [
         name: 'Music Centre',
         description: 'Dedicated music facility with practice rooms, recording studio, instrument store, and performance space.',
         features: ['10 practice rooms', 'Recording studio', 'Grand piano', 'Instrument library', 'Recital hall (100 seat)'],
-        image: '/images/facilities/music-centre.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Art & Design Studios',
         description: 'Spacious studios for 2D and 3D art with natural light, kiln room, darkroom, and exhibition gallery.',
         features: ['Natural north light', 'Ceramics kiln', 'Printing press', 'Digital design suite', 'Gallery space'],
-        image: '/images/facilities/art-studios.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Drama & Dance Studio',
         description: 'Black box theatre with sprung floor, lighting rig, sound system, and mirrored dance studio.',
         features: ['Sprung dance floor', 'Theatre lighting', 'Sound system', 'Mirrored walls', 'Costume/prop storage'],
-        image: '/images/facilities/drama-dance.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
     ],
   },
@@ -116,25 +116,25 @@ const facilities = [
         name: 'Boarding Houses',
         description: 'Separate boys\' and girls\' houses with dormitories, common rooms, study areas, and house parent accommodation.',
         features: ['4-bed dormitories', 'En-suite bathrooms', 'Common rooms', 'Supervised prep', 'House parents on-site'],
-        image: '/images/facilities/boarding.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Dining Hall',
         description: 'Modern kitchen and dining facility serving nutritious meals with dietary accommodations. Seats 400.',
         features: ['Commercial kitchen', 'Nutritionist-planned menus', 'Special diets catered', 'Family-style seating', 'Outdoor terrace'],
-        image: '/images/facilities/dining.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Medical Centre',
         description: 'On-site clinic with qualified nurse, consultation room, observation beds, and emergency protocols.',
         features: ['Registered nurse 24/7', 'Consultation room', 'Observation beds (4)', 'Medicine storage', 'Ambulance access'],
-        image: '/images/facilities/medical.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Counselling & Wellness',
         description: 'Dedicated spaces for school counsellor, learning support, and wellness programmes.',
         features: ['Private counselling rooms', 'Group therapy space', 'Sensory room', 'Career guidance office', 'Peace garden'],
-        image: '/images/facilities/wellness.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
     ],
   },
@@ -146,41 +146,41 @@ const facilities = [
         name: 'Transport Fleet',
         description: 'Modern buses with GPS tracking, seat belts, and trained drivers covering Nairobi metropolitan area.',
         features: ['GPS tracking', 'Seat belts', 'CCTV cameras', 'Trained drivers', 'Route optimization'],
-        image: '/images/facilities/transport.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'ICT Infrastructure',
         description: 'Campus-wide fiber network, enterprise WiFi, cloud services, and cybersecurity protection.',
         features: ['Fiber backbone', 'WiFi 6 campus-wide', 'Cloud backup', 'Firewall & filtering', 'IT support desk'],
-        image: '/images/facilities/ict-infra.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Security Systems',
         description: '24/7 manned gates, CCTV perimeter, biometric access, and visitor management system.',
         features: ['Manned gates 24/7', 'CCTV coverage', 'Biometric access', 'Visitor management', 'Emergency protocols'],
-        image: '/images/facilities/security.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
       {
         name: 'Green Campus',
         description: 'Solar power, rainwater harvesting, waste segregation, kitchen garden, and indigenous tree plantation.',
         features: ['Solar PV system', 'Rainwater tanks', 'Waste recycling', 'Kitchen garden', '100+ indigenous trees'],
-        image: '/images/facilities/green.jpg',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
       },
     ],
   },
 ];
 
 const virtualTourImages = [
-  '/images/tour/aerial.jpg',
-  '/images/tour/main-entrance.jpg',
-  '/images/tour/classroom.jpg',
-  '/images/tour/library.jpg',
-  '/images/tour/science-lab.jpg',
-  '/images/tour/sports-hall.jpg',
-  '/images/tour/pool.jpg',
-  '/images/tour/arts-centre.jpg',
-  '/images/tour/boarding.jpg',
-  '/images/tour/dining.jpg',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
+  'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=86',
 ];
 
 export function Facilities() {
@@ -328,7 +328,7 @@ export function Facilities() {
           <div className="mt-10">
             <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-200 relative">
               <img
-                src="/images/campus-map.jpg"
+                src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1600&q=86"
                 alt="HSMS campus map showing building locations"
                 className="h-full w-full object-cover"
               />
@@ -456,7 +456,7 @@ export function Facilities() {
             </div>
           </div>
         </div>
-      </section>
+      )}
     </>
   );
 }
