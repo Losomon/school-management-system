@@ -178,7 +178,7 @@ export function Home() {
             revealVariant="up"
           />
           <ScrollReveal variant="up" once className="mt-16 sm:mt-20 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {homePillars.map((p, i) => (
+            {homePillars.map((p) => (
               <article key={p.title} className="feature-card group">
                 <div className="feature-icon group-hover:bg-gold-500 group-hover:text-charcoal-900 transition-colors duration-300" aria-hidden="true">
                   <PillarIcon key={p.icon} name={p.icon} />
@@ -296,7 +296,7 @@ export function Home() {
             reveal
           />
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 mt-14 sm:mt-20">
-            {[homeStats[0], homeStats[1], homeStats[3]].map((s, i) => (
+            {[homeStats[0], homeStats[1], homeStats[3]].map((s) => (
               <AnimatedCounter key={s.label} target={parseValue(s.value)} label={s.label} className="p-4 rounded-xl bg-charcoal-50 border border-charcoal-100" />
             ))}
           </div>
