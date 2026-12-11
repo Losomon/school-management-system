@@ -1198,3 +1198,20 @@ export const learningOutcomes = pgTable(
 
 // TODO (Sprint S1+): pathways, departments, learning_areas, strands, enrolments ...
 // See docs/DATABASE-DESIGN.md and docs/CBC-SPECIFICATION.md §8 for the full table list.
+
+// Public website contact / enquiry messages (read-only public insert endpoint).
+export const contactMessages = pgTable(
+  'contact_messages',
+  {
+    id: id(),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    phone: text('phone').notNull(),
+    subject: text('subject').notNull(),
+    message: text('message').notNull(),
+    consent: boolean('consent').notNull(),
+    status: text('status', { enum: ['new', 'replied', 'archived'] }).notNull().default('new'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('contact_messages_created_idx').on(t.createdAt)],
+);

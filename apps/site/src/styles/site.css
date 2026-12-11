@@ -1,39 +1,43 @@
 /*
  * Public site design tokens — Gospel Victory Academy
- * Modern Community School · Human-Centred · Premium Editorial
+ * Brand: Forest green (#153D32), muted gold (#D9AF62), warm ivory (#F8F6F0), charcoal (#242824)
+ * Typography: Playfair Display (headings), Manrope (body/navigation)
  */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400&display=swap');
 
 @import 'tailwindcss';
 @import '../../../web/src/design-system/tokens/tokens.css';
 
 @theme {
-  /* Brand Colors - Gospel Victory Academy */
-  --color-forest-50: #eef3f2;
-  --color-forest-100: #d6e4e1;
-  --color-forest-200: #aac9c2;
-  --color-forest-300: #7aa99d;
-  --color-forest-400: #4a8677;
+  /* Brand — Forest green (primary) */
+  --color-forest-50: #eef3f1;
+  --color-forest-100: #dce8e4;
+  --color-forest-200: #b6d2cb;
+  --color-forest-300: #7fb0a3;
+  --color-forest-400: #4e8c7c;
   --color-forest-500: #2d6b5e;
-  --color-forest-600: #1d5449;
-  --color-forest-700: #173f35;
-  --color-forest-800: #13332b;
-  --color-forest-900: #0f2821;
+  --color-forest-600: #225046;
+  --color-forest-700: #153d32; /* primary brand */
+  --color-forest-800: #112f26;
+  --color-forest-900: #0d221c;
+  --color-forest-950: #071410;
 
-  --color-gold-50: #fdf8f0;
-  --color-gold-100: #faecd6;
-  --color-gold-200: #f3d9a6;
-  --color-gold-300: #ecc370;
+  /* Brand — Muted gold (secondary, highlights only) */
+  --color-gold-50: #fdf7ee;
+  --color-gold-100: #fbeedc;
+  --color-gold-200: #f5deae;
+  --color-gold-300: #edca7f;
   --color-gold-400: #e6b95f;
-  --color-gold-500: #dfad4a;
-  --color-gold-600: #c9943b;
+  --color-gold-500: #d9af62; /* secondary brand */
+  --color-gold-600: #c3923c;
   --color-gold-700: #a87631;
   --color-gold-800: #865d2a;
   --color-gold-900: #6b4d24;
 
-  --color-ivory-50: #fdfcf8;
-  --color-ivory-100: #f7f4ec;
+  /* Ivory (editorial backgrounds) */
+  --color-ivory-50: #fcfcfb;
+  --color-ivory-100: #f8f6f0;
   --color-ivory-200: #efe8d6;
   --color-ivory-300: #e2d7b8;
   --color-ivory-400: #d1c392;
@@ -43,6 +47,7 @@
   --color-ivory-800: #6a5f39;
   --color-ivory-900: #564e30;
 
+  /* Charcoal (near-black text) */
   --color-charcoal-50: #f1f2f1;
   --color-charcoal-100: #e0e2e0;
   --color-charcoal-200: #c0c3c0;
@@ -52,198 +57,162 @@
   --color-charcoal-600: #3d423d;
   --color-charcoal-700: #2f332f;
   --color-charcoal-800: #272b28;
-  --color-charcoal-900: #252b28;
+  --color-charcoal-900: #242824;
+
+  /* Convenience roots */
+  --color-white: #ffffff;
 
   /* Typography */
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Extended spacing for editorial layouts */
+  /* Editorial spacing */
   --spacing-18: 4.5rem;
   --spacing-22: 5.5rem;
   --spacing-26: 6.5rem;
+  --spacing-30: 7.5rem;
 
-  /* Larger display type scale for hero sections */
+  /* Display type scale */
   --text-5xl: 3rem;
   --text-6xl: 3.75rem;
   --text-7xl: 4.5rem;
+  --text-8xl: 5.5rem;
+
+  /* Border radius */
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+
+  /* Animation timing */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 300ms;
+  --duration-base: 600ms;
+  --duration-slow: 1000ms;
 }
 
 :root {
-  --forest: #173f35;
-  --ivory: #f7f4ec;
-  --gold: #e6b95f;
-  --charcoal: #252b28;
+  --forest: #153d32;
+  --gold: #d9af62;
+  --ivory: #f8f6f0;
+  --charcoal: #242824;
+  --white: #ffffff;
+  --font-sans: var(--font-body);
 }
 
 @layer base {
   html {
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
+    font-size: 16px;
   }
 
   body {
     background-color: var(--color-ivory-100);
     color: var(--color-charcoal-900);
+    margin: 0;
   }
 
-  /* Display font for headings */
+  /* Headings — display serif */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.25;
     color: var(--color-charcoal-900);
+    margin: 0 0 1rem 0;
   }
 
-  /* Improved readability for body text */
-  p {
-    line-height: 1.7;
-  }
+  h1 { font-size: 2.5rem; letter-spacing: -0.02em; }
+  h2 { font-size: 2rem; letter-spacing: -0.01em; }
+  h3 { font-size: 1.5rem; }
+  h4 { font-size: 1.25rem; }
+  h5 { font-size: 1.125rem; }
+  h6 { font-size: 1rem; }
 
-  /* Focus styles */
+  p { line-height: 1.7; margin: 0 0 1rem 0; }
+
+  a { color: var(--color-forest-700); text-decoration: underline; transition: color var(--duration-fast) var(--ease-smooth); }
+
+  /* Focus indicators */
   :focus-visible {
     outline: 2px solid var(--color-forest-600);
     outline-offset: 2px;
   }
 
-  /* Selection colors */
   ::selection {
     background-color: var(--color-gold-200);
     color: var(--color-charcoal-900);
   }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 @layer components {
-  /* Site-specific container - wider for editorial layouts */
   .container-site {
     @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-12;
   }
 
-  /* Hero section */
-  .hero {
-    @apply relative overflow-hidden py-20 sm:py-28 lg:py-36;
-  }
-
-  .hero-content {
-    @apply relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-12;
-  }
-
-  .hero-title {
-    @apply text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-charcoal-900;
-  }
-
-  .hero-subtitle {
-    @apply mt-6 text-lg sm:text-xl text-charcoal-600 max-w-2xl;
-  }
-
-  .hero-actions {
-    @apply mt-8 flex flex-col sm:flex-row gap-4;
-  }
-
-  /* Section styling */
   .section {
-    @apply py-16 sm:py-20 lg:py-24;
+    @apply py-16 sm:py-24 lg:py-32;
   }
 
   .section-header {
-    @apply max-w-3xl mx-auto text-center;
+    @apply max-w-3xl mx-auto text-center mb-16 sm:mb-24;
   }
 
   .section-eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-gold-200 bg-gold-50 px-3 py-1 text-sm font-semibold text-gold-700 mb-4;
+    @apply inline-flex items-center gap-2 rounded-full border border-gold-200 bg-gold-50 px-3 py-1 text-xs sm:text-sm font-semibold tracking-wider text-gold-700 uppercase mb-4 sm:mb-6;
   }
 
   .section-title {
-    @apply text-3xl sm:text-4xl font-semibold tracking-tight text-charcoal-900;
+    @apply text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-charcoal-900 mb-2 sm:mb-4;
   }
 
   .section-description {
-    @apply mt-4 text-lg text-charcoal-600;
+    @apply text-lg sm:text-xl text-charcoal-600 max-w-2xl mx-auto leading-relaxed;
   }
 
-  /* Card components for site */
-  .site-card {
-    @apply rounded-2xl border border-charcoal-100 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 sm:px-8 py-3 sm:py-4 text-base font-medium text-white bg-forest-700 hover:bg-forest-800 focus:outline-none focus:ring-2 focus:ring-forest-600 focus:ring-offset-2 transition-colors duration-300;
   }
 
-  .site-card-image {
-    @apply aspect-video w-full overflow-hidden rounded-t-2xl;
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 sm:px-8 py-3 sm:py-4 text-base font-medium text-charcoal-900 border-2 border-charcoal-200 bg-white hover:bg-charcoal-50 focus:outline-none focus:ring-2 focus:ring-forest-600 focus:ring-offset-2 transition-colors duration-300;
   }
 
-  .site-card-content {
-    @apply p-6;
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 sm:px-8 py-3 sm:py-4 text-base font-medium text-charcoal-900 bg-gold-500 hover:bg-gold-600 focus:outline-none focus:ring-2 focus:ring-gold-400 focus:ring-offset-2 transition-colors duration-300;
   }
 
-  .site-card-title {
-    @apply text-xl font-semibold text-charcoal-900;
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 sm:px-8 py-3 sm:py-4 text-base font-medium text-charcoal-900 border-2 border-charcoal-200 bg-transparent hover:bg-charcoal-50 focus:outline-none focus:ring-2 focus:ring-forest-600 focus:ring-offset-2 transition-colors duration-300;
   }
 
-  .site-card-text {
-    @apply mt-2 text-charcoal-600;
-  }
-
-  /* Button variants for site */
-  .btn-site-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold text-white bg-forest-700 hover:bg-forest-800 focus:outline-none focus:ring-2 focus:ring-forest-600 focus:ring-offset-2 transition-colors;
-  }
-
-  .btn-site-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold text-forest-700 border-2 border-forest-700 bg-transparent hover:bg-forest-50 focus:outline-none focus:ring-2 focus:ring-forest-600 focus:ring-offset-2 transition-colors;
-  }
-
-  .btn-site-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold text-charcoal-700 border-2 border-charcoal-200 bg-white hover:bg-charcoal-50 focus:outline-none focus:ring-2 focus:ring-forest-600 focus:ring-offset-2 transition-colors;
-  }
-
-  .btn-site-gold {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold text-charcoal-900 bg-gold-400 hover:bg-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-400 focus:ring-offset-2 transition-colors;
-  }
-
-  /* Navigation */
   .nav-link {
-    @apply px-3 py-2 text-sm font-medium text-charcoal-600 hover:text-forest-700 transition-colors rounded-md;
+    @apply px-3 py-2 text-sm font-medium text-charcoal-600 hover:text-forest-700 transition-colors duration-200 rounded-md;
   }
 
   .nav-link-active {
     @apply text-forest-700 bg-forest-50;
   }
 
-  /* Footer */
   .footer {
     @apply bg-charcoal-900 text-white;
   }
 
   .footer-link {
-    @apply text-charcoal-300 hover:text-white transition-colors;
+    @apply text-charcoal-300 hover:text-white transition-colors duration-200;
   }
 
-  /* Feature grid */
-  .feature-grid {
-    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-4;
-  }
-
-  .feature-card {
+  .site-card {
     @apply rounded-2xl border border-charcoal-100 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
   }
 
-  .feature-icon {
-    @apply inline-flex items-center justify-center h-12 w-12 rounded-xl bg-forest-100 text-forest-700;
-  }
-
-  .feature-icon-gold {
-    @apply inline-flex items-center justify-center h-12 w-12 rounded-xl bg-gold-100 text-gold-700;
-  }
-
-  .feature-title {
-    @apply mt-4 text-lg font-semibold text-charcoal-900;
-  }
-
-  .feature-text {
-    @apply mt-2 text-charcoal-600;
-  }
-
-  /* News/Announcement card */
   .news-card {
-    @apply rounded-2xl border border-charcoal-100 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col;
+    @apply rounded-2xl border border-charcoal-100 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col overflow-hidden;
   }
 
   .news-card-image {
@@ -251,26 +220,9 @@
   }
 
   .news-card-content {
-    @apply flex-1 p-6 flex flex-col;
+    @apply flex-1 p-6 sm:p-8 flex flex-col;
   }
 
-  .news-card-meta {
-    @apply flex items-center gap-3 text-sm text-charcoal-500;
-  }
-
-  .news-card-title {
-    @apply mt-2 text-lg font-semibold text-charcoal-900 line-clamp-2;
-  }
-
-  .news-card-excerpt {
-    @apply mt-3 text-charcoal-600 flex-1;
-  }
-
-  .news-card-link {
-    @apply mt-4 inline-flex items-center gap-1 text-sm font-medium text-forest-700 hover:text-forest-800 transition-colors;
-  }
-
-  /* Gallery grid */
   .gallery-grid {
     @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
   }
@@ -280,56 +232,53 @@
   }
 
   .gallery-item-image {
-    @apply h-full w-full object-cover transition-transform duration-500 hover:scale-105;
+    @apply h-full w-full object-cover transition-transform duration-500 ease-smooth hover:scale-105;
   }
 
   .gallery-item-overlay {
-    @apply absolute inset-0 bg-black/40 opacity-0 transition-opacity duration-300 hover:opacity-100 flex items-center justify-center;
+    @apply absolute inset-0 bg-black/35 opacity-0 transition-opacity duration-300 ease-smooth hover:opacity-100 flex items-center justify-center;
   }
 
-  /* Stats section */
-  .stats-grid {
+  .feature-grid {
     @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-4;
   }
 
-  .stat-item {
-    @apply text-center;
+  .feature-card {
+    @apply rounded-2xl border border-charcoal-100 bg-white p-6 sm:p-8 shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
   }
 
-  .stat-value {
-    @apply text-4xl sm:text-5xl font-bold text-forest-700;
+  .feature-icon {
+    @apply inline-flex items-center justify-center h-12 w-12 rounded-xl bg-forest-100 text-forest-700;
   }
 
-  .stat-label {
-    @apply mt-1 text-sm text-charcoal-600;
+  .feature-title {
+    @apply mt-4 text-lg font-semibold text-charcoal-900;
   }
 
-  /* Testimonial card */
-  .testimonial-card {
-    @apply rounded-2xl border border-charcoal-100 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+  .feature-text {
+    @apply mt-2 text-charcoal-600 leading-relaxed;
   }
 
-  .testimonial-quote {
-    @apply text-lg text-charcoal-700 italic;
+  .cta-section {
+    @apply relative overflow-hidden rounded-3xl bg-forest-700 px-6 sm:px-10 py-16 sm:py-24 text-center text-white;
   }
 
-  .testimonial-author {
-    @apply mt-4 flex items-center gap-3;
+  .cta-title {
+    @apply text-3xl sm:text-4xl lg:text-5xl font-semibold mb-4;
   }
 
-  .testimonial-avatar {
-    @apply h-10 w-10 rounded-full bg-forest-100;
+  .cta-text {
+    @apply mt-4 max-w-2xl mx-auto text-lg text-gold-100 leading-relaxed;
   }
 
-  .testimonial-name {
-    @apply font-semibold text-charcoal-900;
+  .cta-actions {
+    @apply mt-8 flex flex-col sm:flex-row items-center justify-center gap-4;
   }
 
-  .testimonial-role {
-    @apply text-sm text-charcoal-500;
+  .admissions-cta {
+    @apply relative overflow-hidden rounded-3xl bg-charcoal-900 px-6 sm:px-10 py-16 sm:py-24 text-center text-white;
   }
 
-  /* Form styles */
   .form-group {
     @apply space-y-2;
   }
@@ -339,159 +288,17 @@
   }
 
   .form-input {
-    @apply w-full rounded-lg border border-charcoal-200 bg-white px-4 py-3 text-sm text-charcoal-900 placeholder:text-charcoal-500 transition-colors focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20;
+    @apply w-full rounded-xl border border-charcoal-200 bg-white px-4 sm:px-5 py-3 sm:py-3.5 text-sm text-charcoal-900 placeholder:text-charcoal-500 transition-colors duration-200 focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20;
   }
 
   .form-textarea {
-    @apply w-full rounded-lg border border-charcoal-200 bg-white px-4 py-3 text-sm text-charcoal-900 placeholder:text-charcoal-500 transition-colors focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20 min-h-[120px] resize-y;
+    @apply w-full rounded-xl border border-charcoal-200 bg-white px-4 sm:px-5 py-3 sm:py-3.5 text-sm text-charcoal-900 placeholder:text-charcoal-500 transition-colors duration-200 focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/20 min-h-[140px] resize-y;
   }
 
   .form-error {
-    @apply text-sm text-red-800;
+    @apply text-sm text-red-700;
   }
 
-  /* CTA section */
-  .cta-section {
-    @apply relative overflow-hidden rounded-3xl bg-forest-700 px-6 py-16 sm:px-12 sm:py-24 text-center text-white;
-  }
-
-  .cta-title {
-    @apply text-3xl sm:text-4xl lg:text-5xl font-semibold;
-  }
-
-  .cta-text {
-    @apply mt-4 max-w-2xl mx-auto text-lg text-gold-100;
-  }
-
-  .cta-actions {
-    @apply mt-8 flex flex-col sm:flex-row items-center justify-center gap-4;
-  }
-
-  /* Asymmetrical hero layout */
-  .hero-asymmetrical {
-    @apply grid lg:grid-cols-2 gap-12 lg:gap-16 items-center;
-  }
-
-  .hero-text-content {
-    @apply max-w-xl;
-  }
-
-  .hero-image-wrapper {
-    @apply relative;
-  }
-
-  .hero-image-main {
-    @apply aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl;
-  }
-
-  .hero-floating-panel {
-    @apply absolute bottom-6 left-6 right-6 sm:left-auto sm:bottom-6 sm:right-6 sm:w-72 bg-white/95 backdrop-blur-sm rounded-2xl p-5 shadow-xl border border-charcoal-100;
-  }
-
-  /* Story section split layout */
-  .story-split {
-    @apply grid lg:grid-cols-2 gap-12 lg:gap-16 items-center;
-  }
-
-  .story-image {
-    @apply aspect-[4/3] rounded-2xl overflow-hidden shadow-xl;
-  }
-
-  /* Educational approach grid */
-  .pillars-grid {
-    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-4;
-  }
-
-  .pillar-card {
-    @apply rounded-2xl bg-white p-6 sm:p-8 border border-charcoal-100 shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
-  }
-
-  .pillar-icon {
-    @apply inline-flex items-center justify-center h-14 w-14 rounded-xl bg-forest-100 text-forest-700;
-  }
-
-  .pillar-title {
-    @apply mt-4 text-xl font-semibold text-charcoal-900;
-  }
-
-  .pillar-text {
-    @apply mt-2 text-charcoal-600;
-  }
-
-  /* Learning pathways - horizontal progression */
-  .pathway-track {
-    @apply relative flex flex-col lg:flex-row items-center gap-8 lg:gap-12;
-  }
-
-  .pathway-step {
-    @apply relative flex-1 text-center lg:text-left;
-  }
-
-  .pathway-step:not(:last-child)::after {
-    @apply content-[''] absolute top-10 lg:top-10 lg:left-full hidden lg:block w-full h-0.5 bg-charcoal-200;
-  }
-
-  .pathway-number {
-    @apply inline-flex items-center justify-center h-20 w-20 rounded-full bg-forest-700 text-white text-2xl font-bold mb-4 mx-auto lg:mx-0;
-  }
-
-  .pathway-title {
-    @apply text-xl font-semibold text-charcoal-900;
-  }
-
-  .pathway-description {
-    @apply mt-2 text-charcoal-600;
-  }
-
-  /* Gallery - editorial masonry */
-  .gallery-masonry {
-    @apply grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-6;
-  }
-
-  .gallery-item-large {
-    @apply lg:col-span-3 lg:row-span-2 aspect-[4/3];
-  }
-
-  .gallery-item-medium {
-    @apply lg:col-span-3 aspect-square;
-  }
-
-  .gallery-item-small {
-    @apply lg:col-span-2 aspect-square;
-  }
-
-  /* Leadership section */
-  .leadership-card {
-    @apply grid lg:grid-cols-2 gap-12 lg:gap-16 items-center;
-  }
-
-  .leadership-portrait {
-    @apply aspect-[3/4] rounded-2xl overflow-hidden shadow-xl;
-  }
-
-  /* Community impact */
-  .impact-grid {
-    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3;
-  }
-
-  .impact-card {
-    @apply rounded-2xl bg-white p-6 sm:p-8 border border-charcoal-100 shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
-  }
-
-  /* Admissions CTA */
-  .admissions-cta {
-    @apply relative overflow-hidden rounded-3xl bg-charcoal-900 px-6 py-16 sm:px-12 sm:py-24 text-center text-white;
-  }
-
-  .admissions-cta-title {
-    @apply text-3xl sm:text-4xl lg:text-5xl font-semibold;
-  }
-
-  .admissions-cta-text {
-    @apply mt-4 max-w-2xl mx-auto text-lg text-charcoal-300;
-  }
-
-  /* Animations */
   .animate-fade-in {
     animation: fadeIn 0.6s ease-out forwards;
   }
@@ -506,11 +313,11 @@
   }
 
   .animate-slow-zoom {
-    animation: slowZoom 20s ease-out forwards;
+    animation: slowZoom 24s ease-out forwards;
   }
 
   .animate-bounce-gentle {
-    animation: bounceGentle 2s ease-in-out infinite;
+    animation: bounceGentle 3s ease-in-out infinite;
   }
 
   @keyframes fadeIn {
@@ -530,7 +337,7 @@
 
   @keyframes slowZoom {
     from { transform: scale(1); }
-    to { transform: scale(1.1); }
+    to { transform: scale(1.06); }
   }
 
   @keyframes bounceGentle {
@@ -538,15 +345,38 @@
     50% { transform: translateY(-8px); }
   }
 
-  /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
     .animate-slow-zoom,
-    .animate-bounce-gentle {
-      animation: none !important;
-    }
+    .animate-bounce-gentle,
     .animate-fade-in-up {
       animation: none !important;
       opacity: 1;
+      transform: none !important;
+    }
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Skip link for keyboard users */
+.skip-link {
+  @apply sr-only fixed -top-10 left-0 z-50 px-6 py-3 bg-forest-700 text-white font-medium rounded-full transition-transform;
+}
+.skip-link:focus {
+  @apply transform -translate-y-full;
+}
+
+/* Utility: visually hidden */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }

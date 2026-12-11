@@ -26,6 +26,7 @@ import { disciplineRouter } from './modules/discipline/discipline.routes';
 import { timetableRouter } from './modules/timetable/timetable.routes';
 import { communicationRouter } from './modules/communication/communication.routes';
 import { phase3Router } from './modules/phase3/phase3.routes';
+import { websiteRouter } from './modules/website/contact.routes';
 import { guardiansRouter } from './modules/guardians/guardians.routes';
 import { usersRouter } from './modules/users/users.routes';
 import type { PrincipalLoader } from './types';
@@ -44,6 +45,7 @@ export function createRouter({ loadPrincipal = defaultLoader }: RouterDeps = {})
   router.use('/health', healthRouter);
   router.use('/auth', createAuthRouter(authed));
   router.use('/mpesa', mpesaRouter);
+  router.use('/public', websiteRouter);
 
   // authenticated
   router.use('/me', authed, meRouter);

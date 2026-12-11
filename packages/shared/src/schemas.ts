@@ -1019,6 +1019,17 @@ export const createLearningOutcomeSchema = z.object({
   description: z.string().trim().min(1).max(2000),
 });
 
+// ---------- public website contact / enquiry ----------
+export const contactMessageSchema = z.object({
+  name: z.string().trim().min(2).max(120, 'Name must be between 2 and 120 characters'),
+  email: z.string().trim().email('Enter a valid email address').max(254),
+  phone: z.string().trim().min(6).max(30, 'Enter a valid phone number'),
+  subject: z.string().trim().min(1).max(160),
+  message: z.string().trim().min(10).max(3000, 'Message must be between 10 and 3000 characters'),
+  consent: z.boolean().refine((v) => v === true, { message: 'You must consent to our privacy policy to submit this form' }),
+});
+export type ContactMessageInput = z.infer<typeof contactMessageSchema>;
+
 // ---------- response shapes ----------
 export interface MeResponse {
   id: string;
