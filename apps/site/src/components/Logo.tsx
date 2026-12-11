@@ -1,29 +1,41 @@
-/*
- * Gospel Victory Academy logo — SVG wordmark placeholder.
- * Replace with the school's supplied logo SVG/image when available.
- */
-
 import { Link } from 'react-router-dom';
 
-export function Logo({ className = '', size = 'medium' }: { className?: string; size?: 'small' | 'medium' | 'large' }) {
+interface LogoProps {
+  className?: string;
+  size?: 'small' | 'medium' | 'large';
+  z;
+  tone?: 'dark' | 'light';
+}
+
+export function Logo({ className = '', size = 'medium', tone = 'dark' }: LogoProps) {
   const sizes: Record<string, string> = {
-    small: 'text-xl font-bold tracking-tight',
-    medium: 'text-2xl font-bold tracking-tight',
-    large: 'text-3xl sm:text-4xl font-bold tracking-tight',
+    small: 'text-base sm:text-lg',
+    medium: 'text-lg sm:text-xl',
+    large: 'text-2xl sm:text-3xl',
   };
 
   return (
-    <Link to="/" className={`flex items-center gap-2.5 shrink-0 ${className}`} aria-label="Gospel Victory Academy Home">
-      <div className="relative h-10 w-10 rounded-2xl bg-forest-700 flex items-center justify-center shadow-lg shadow-forest-700/30">
-        <svg className="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5z" />
-          <path d="M2 17l10 5 10-5" />
-          <path d="M12 12L2 17l10-5" />
-        </svg>
-        <div className="absolute inset-0 rounded-2xl border border-gold-500/40" />
-      </div>
-      <span className={`${sizes[size]} font-display text-charcoal-900`}>
-        Gospel Victory<span className="text-forest-700"> Academy</span>
+    <Link
+      to="/"
+      className={`inline-flex items-center gap-3 shrink-0 no-underline ${className}`}
+      aria-label="Gospel Victory Academy home"
+    >
+      <img
+        src="/gva-mark.svg"
+        alt=""
+        className="h-10 w-10 sm:h-11 sm:w-11"
+        width="44"
+        height="44"
+      />
+      <span
+        className={`font-display font-semibold leading-tight ${sizes[size]} ${tone === 'light' ? 'text-white' : 'text-charcoal-900'}`}
+      >
+        Gospel Victory
+        <span
+          className={`block font-body text-[0.58em] font-semibold uppercase tracking-[0.18em] ${tone === 'light' ? 'text-gold-300' : 'text-forest-700'}`}
+        >
+          Academy
+        </span>
       </span>
     </Link>
   );

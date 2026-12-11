@@ -5,7 +5,7 @@
 
 import { useState, useCallback } from 'react';
 import { Lightbox } from './Lightbox';
-import { ChevronRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 export interface GalleryImage {
   id: string;
@@ -46,59 +46,61 @@ export function MasonryGallery({ images, className }: MasonryGalleryProps) {
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setCategory(cat)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 category === cat
                   ? 'bg-forest-700 text-white'
                   : 'border border-charcoal-200 text-charcoal-600 hover:bg-charcoal-50'
               }`}
-              role="tab"
               aria-pressed={category === cat}
             >
               {cat}
             </button>
           ))}
         </div>
-        <div className="ml-auto text-sm text-charcoal-500">
+        <div className="ml-auto text-sm text-charcoal-500" aria-live="polite">
           {filtered.length} photograph{filtered.length !== 1 ? 's' : ''}
         </div>
       </div>
 
       <div
-        className="gallery-masonry grid gap-4 sm:gap-5 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-        role="grid"
-        aria-label="Gallery"
+        className="gallery-masonry grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6"
+        aria-label="Photo gallery"
       >
-        {filtered.map((image) => {
-          const colSpan = image.size === 'large' ? 2 : image.size === 'medium' ? 2 : 1;
+        {filtered.map((image, index) => {
+          const sizeClass = image.size === 'large'
+            ? 'lg:col-span-2 lg:row-span-2 aspect-[4/5] lg:aspect-[4/3]'
+            : image.size === 'medium'
+              ? 'lg:col-span-2 aspect-[4/3] lg:aspect-[16/10]'
+              : 'lg:col-span-1 aspect-[4/5]';
           return (
-            <article
+            <button
               key={image.id}
-              className={`gallery-item cursor-pointer group lg:col-span-${colSpan} ${
-                image.size === 'large' ? 'lg:row-span-2 aspect-[4/3]' : 'aspect-square'
-              }`}
-              role="griditem"
-              aria-label={image.alt}
-              onClick={() => openLightbox(filtered.indexOf(image))}
+              type="button"
+              className={`gallery-item gallery-image-button group ${sizeClass}`}
+              aria-label={`Open photo: ${image.caption ?? image.alt}`}
+              onClick={() => openLightbox(index)}
             >
               <img
                 src={image.src}
                 alt={image.alt}
                 className="gallery-item-image"
                 loading="lazy"
+                decoding="async"
               />
               <div className="gallery-item-overlay">
                 <div className="flex items-center gap-2 text-white font-medium text-sm">
-                  <span>View</span>
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  <span>View photograph</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/70 to-transparent">
+              <div className="pointer-events-none absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent p-3 pt-12 text-left sm:p-5 sm:pt-16">
                 {image.caption && (
-                  <p className="text-white text-sm font-medium leading-tight">{image.caption}</p>
+                  <p className="text-sm font-medium leading-tight text-white sm:text-base">{image.caption}</p>
                 )}
               </div>
-            </article>
+            </button>
           );
         })}
       </div>

@@ -7,6 +7,7 @@ import { scrollReveal } from '../lib/animation';
 
 interface SectionHeadingProps {
   eyebrow?: string;
+  id?: string;
   title: string;
   description?: string;
   className?: string;
@@ -16,6 +17,7 @@ interface SectionHeadingProps {
 
 export function SectionHeading({
   eyebrow,
+  id,
   title,
   description,
   className,
@@ -31,7 +33,7 @@ export function SectionHeading({
   return (
     <div ref={ref} className={`section-header ${className ?? ''}`}>
       {eyebrow && <span className="section-eyebrow">{eyebrow}</span>}
-      <h2 className="section-title">{title}</h2>
+      <h2 id={id} className="section-title">{title}</h2>
       {description && <p className="section-description">{description}</p>}
     </div>
   );

@@ -1,203 +1,227 @@
-/*
- * Premium site header — Gospel Victory Academy
- * Transparent over hero, solid on scroll, active indicators, accessible mobile menu.
- */
-
-import { Link, useLocation, NavLink } from 'react-router-dom';
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { Menu, X, Phone, Mail, MapPin, Clock } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import { siteInfo } from '../content/site';
 import { Logo } from './Logo';
 
-const navigation = [
-  { name: 'Home', href: '/' },
-  { name: 'About Us', href: '/about' },
-  { name: 'Academics', href: '/academics' },
-  { name: 'Student Life', href: '/student-life' },
-  { name: 'Facilities', href: '/facilities' },
-  { name: 'News & Events', href: '/news' },
-  { name: 'Gallery', href: '/gallery' },
-  { name: 'Contact', href: '/contact' },
+const primaryLinks = [
+  { label: 'Our story', href: '/about' },
+  { label: 'Learning', href: '/academics' },
+  { label: 'Stories', href: '/news' },
+  { label: 'Gallery', href: '/gallery' },
+  { label: 'Contact', href: '/contact' },
 ];
 
-const contactInfo = {
-  address: 'Mathare, Nairobi, Kenya',
-  phone: '+254 700 000 000',
-  email: 'info@gospelvictory.ac.ke',
-};
+const exploreLinks = [
+  { label: 'Student life', href: '/student-life', note: 'Beyond the classroom' },
+  { label: 'Our campus', href: '/facilities', note: 'Spaces to learn and grow' },
+];
+
+const mobileLinks = [
+  { label: 'Home', href: '/' },
+  ...primaryLinks,
+  ...exploreLinks,
+  { label: 'Admissions', href: '/admissions' },
+];
 
 export function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [transparency, setTransparency] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
   const location = useLocation();
-  const heroRef = useRef<HTMLDivElement>(null);
-  const navRef = useRef<HTMLUListElement>(null);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      const inHero = heroRef.current ? y < (heroRef.current.clientHeight || 0) * 0.6 : false;
-      setScrolled(y > 20);
-      setTransparency(inHero && y < 60);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const exploreRef = useRef<HTMLDivElement>(null);
 
   const closeMenu = useCallback(() => setMobileOpen(false), []);
 
   useEffect(() => {
-    closeMenu();
-  }, [location.pathname, closeMenu]);
+    const updateScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    updateScroll();
+    return () => window.removeEventListener('scroll', updateScroll);
+  }, []);
 
-  // Trap focus inside mobile menu when open
   useEffect(() => {
-    if (!mobileOpen || !navRef.current) return;
-    const focusable = navRef.current.querySelectorAll<HTMLElement>('a, button');
-    if (focusable.length) focusable[0].focus();
-    return () => {};
+    setMobileOpen(false);
+    setExploreOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    menuRef.current?.querySelector<HTMLElement>('button, a')?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+        return;
+      }
+      if (event.key !== 'Tab' || !menuRef.current) return;
+      const focusable = Array.from(
+        menuRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [mobileOpen]);
 
+  useEffect(() => {
+    if (!exploreOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!exploreRef.current?.contains(event.target as Node)) setExploreOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExploreOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [exploreOpen]);
+
+  const isExploreActive = exploreLinks.some(({ href }) => location.pathname.startsWith(href));
+
   return (
-    <>
-        <header
-          className={`sticky top-0 z-50 transition-all duration-300 ease-smooth ${
-            scrolled ? 'bg-white/90 backdrop-blur-md border-b border-charcoal-100' : 'bg-transparent'
-          }`}
-          aria-label="Site header"
-        >
-        <div className="container-site">
-          <div className="flex h-16 sm:h-20 items-center justify-between">
-            <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="Gospel Victory Academy Home">
-              <Logo size={scrolled ? 'small' : 'medium'} />
+    <header className={`site-header sticky top-0 z-50 ${scrolled ? 'site-header-scrolled' : ''}`}>
+      <div className="hidden border-b border-forest-800 bg-forest-900 text-forest-100 sm:block">
+        <div className="container-site flex h-8 items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em]">
+          <span>{siteInfo.address}</span>
+          <span className="text-gold-300">{siteInfo.tagline}</span>
+        </div>
+      </div>
+
+      <div className="container-site">
+        <div className="flex h-[4.5rem] items-center justify-between gap-5 lg:h-[5.25rem]">
+          <Logo size="small" />
+
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+            {primaryLinks.slice(0, 2).map((item) => (
+              <NavLink
+                key={item.href}
+                to={item.href}
+                className={({ isActive }) => `site-nav-link ${isActive ? 'site-nav-link-active' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+
+            <div className="relative" ref={exploreRef}>
+              <button
+                type="button"
+                className={`site-nav-link inline-flex items-center gap-1 ${isExploreActive || exploreOpen ? 'site-nav-link-active' : ''}`}
+                aria-expanded={exploreOpen}
+                aria-haspopup="true"
+                onClick={() => setExploreOpen((open) => !open)}
+              >
+                Explore <ChevronDown className={`h-3.5 w-3.5 transition-transform ${exploreOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+              {exploreOpen && (
+                <div className="site-nav-popover" role="group" aria-label="Explore the academy">
+                  {exploreLinks.map((item) => (
+                    <NavLink
+                      key={item.href}
+                      to={item.href}
+                      className={({ isActive }) => `site-nav-popover-link ${isActive ? 'site-nav-link-active' : ''}`}
+                      onClick={() => setExploreOpen(false)}
+                    >
+                      <span>{item.label}</span>
+                      <span className="text-xs font-normal text-charcoal-500">{item.note}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {primaryLinks.slice(2).map((item) => (
+              <NavLink
+                key={item.href}
+                to={item.href}
+                className={({ isActive }) => `site-nav-link ${isActive ? 'site-nav-link-active' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-3 lg:flex">
+            <Link to="/admissions" className="site-nav-cta">
+              Start an enquiry <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+          </div>
 
-            <div className="hidden md:flex md:items-center md:gap-8">
-              {navigation.map((item) => (
-                <NavLink
-                  key={item.name}
-                  to={item.href}
-                  end={item.name === 'Home'}
-                  className={({ isActive }) =>
-                    `nav-link transition-colors duration-200 ${
-                      isActive ? 'nav-link-active' : 'text-charcoal-600 hover:text-forest-700'
-                    }`
-                  }
-                  onClick={closeMenu}
-                >
-                  {item.name}
-                </NavLink>
-              ))}
-            </div>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="site-menu-trigger lg:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+            <span className="hidden sm:inline">Menu</span>
+          </button>
+        </div>
+      </div>
 
-            <div className="hidden md:flex md:items-center md:gap-3">
-              <Link to="/admissions" className="btn-primary">
-                Admissions
-              </Link>
-            </div>
-
-            <button
-              className="md:hidden p-2.5 rounded-xl text-charcoal-600 hover:bg-charcoal-100 focus:outline-none focus:ring-2 focus:ring-forest-600 focus:ring-offset-2"
-              onClick={() => setMobileOpen((o) => !o)}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-menu"
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            >
-              {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+      {mobileOpen && (
+        <div
+          ref={menuRef}
+          id="mobile-navigation"
+          className="site-mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+        >
+          <div className="flex items-center justify-between">
+            <Logo tone="light" size="small" />
+            <button type="button" className="site-menu-close" onClick={closeMenu} aria-label="Close navigation menu">
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
-        </div>
-
-        {mobileOpen && (
-          <div
-            id="mobile-menu"
-            className="fixed inset-0 z-[60] bg-charcoal-900/98 backdrop-blur-sm flex flex-col"
-            role="menu"
-            tabIndex={-1}
-          >
-            <div className="flex flex-1 items-center justify-center px-6 sm:px-12 text-center space-y-8">
-              <div className="flex items-center gap-2 shrink-0 mx-auto mb-2">
-                <Logo size="medium" className="text-white" />
-              </div>
-              <nav role="none" aria-label="Mobile navigation">
-                <ul className="flex flex-col gap-1" ref={navRef}>
-                  {navigation.map((item) => (
-                    <li key={item.name} role="none">
-                      <NavLink
-                        to={item.href}
-                        end={item.name === 'Home'}
-                        className={({ isActive }) =>
-                          `block px-4 py-4 text-xl font-medium rounded-xl transition-colors ${
-                            isActive ? 'bg-forest-700 text-white' : 'text-charcoal-300 hover:text-white hover:bg-charcoal-900/50'
-                          }`
-                        }
-                        onClick={closeMenu}
-                      >
-                        {item.name}
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <div className="mt-4">
-                <Link to="/admissions" className="btn-gold block w-auto text-center">
-                  Admissions Enquiry
-                </Link>
-              </div>
-              <div className="space-y-3 text-sm text-charcoal-400">
-                <div className="flex items-center justify-center gap-2">
-                  <Phone className="h-5 w-5 text-charcoal-500" aria-hidden="true" />
-                  <a href={`tel:${contactInfo.phone}`} className="text-charcoal-300 hover:text-white transition-colors">
-                    {contactInfo.phone}
-                  </a>
-                </div>
-                <div className="flex items-center justify-center gap-2">
-                  <Mail className="h-5 w-5 text-charcoal-500" aria-hidden="true" />
-                  <a href={`mailto:${contactInfo.email}`} className="text-charcoal-300 hover:text-white transition-colors">
-                    {contactInfo.email}
-                  </a>
-                </div>
-              </div>
-              <button onClick={closeMenu} className="mt-8 text-xs text-charcoal-500 hover:text-white underline underline-offset-4">
-                Close menu
-              </button>
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* Contact strip shown on scrolled/solid header */}
-      {scrolled && (
-        <div className={`sticky top-0 z-40 transition-all duration-300 ${transparency ? 'bg-white/90 backdrop-blur' : 'bg-charcoal-900/90'}`}>
-          <div className="container-site">
-              <div className="flex flex-wrap items-center gap-6 sm:gap-10 py-2.5 sm:py-3 text-xs sm:text-sm">
-                <div className="flex items-center gap-2 text-charcoal-600">
-                <MapPin className="h-4 w-4 text-forest-700" aria-hidden="true" />
-                <span className={transparency ? 'text-charcoal-600' : 'text-charcoal-300'}>{contactInfo.address}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-forest-700" aria-hidden="true" />
-                <a href={`tel:${contactInfo.phone}`} className={transparency ? 'text-forest-700 font-medium hover:text-forest-800' : 'text-gold-300 hover:text-white'}>
-                  {contactInfo.phone}
-                </a>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-charcoal-500" aria-hidden="true" />
-                <span className={transparency ? 'text-charcoal-600' : 'text-charcoal-400'}>Mon–Fri 7:30 AM – 4:30 PM</span>
-              </div>
-              <div className="ml-auto flex items-center gap-3">
-                <Link to="/admissions" className="btn-outline px-4 py-2 text-sm">
-                  Admissions
-                </Link>
-                <Link to="/contact" className="btn-primary px-4 py-2 text-sm">
-                  Contact Us
-                </Link>
-              </div>
-            </div>
-          </div>
+          <p className="mt-10 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">{siteInfo.tagline}</p>
+          <nav className="mt-5" aria-label="Mobile navigation">
+            <ul className="divide-y divide-white/10">
+              {mobileLinks.map((item, index) => (
+                <li key={item.href}>
+                  <NavLink
+                    to={item.href}
+                    end={item.href === '/'}
+                    className={({ isActive }) => `site-mobile-link ${isActive ? 'site-mobile-link-active' : ''}`}
+                    onClick={closeMenu}
+                  >
+                    <span className="site-mobile-link-number">{String(index + 1).padStart(2, '0')}</span>
+                    {item.label}
+                    <ArrowDownRight className="ml-auto h-4 w-4 opacity-40" aria-hidden="true" />
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Link to="/contact" className="mt-auto inline-flex items-center gap-2 text-sm text-forest-100 underline decoration-gold-400 underline-offset-4" onClick={closeMenu}>
+            Ask us a question <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       )}
-    </>
+    </header>
   );
 }

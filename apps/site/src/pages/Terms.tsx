@@ -6,13 +6,11 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  SectionHeading,
   ScrollReveal,
   CTASection,
   Head,
 } from '@/components';
 import { fadeIn } from '@/lib/animation';
-import { siteInfo } from '@/content/site';
 
 export function Terms() {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -108,11 +106,10 @@ export function Terms() {
             <ScrollReveal variant="up" once delay={600}>
               <h2 className="text-2xl font-semibold text-charcoal-900 mb-4">Contact Us</h2>
               <p>
-                For questions about these terms, contact:{' '}
-                <a href={`mailto:${siteInfo.email}`} className="text-forest-700 font-medium underline hover:text-forest-800">
-                  {siteInfo.email}
-                </a>{' '}
-                or call {siteInfo.phone}.
+                For questions about these terms, use the{' '}
+                <Link to="/contact" className="text-forest-700 font-medium underline hover:text-forest-800">
+                  contact form
+                </Link>.
               </p>
             </ScrollReveal>
           </article>

@@ -44,6 +44,7 @@ export function ContactForm({ className }: { className?: string }) {
   const [errors, setErrors] = useState<FieldError>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [referenceNo, setReferenceNo] = useState<string | null>(null);
 
   const handleChange = useCallback(
     (k: keyof ContactSubmission, value: string | boolean) => {
@@ -61,11 +62,12 @@ export function ContactForm({ className }: { className?: string }) {
     setStatus('submitting');
     setSubmitError(null);
     try {
-      await submitContactEnquiry(data);
+      const result = await submitContactEnquiry(data);
+      setReferenceNo(result.referenceNo);
       setStatus('success');
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatus('error');
-      setSubmitError(err?.message ?? 'We could not send your message. Please try again or call/email the school directly.');
+      setSubmitError(err instanceof Error ? err.message : 'We could not send your message. Please try again.');
     }
   }, [data]);
 
@@ -82,8 +84,9 @@ export function ContactForm({ className }: { className?: string }) {
           </div>
         </div>
         <p className="text-charcoal-600 leading-relaxed mb-6">
-          Your message has been sent to our office. We aim to respond within one working day.
+          Your message was submitted successfully. Keep this reference number if you need to follow up:
         </p>
+        {referenceNo && <p className="mb-6 font-mono text-sm font-semibold text-forest-700">{referenceNo}</p>}
         <div className="flex flex-col sm:flex-row gap-3">
           <Link to="/" className="btn-primary">Back to Home</Link>
           <Link to="/admissions" className="btn-outline">Admissions</Link>

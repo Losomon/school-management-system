@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, Mail, Phone } from 'lucide-react';
+import { AlertTriangle, FileText, MessageCircle } from 'lucide-react';
 import {
   SectionHeading,
   ScrollReveal,
@@ -14,7 +14,7 @@ import {
   Head,
 } from '@/components';
 import { fadeIn } from '@/lib/animation';
-import { siteInfo, safeguardingContent } from '@/content/site';
+import { safeguardingContent } from '@/content/site';
 
 export function Safeguarding() {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -49,11 +49,10 @@ export function Safeguarding() {
             Every Learner Deserves to Feel Safe.
           </h1>
           <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl mx-auto leading-relaxed mb-10">
-            Our commitment to learner safety, respectful treatment and clear reporting channels.
+            Learner wellbeing matters. This page is being aligned with the academy’s approved policy and official reporting contacts.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href={`tel:${siteInfo.phone}`} className="btn-gold">Contact the School</a>
-            <Link to="/contact" className="btn-outline border-white text-white hover:bg-white/10">General Contact</Link>
+            <Link to="/contact" className="btn-gold">Ask for the approved contact</Link>
           </div>
         </div>
       </section>
@@ -63,8 +62,8 @@ export function Safeguarding() {
         <div className="container-site">
           <SectionHeading
             eyebrow="Our Commitment"
-            title="A Safe Environment for Every Learner."
-            description="Gospel Victory Academy is committed to the safety, wellbeing and protection of every child."
+            title="Every learner deserves to feel safe."
+            description="Official policy and reporting details should be confirmed by the academy before families rely on this page."
             reveal
           />
           <div className="mt-16 sm:mt-20 grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
@@ -75,15 +74,12 @@ export function Safeguarding() {
                 </p>
               </ScrollReveal>
               <ScrollReveal variant="up" once delay={100}>
-                <p>
-                  All learners are treated with respect and dignity. The academy fosters a caring, protective
-                  environment where children can learn without fear of harm, abuse or neglect.
-                </p>
+                <p>{safeguardingContent.reporting}</p>
               </ScrollReveal>
               <ScrollReveal variant="up" once delay={200}>
                 <p>
-                  Staff and volunteers are expected to uphold the highest standards of conduct and to act promptly on
-                  any safeguarding concern raised.
+                  If a learner is in immediate danger, seek urgent help from the appropriate local emergency services
+                  and a trusted adult.
                 </p>
               </ScrollReveal>
             </div>
@@ -91,7 +87,7 @@ export function Safeguarding() {
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
                   src={unsplash('photo-1523240795612-9a054b0db644')}
-                  alt="Learners at school"
+                  alt="Illustrative stock photo of students learning together"
                   className="h-[400px] w-full object-cover"
                   loading="lazy"
                 />
@@ -113,22 +109,22 @@ export function Safeguarding() {
           <div className="mt-16 sm:mt-20 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-4xl mx-auto">
             {[
               {
-                title: 'Speak to a member of staff',
-                description: 'Any teacher or school leader can receive a concern and pass it on.',
-                icon: Users,
+                title: 'Ask for the official contact',
+                description: 'Use the general contact form to request the academy’s designated safeguarding channel. Do not send sensitive details there.',
+                icon: MessageCircle,
               },
               {
-                title: 'Contact the school office',
-                description: `Call ${siteInfo.phone} or email ${siteInfo.email}.`,
-                icon: Phone,
+                title: 'Immediate danger',
+                description: 'Contact appropriate local emergency services and a trusted adult if a learner is at immediate risk.',
+                icon: AlertTriangle,
               },
               {
-                title: 'Written concern',
-                description: 'Submit a concern in writing to the school office, marked confidential.',
-                icon: Mail,
+                title: 'Policy information',
+                description: 'The school should publish its approved policy, named lead and reporting steps here.',
+                icon: FileText,
               },
             ].map((item, i) => {
-              const Icon = item.icon === Users ? Users : item.icon === Phone ? Phone : Mail;
+              const Icon = item.icon;
               return (
                 <article key={item.title} className="feature-card group">
                   <ScrollReveal variant="up" once delay={i * 80}>
@@ -180,10 +176,10 @@ export function Safeguarding() {
       {/* CTA */}
       <CTASection
         eyebrow="Safeguarding"
-        title="Have a Concern? Contact Us."
-        description="Any safeguarding concern is treated seriously and handled confidentially."
-        primary={{ label: 'Contact the School', href: '/contact' }}
-        secondary={{ label: 'Admissions', href: '/admissions' }}
+        title="Need the official safeguarding contact?"
+        description="Use the general contact form to request the academy’s approved reporting channel. Do not send sensitive details through it."
+        primary={{ label: 'Ask the Academy', href: '/contact' }}
+        secondary={{ label: 'Read the Note', href: '#safeguarding-heading' }}
         variant="charcoal"
       />
 

@@ -90,12 +90,12 @@ export function About() {
             <div className="relative aspect-[4/5] lg:aspect-[3/4] rounded-2xl overflow-hidden sticky top-24">
               <img
                 src={unsplash('photo-1577896851231-70ef18881754')}
-                alt="Gospel Victory Academy early days"
+                alt="Illustrative stock photo of a classroom community"
                 className="h-full w-full object-cover animate-slow-zoom"
                 loading="lazy"
               />
               <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-sm rounded-xl p-5 shadow-xl border border-charcoal-100">
-                <p className="text-sm text-charcoal-500 font-medium">Est. {siteInfo.founded} · {siteInfo.address}</p>
+                <p className="text-sm text-charcoal-500 font-medium">{siteInfo.address}</p>
                 <p className="mt-1 text-lg font-semibold text-charcoal-900">A Vision Became a Place of Learning</p>
               </div>
             </div>
@@ -111,30 +111,26 @@ export function About() {
               <div className="mt-10 space-y-7 text-charcoal-600 leading-relaxed">
                 <ScrollReveal variant="up" once delay={100}>
                   <p>
-                    Gospel Victory Academy was founded in {siteInfo.founded} by {siteInfo.founder} with a clear and
+                    Gospel Victory Academy was founded by {siteInfo.founder} with a clear and
                     unwavering vision: to provide quality, accessible education to children in Mathare — one of Nairobi's
                     most vibrant yet underserved communities.
                   </p>
                 </ScrollReveal>
                 <ScrollReveal variant="up" once delay={200}>
                   <p>
-                    The academy began as a modest faith-based initiative, responding to a pressing need: families in
-                    Mathare who wanted more for their children but had limited options. What started with a handful of
-                    learners has grown into a thriving CBC school serving the Mathare community.
+                    The academy serves learners across Early Years, Primary and Junior School, following Kenya’s
+                    Competency-Based Curriculum. Its work is grounded in the community it serves.
                   </p>
                 </ScrollReveal>
                 <ScrollReveal variant="up" once delay={300}>
-                  <blockquote className="border-l-4 border-gold-400 pl-6 italic text-charcoal-700 relative my-6">
-                    <span className="absolute -left-3 top-0 text-5xl text-gold-300 font-serif leading-none">"</span>
-                    Every child in Mathare deserves the same quality of education as any child anywhere else.
-                    <span className="absolute right-0 bottom-0 text-5xl text-gold-300 font-serif leading-none">"</span>
-                  </blockquote>
+                  <p className="border-l-2 border-gold-400 pl-6 font-display text-2xl italic leading-snug text-forest-800">
+                    Every child. Every possibility. Every future.
+                  </p>
                 </ScrollReveal>
                 <ScrollReveal variant="up" once delay={400}>
                   <p>
-                    Today, Gospel Victory Academy stands as a pillar in the community — a place where children are known
-                    by name, where teachers go beyond the curriculum to nurture character, and where families find a
-                    supportive partner in their children's education.
+                    The academy’s purpose is reflected in the way it approaches learning: nurturing knowledge,
+                    character and the possibility each learner brings.
                   </p>
                 </ScrollReveal>
               </div>
@@ -158,7 +154,7 @@ export function About() {
               <div className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
                   src={unsplash('photo-1560250097-0b93528c311a')}
-                  alt={`Pastor ${siteInfo.founder}, Founder and Director`}
+                  alt={`Illustrative stock photo of an educator; not a portrait of ${siteInfo.founder}`}
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />
@@ -178,30 +174,28 @@ export function About() {
                 </div>
                 <div>
                   <p className="font-semibold text-xl text-charcoal-900">{siteInfo.founder}</p>
-                  <p className="text-gold-700 font-medium">Founder & Director</p>
+                  <p className="text-gold-700 font-medium">Founder</p>
                 </div>
               </div>
 
               <div className="mt-10 space-y-6 text-charcoal-600 leading-relaxed">
                 <ScrollReveal variant="up" once delay={100}>
                   <p>
-                    {siteInfo.founder} founded Gospel Victory Academy in {siteInfo.founded} after years of community
-                    ministry work in Mathare. Through her work with families, she witnessed firsthand the barriers that
-                    prevented children from accessing quality education.
+                    {siteInfo.founder} founded Gospel Victory Academy in Mathare to expand access to learning for children
+                    in the community.
                   </p>
                 </ScrollReveal>
                 <ScrollReveal variant="up" once delay={200}>
                   <p>
-                    Her response was to create a school rooted in faith, excellence and community service. Under her
-                    leadership, the academy has grown to become a trusted institution for families across Mathare,
-                    implementing the Competency-Based Curriculum with a steadfast commitment to accessible education.
+                    Her founding vision continues to shape a community-focused school where learners are encouraged to
+                    build knowledge, character and confidence.
                   </p>
                 </ScrollReveal>
               </div>
 
               <div className="mt-10">
-                <Link to="/about" className="btn-primary inline-flex items-center gap-2">
-                  Meet Our Full Team
+                <Link to="/contact" className="btn-primary inline-flex items-center gap-2">
+                  Ask about the Academy
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -215,8 +209,8 @@ export function About() {
         <div className="container-site">
           <ScrollReveal variant="up" once>
             <span className="section-eyebrow">Our Direction</span>
-            <h2 id="vision-heading" className="section-title">Vision & Mission</h2>
-            <p className="section-description">The guiding stars that shape every decision at Gospel Victory Academy.</p>
+            <h2 id="vision-heading" className="section-title">A school built around possibility.</h2>
+            <p className="section-description">A shared commitment to help each learner discover their strengths and imagine what comes next.</p>
           </ScrollReveal>
 
           <div className="grid lg:grid-cols-2 gap-8 mt-16 sm:mt-20">
@@ -226,10 +220,11 @@ export function About() {
                   <div className="h-12 w-12 rounded-xl bg-gold-500/20 flex items-center justify-center">
                     <Star className="h-6 w-6 text-gold-300" aria-hidden="true" />
                   </div>
-                  <h3 className="text-2xl font-semibold">{aboutContent.vision.title}</h3>
+                  <h3 className="text-2xl font-semibold">Every child has potential.</h3>
                 </div>
-                <p className="text-gold-100 text-lg leading-relaxed">{aboutContent.vision.text}</p>
-                <p className="mt-6 text-xs text-gold-300/70">{aboutContent.vision.note}</p>
+                <p className="text-gold-100 text-lg leading-relaxed">
+                  Every child. Every possibility. Every future. This belief sits at the heart of the academy’s work in Mathare.
+                </p>
               </div>
             </article>
 
@@ -239,10 +234,11 @@ export function About() {
                   <div className="h-12 w-12 rounded-xl bg-forest-100 flex items-center justify-center">
                     <GraduationCap className="h-6 w-6 text-forest-700" aria-hidden="true" />
                   </div>
-                  <h3 className="text-2xl font-semibold">{aboutContent.mission.title}</h3>
+                  <h3 className="text-2xl font-semibold">Learning for the whole child.</h3>
                 </div>
-                <p className="text-charcoal-600 text-lg leading-relaxed">{aboutContent.mission.text}</p>
-                <p className="mt-6 text-xs text-charcoal-600/70">{aboutContent.mission.note}</p>
+                <p className="text-charcoal-600 text-lg leading-relaxed">
+                  CBC learning offers a foundation for knowledge, practical skills, character and confidence across each stage.
+                </p>
               </div>
             </article>
           </div>

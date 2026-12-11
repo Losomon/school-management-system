@@ -1,113 +1,78 @@
-﻿/*
- * Gallery — Gospel Victory Academy
- * Premium photographic experience with category filtering and lightbox.
- * Only consented academy photography is shown; no learner names with photos.
- */
-
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight } from 'lucide-react';
-import {
-  SectionHeading,
-  ScrollReveal,
-  CTASection,
-  MasonryGallery,
-  Head,
-} from '@/components';
-import { fadeIn } from '@/lib/animation';
-import { galleryImages } from '@/content/site';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { CTASection, Head, MasonryGallery } from '@/components';
+import { publicImages } from '@/config/images';
+import { galleryImages, siteInfo } from '@/content/site';
 
 export function Gallery() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const featured = galleryImages.filter((img) => img.size === 'large');
-
   return (
     <>
       <Head
         title="Gallery"
-        description="Photo gallery of Gospel Victory Academy — classrooms, facilities, and school life."
+        description="Illustrative photographs of learning, creativity and community at Gospel Victory Academy."
         path="/gallery"
-        image="/images/og-default.jpg"
+        image={publicImages.students}
       />
-      {/* Hero */}
-      <section ref={heroRef} className="relative overflow-hidden" aria-labelledby="gallery-heading">
-        <div className="absolute inset-0 z-0">
+      <section className="relative overflow-hidden bg-forest-900 text-white" aria-labelledby="gallery-heading">
+        <div className="absolute inset-0">
           <img
-            src={unsplash('photo-1523050854058-8df90110c9f1')}
-            alt="Gospel Victory Academy gallery"
-            className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
+            src={publicImages.students}
+            alt="Illustrative stock photo of students sharing a learning moment"
+            className="h-full w-full object-cover opacity-45"
             loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-800/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-900/80 to-forest-900/15" />
         </div>
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40 text-center">
-          <span className="section-eyebrow mx-auto mb-4">Gallery</span>
-          <h1 id="gallery-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-            Life Through Our Lens.
-          </h1>
-          <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl mx-auto leading-relaxed mb-10">
-            A photographic record of learning, events and community at Gospel Victory Academy. Only learners with
-            recorded guardian consent appear, and no full names are published with photos.
+        <div className="container-site relative grid min-h-[68svh] items-end gap-10 pb-16 pt-24 sm:pb-24 lg:min-h-[76svh] lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:pb-28">
+          <div className="max-w-3xl">
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.22em] text-gold-300">A visual journal · {siteInfo.address}</p>
+            <h1 id="gallery-heading" className="text-5xl font-medium leading-[1.04] text-white sm:text-6xl lg:text-7xl">
+              Small moments.<br /><span className="font-display italic text-gold-300">Big possibilities.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
+              Explore themes of learning, creativity and community. These stock photographs are illustrative placeholders,
+              not images of Gospel Victory Academy or its learners.
+            </p>
+          </div>
+          <Link to="#photo-journal" className="inline-flex items-center gap-3 text-sm font-semibold text-white no-underline lg:justify-self-end">
+            Browse the journal
+            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40">
+              <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section id="photo-journal" className="section bg-ivory-100" aria-labelledby="journal-heading">
+        <div className="container-site">
+          <div className="mb-10 flex flex-col gap-5 border-b border-charcoal-200 pb-8 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-forest-700">The photo journal</p>
+              <h2 id="journal-heading" className="mt-3 max-w-2xl text-3xl leading-tight sm:text-4xl">A picture of what learning can feel like.</h2>
+            </div>
+            <p className="max-w-md text-sm leading-6 text-charcoal-600">
+              Filter by theme, then open any photograph to explore it. Academy photography can replace these illustrative images when approved.
+            </p>
+          </div>
+          <MasonryGallery images={galleryImages} />
+        </div>
+      </section>
+
+      <section className="bg-white py-10 sm:py-14">
+        <div className="container-site flex flex-col gap-5 border-y border-charcoal-100 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-2xl font-display text-2xl leading-snug text-charcoal-900 sm:text-3xl">
+            A visit is the best way to see the academy beyond a photograph.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/admissions" className="btn-gold">Admissions Enquiry</Link>
-            <Link to="/contact" className="btn-outline border-white text-white hover:bg-white/10">Contact Us</Link>
-          </div>
+          <Link to="/contact" className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-forest-700 underline decoration-gold-500 underline-offset-4">
+            Ask about a visit <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
-      {/* Featured */}
-      <section className="section bg-white" aria-labelledby="featured-heading">
-        <div className="container-site">
-          <SectionHeading
-            eyebrow="Featured Photographs"
-            title="Highlights From the Academy."
-            description="Selected images from school life."
-            reveal
-          />
-          <div className="grid gap-6 mt-14 sm:mt-20 lg:grid-cols-3">
-            {featured.map((img) => (
-              <article key={img.id} className="relative aspect-[4/3] rounded-2xl overflow-hidden group">
-                <img
-                  src={img.src}
-                  alt={img.alt}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="gallery-item-overlay" />
-                <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/70 to-transparent">
-                  <p className="text-white text-sm font-medium">{img.caption}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Full gallery */}
-      <section className="section bg-ivory-50" aria-labelledby="all-heading">
-        <div className="container-site">
-          <SectionHeading
-            eyebrow="Full Gallery"
-            title="Browse the Photo Archive."
-            description="Organized by category. Use the filters to explore."
-            reveal
-          />
-          <MasonryGallery images={galleryImages} className="mt-14 sm:mt-20" />
-        </div>
-      </section>
-
-      {/* CTA */}
       <CTASection
-        eyebrow="Gallery"
-        title="See the School in Person."
-        description="Arrange a visit and experience Gospel Victory Academy for yourself."
+        eyebrow="Visit the academy"
+        title="See the school for yourself."
+        description="Ask the academy about arranging a visit or start an admissions enquiry."
         primary={{ label: 'Arrange a School Visit', href: '/contact' }}
         secondary={{ label: 'Admissions Enquiry', href: '/admissions' }}
         variant="charcoal"
@@ -115,6 +80,3 @@ export function Gallery() {
     </>
   );
 }
-
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;

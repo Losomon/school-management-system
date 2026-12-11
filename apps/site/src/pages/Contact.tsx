@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { ArrowRight, MapPin, GraduationCap, MessageCircle } from 'lucide-react';
 import {
   SectionHeading,
   ScrollReveal,
@@ -17,23 +17,20 @@ import {
 import { fadeIn } from '@/lib/animation';
 import { ContactForm } from '@/components/ContactForm';
 import { siteInfo } from '@/content/site';
+import { publicImages } from '@/config/images';
 
 const faqs = [
   {
-    q: 'How can I contact the school?',
-    a: `You can call ${siteInfo.phone}, email ${siteInfo.email}, or use the contact form on this page.`,
+    question: 'How can I contact the school?',
+    answer: 'Use the message form on this page and the academy team can respond to your question.',
   },
   {
-    q: 'What are the office hours?',
-    a: siteInfo.officeHours,
+    question: 'Can I arrange a school visit?',
+    answer: 'Yes. Send a message through the form and ask the academy to confirm an available time.',
   },
   {
-    q: 'Can I arrange a school visit?',
-    a: 'Yes. Contact the office to arrange a visit where available and meet the admissions team.',
-  },
-  {
-    q: 'Where is the school located?',
-    a: `${siteInfo.address}. Please contact the office for directions and to confirm a visit.`,
+    question: 'Where is the school located?',
+    answer: `${siteInfo.address}. The precise school pin is not yet confirmed, so please arrange directions before travelling.`,
   },
 ];
 
@@ -51,14 +48,14 @@ export function Contact() {
         title="Contact Us"
         description="Contact Gospel Victory Academy — admissions, enquiries and general questions."
         path="/contact"
-        image="/images/og-default.jpg"
+        image={publicImages.campus}
       />
       {/* Hero */}
       <section ref={heroRef} className="relative overflow-hidden" aria-labelledby="contact-heading">
         <div className="absolute inset-0 z-0">
           <img
-            src={unsplash('photo-1562774053-701939374585')}
-            alt="Gospel Victory Academy school entrance"
+            src={publicImages.campus}
+            alt="Illustrative stock photo of a school building"
             className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
             loading="eager"
           />
@@ -74,9 +71,7 @@ export function Contact() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link to="#contact-form" className="btn-gold">Send a Message</Link>
-            <a href={`tel:${siteInfo.phone}`} className="btn-outline border-white text-white hover:bg-white/10">
-              Call {siteInfo.phone}
-            </a>
+            <Link to="/admissions" className="btn-outline border-white text-white hover:bg-white/10">Admissions enquiry</Link>
           </div>
         </div>
       </section>
@@ -100,16 +95,16 @@ export function Contact() {
               </ScrollReveal>
               <ScrollReveal variant="up" once delay={100}>
                 <p>
-                  Our office is located in {siteInfo.address} and is open {siteInfo.officeHours.split('·')[0]}.
-                  You can reach us by phone, email or through the contact form below.
+                  Gospel Victory Academy is in {siteInfo.address}. Send a message below with your question or to ask about
+                  arranging a visit.
                 </p>
               </ScrollReveal>
             </div>
             <div className="relative">
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
-                  src={unsplash('photo-1509062522246-3755977927d7')}
-                  alt="Gospel Victory Academy"
+                  src={publicImages.classroom}
+                  alt="Illustrative stock photo of a classroom"
                   className="h-[400px] w-full object-cover"
                   loading="lazy"
                 />
@@ -125,41 +120,40 @@ export function Contact() {
           <SectionHeading
             eyebrow="Contact Information"
             title="Reach the Academy."
-            description="Confirmed contact details for Gospel Victory Academy."
+            description="Find the academy’s location and choose the best way to get in touch."
             reveal
           />
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 mt-14 sm:mt-20 max-w-4xl mx-auto">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-14 sm:mt-20 max-w-5xl mx-auto">
             <div className="p-6 rounded-2xl bg-white border border-charcoal-100 text-center">
               <div className="h-12 w-12 rounded-xl bg-forest-100 flex items-center justify-center mx-auto mb-4">
                 <MapPin className="h-6 w-6 text-forest-700" aria-hidden="true" />
               </div>
               <h3 className="feature-title">Location</h3>
               <p className="feature-text text-sm">{siteInfo.address}</p>
-              <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteInfo.address)}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-forest-700 hover:underline">
-                Get directions <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <a href="https://maps.google.com/?q=Mathare%2C+Nairobi%2C+Kenya" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-forest-700 hover:underline">
+                Open area in Maps <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
             <div className="p-6 rounded-2xl bg-white border border-charcoal-100 text-center">
               <div className="h-12 w-12 rounded-xl bg-gold-100 flex items-center justify-center mx-auto mb-4">
-                <Phone className="h-6 w-6 text-gold-700" aria-hidden="true" />
+                <GraduationCap className="h-6 w-6 text-gold-700" aria-hidden="true" />
               </div>
-              <h3 className="feature-title">Phone</h3>
-              <p className="feature-text text-sm"><a href={`tel:${siteInfo.phone}`} className="text-charcoal-900 font-medium hover:underline">{siteInfo.phone}</a></p>
+              <h3 className="feature-title">Admissions</h3>
+              <p className="feature-text text-sm">Ask about classes, the application process or a school visit.</p>
+              <Link to="/admissions" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-forest-700 hover:underline">
+                Explore admissions <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
             <div className="p-6 rounded-2xl bg-white border border-charcoal-100 text-center">
               <div className="h-12 w-12 rounded-xl bg-forest-100 flex items-center justify-center mx-auto mb-4">
-                <Mail className="h-6 w-6 text-forest-700" aria-hidden="true" />
+                <MessageCircle className="h-6 w-6 text-forest-700" aria-hidden="true" />
               </div>
-              <h3 className="feature-title">Email</h3>
-              <p className="feature-text text-sm"><a href={`mailto:${siteInfo.email}`} className="text-charcoal-900 font-medium hover:underline">{siteInfo.email}</a></p>
+              <h3 className="feature-title">Send a message</h3>
+              <p className="feature-text text-sm">Use the form to tell the academy what you need.</p>
+              <a href="#contact-form" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-forest-700 hover:underline">
+                Go to the form <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
-          </div>
-          <div className="mt-10 p-6 rounded-2xl bg-white border border-charcoal-100 text-center max-w-md mx-auto">
-            <div className="h-12 w-12 rounded-xl bg-charcoal-100 flex items-center justify-center mx-auto mb-4">
-              <Clock className="h-6 w-6 text-charcoal-600" aria-hidden="true" />
-            </div>
-            <h3 className="feature-title">Office Hours</h3>
-            <p className="feature-text text-sm">{siteInfo.officeHours}</p>
           </div>
         </div>
       </section>
@@ -170,7 +164,7 @@ export function Contact() {
           <SectionHeading
             eyebrow="Contact Form"
             title="Send Us a Message."
-            description="Your enquiry will be received by our office and we will respond promptly."
+            description="Send your question directly through the academy’s enquiry form."
             reveal
           />
           <div className="mt-14 sm:mt-20 max-w-2xl mx-auto">
@@ -189,22 +183,20 @@ export function Contact() {
             reveal
           />
           <div className="mt-14 sm:mt-20">
-            <div className="relative aspect-video rounded-2xl overflow-hidden bg-charcoal-200 border border-charcoal-200">
-              <iframe
-                title="School location"
-                src="https://www.google.com/maps/embed/v1/placeholder"
-                className="h-full w-full"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-charcoal-500">
-                <MapPin className="h-10 w-10 mb-3 text-charcoal-400" aria-hidden="true" />
-                <p className="text-sm font-medium">Interactive map pending exact location confirmation</p>
-                <p className="text-xs text-charcoal-400 mt-1">{siteInfo.address}</p>
+            <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-forest-800 p-8 text-white sm:flex-row sm:items-center sm:p-12">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-300">Mathare · Nairobi</p>
+                <h3 className="mt-3 font-display text-3xl text-white sm:text-4xl">Plan your visit with the school.</h3>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-white/75">
+                  The academy’s exact map pin and visit arrangements should be confirmed with the school before travelling.
+                </p>
               </div>
+              <a href="https://maps.google.com/?q=Mathare%2C+Nairobi%2C+Kenya" target="_blank" rel="noopener noreferrer" className="btn-gold shrink-0">
+                Open Maps <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
             <p className="mt-4 text-sm text-charcoal-500 text-center max-w-2xl mx-auto">
-              * Exact location and map integration pending school confirmation. Contact the office for directions.
+              Maps opens the Mathare area only, not a confirmed academy pin.
             </p>
           </div>
         </div>
@@ -229,7 +221,7 @@ export function Contact() {
       <CTASection
         eyebrow="Contact"
         title="Get in Touch Today."
-        description="Send a message, call or arrange a school visit."
+        description="Send a message or ask the academy about arranging a school visit."
         primary={{ label: 'Send a Message', href: '#contact-form' }}
         secondary={{ label: 'Admissions Enquiry', href: '/admissions' }}
         variant="charcoal"
@@ -237,6 +229,3 @@ export function Contact() {
     </>
   );
 }
-
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;

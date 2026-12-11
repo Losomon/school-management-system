@@ -5,10 +5,9 @@
 
 import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, Calendar, Share2, Mail, Facebook, X, Newspaper } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Share2, Mail, Facebook, X } from 'lucide-react';
 import {
   SectionHeading,
-  ScrollReveal,
   CTASection,
   Head,
 } from '@/components';
@@ -185,5 +184,3 @@ const siteInfo = {
   name: 'Gospel Victory Academy',
 };
 
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;

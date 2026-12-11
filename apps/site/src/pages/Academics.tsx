@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, BookOpen, Users, Target, Shield, Code, Heart, Palette, Zap, Globe } from 'lucide-react';
+import { ChevronRight, BookOpen, Users, Target, Shield, Code, Heart, Palette, Zap, Globe } from 'lucide-react';
 import {
   SectionHeading,
   ScrollReveal,
@@ -14,7 +14,6 @@ import {
   Head,
 } from '@/components';
 import { fadeIn } from '@/lib/animation';
-import { siteInfo } from '@/content/site';
 
 const learningLevels = [
   { name: 'Early Years (PP1–PP2)', ages: 'Ages 3–5', focus: 'Play-based foundation in literacy, numeracy and social skills.' },
@@ -76,7 +75,7 @@ export function Academics() {
         <div className="absolute inset-0 z-0">
           <img
             src={unsplash('photo-1509062522246-3755977927d7')}
-            alt="Learners engaged in a classroom"
+            alt="Illustrative stock photo of learners engaged in a classroom"
             className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
             loading="eager"
           />
@@ -108,7 +107,7 @@ export function Academics() {
             reveal
           />
           <ScrollReveal variant="up" once className="mt-16 sm:mt-20 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {approach.map((item, i) => {
+            {approach.map((item) => {
               const Icon = item.icon;
               return (
                 <article key={item.title} className="feature-card">
@@ -198,7 +197,7 @@ export function Academics() {
             reveal
           />
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mt-14 sm:mt-20">
-            {assessmentInfo.map((item, i) => (
+            {assessmentInfo.map((item) => (
               <article key={item.title} className="feature-card">
                 <h3 className="feature-title">{item.title}</h3>
                 <p className="feature-text">{item.description}</p>

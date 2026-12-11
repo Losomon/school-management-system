@@ -10,19 +10,17 @@ import {
   SectionHeading,
   ScrollReveal,
   CTASection,
-  AnimatedCounter,
   MasonryGallery,
   Head,
 } from '@/components';
 import {
   siteInfo,
-  homeStats,
   homePillars,
   homePathways,
-  newsItems,
   galleryImages,
 } from '@/content/site';
 import { fadeIn, scrollReveal } from '@/lib/animation';
+import { publicImages } from '@/config/images';
 
 export function Home() {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -40,14 +38,14 @@ export function Home() {
         title="Home"
         description="Gospel Victory Academy — a community-focused CBC school in Mathare, Nairobi. Every child deserves a chance to shine."
         path="/"
-        image="/images/og-default.jpg"
+        image={publicImages.hero}
       />
       {/* SECTION 1 — Cinematic Hero */}
       <section ref={heroRef} className="hero relative overflow-hidden" aria-labelledby="hero-title">
         <div className="absolute inset-0 z-0">
           <img
-            src={unsplash('photo-1523050854058-8df90110c9f1')}
-            alt="Gospel Victory Academy learners in class"
+            src={publicImages.hero}
+            alt="Illustrative stock photo of learners arriving at school"
             className="h-full w-full object-cover animate-slow-zoom"
             loading="eager"
             decoding="async"
@@ -59,7 +57,7 @@ export function Home() {
         <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8">
           <div className="hero-grid lg:grid-cols-2 lg:gap-12 items-center">
             <div className="hero-text max-w-xl animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-              <span className="section-eyebrow inline-block mb-3">{siteInfo.name}</span>
+              <span className="section-eyebrow inline-block mb-3">{siteInfo.tagline}</span>
               <h1 id="hero-title" className="hero-title-wrap text-5xl sm:text-6xl lg:text-7xl font-semibold text-white leading-tight mb-6">
                 Every Child Has a Story.<br />
                 <span className="text-gold-400 italic">Every Story Deserves a Future.</span>
@@ -83,8 +81,8 @@ export function Home() {
             <div className="hero-image mt-10 sm:mt-0 lg:mt-0 relative">
               <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10">
                 <img
-                  src={unsplash('photo-1523240795612-9a054b0db644')}
-                  alt="Learners smiling and engaged at Gospel Victory Academy"
+                  src={publicImages.students}
+                  alt="Illustrative stock photo of students learning together"
                   className="h-[500px] sm:h-[600px] w-full object-cover"
                   loading="eager"
                 />
@@ -95,18 +93,18 @@ export function Home() {
                         <GraduationCap className="h-5 w-5 text-forest-700" aria-hidden="true" />
                       </div>
                       <div>
-                        <div className="text-lg font-bold text-charcoal-900">{siteInfo.name}</div>
-                        <div className="text-sm text-charcoal-600">{siteInfo.address}</div>
+                        <div className="text-lg font-bold text-charcoal-900">Room to learn. Space to grow.</div>
+                        <div className="text-sm text-charcoal-600">A community school in {siteInfo.address}</div>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4 pt-4 border-t border-charcoal-100">
                       <div>
-                        <div className="text-xl font-bold text-forest-700 font-sans">{homeStats[0].value}</div>
-                        <div className="text-xs text-charcoal-500 font-sans">{homeStats[0].label}</div>
+                        <div className="text-xl font-bold text-forest-700 font-sans">CBC</div>
+                        <div className="text-xs text-charcoal-500 font-sans">Learning approach</div>
                       </div>
                       <div>
-                        <div className="text-xl font-bold text-forest-700 font-sans">{homeStats[2].value}</div>
-                        <div className="text-xs text-charcoal-500 font-sans">{homeStats[2].label}</div>
+                        <div className="text-xl font-bold text-forest-700 font-sans">PP1–Grade 9</div>
+                        <div className="text-xs text-charcoal-500 font-sans">Learning journey</div>
                       </div>
                     </div>
                   </div>
@@ -119,22 +117,22 @@ export function Home() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Calendar className="h-4 w-4 text-forest-700" aria-hidden="true" />
-                  <span>Est. {siteInfo.founded}</span>
+                  <span>CBC learning</span>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="mt-12 sm:mt-16 flex items-center justify-center">
-            <button className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors" aria-label="Scroll down">
+            <a href="#intro" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white transition-colors hover:bg-white/20" aria-label="Scroll to discover the academy">
               <ArrowDown className="h-5 w-5 animate-bounce" />
-            </button>
+            </a>
           </div>
         </div>
       </section>
 
       {/* SECTION 2 — School Introduction */}
-      <section className="section bg-white" aria-labelledby="intro-heading">
+      <section id="intro" className="section bg-white" aria-labelledby="intro-heading">
         <div className="container-site">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div className="order-2 lg:order-2">
@@ -145,8 +143,8 @@ export function Home() {
                 reveal
               />
               <p className="text-charcoal-600 leading-relaxed mb-8">
-                Founded by {siteInfo.founder} in {siteInfo.founded}, Gospel Victory Academy began with a simple conviction:
-                every child in Mathare deserves quality education. Today we serve learners across Early Years, Primary and
+                Founded by {siteInfo.founder}, Gospel Victory Academy began with a simple conviction:
+                every child in Mathare deserves quality education. Today the academy serves learners across Early Years, Primary and
                 Junior School, following the Competency-Based Curriculum with care, creativity and character at the centre.
               </p>
               <Link to="/about" className="btn-outline inline-flex items-center gap-2">
@@ -157,15 +155,15 @@ export function Home() {
             <div className="order-1 lg:order-1 relative">
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
-                  src={unsplash('photo-1562774053-701939374585')}
-                  alt="Gospel Victory Academy school compound"
+                  src={publicImages.campus}
+                  alt="Illustrative stock photo of a school building"
                   className="h-[500px] w-full object-cover"
                   loading="lazy"
                 />
                 <div className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-sm rounded-xl p-5 sm:p-7 shadow-xl border border-charcoal-100">
                   <h3 className="text-lg font-semibold text-charcoal-900">A place to grow</h3>
                   <p className="mt-1 text-sm text-charcoal-600">
-                    Rooted in Mathare, serving the community since {siteInfo.founded}.
+                    Rooted in Mathare, serving the community with purpose.
                   </p>
                 </div>
               </div>
@@ -236,7 +234,7 @@ export function Home() {
           <SectionHeading
             eyebrow="School Life"
             title="Every Day Is an Opportunity to Discover."
-            description="A photographic glimpse of real learner experiences at Gospel Victory Academy."
+            description="An illustrative preview of learning and community; academy-approved photography can replace these images."
             reveal
           />
           <MasonryGallery images={galleryImages} className="mt-14 sm:mt-20" />
@@ -256,8 +254,8 @@ export function Home() {
             <div className="relative">
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
-                  src={unsplash('photo-1560250097-0b93528c311a')}
-                  alt="Pastor Jennifer Jomo, Founder of Gospel Victory Academy"
+                  src={publicImages.leadership}
+                  alt="Illustrative stock photo of educators working together; not a portrait of the founder"
                   className="h-[500px] w-full object-cover"
                   loading="lazy"
                 />
@@ -280,9 +278,8 @@ export function Home() {
                 </div>
               </div>
               <p className="mt-6 text-charcoal-600 leading-relaxed">
-                "{siteInfo.founder} founded the school in {siteInfo.founded} after years of community ministry work in
-                Mathare. Her belief — that every child deserves the same quality of education as any child anywhere —
-                still drives everything we do."
+                Gospel Victory Academy was founded to make quality learning more accessible to
+                families in Mathare. Its founding purpose continues to shape a welcoming community where every learner can grow.
               </p>
               <Link to="/about" className="btn-primary mt-6 inline-flex items-center gap-2">
                 Meet Our Leadership
@@ -302,9 +299,16 @@ export function Home() {
             description="Gospel Victory Academy is a community hub where families, educators and neighbours grow together."
             reveal
           />
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 mt-14 sm:mt-20">
-            {[homeStats[0], homeStats[1], homeStats[3]].map((s) => (
-              <AnimatedCounter key={s.label} target={parseValue(s.value)} label={s.label} className="p-4 rounded-xl bg-charcoal-50 border border-charcoal-100" />
+          <div className="mt-14 grid gap-4 sm:grid-cols-3 sm:gap-6">
+            {[
+              ['A place to belong', 'A welcoming community for learners and families.'],
+              ['Learning with purpose', 'CBC learning shaped around skills, curiosity and growth.'],
+              ['Rooted in Mathare', 'A school grounded in the community it serves.'],
+            ].map(([title, description]) => (
+              <article key={title} className="border-t border-gold-500 pt-5">
+                <h3 className="font-display text-xl text-charcoal-900">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-charcoal-600">{description}</p>
+              </article>
             ))}
           </div>
           <p className="mt-12 text-center text-charcoal-600 leading-relaxed max-w-2xl mx-auto">
@@ -323,28 +327,21 @@ export function Home() {
             description="Selected news articles and school announcements."
             reveal
           />
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 mt-14 sm:mt-20">
-            {newsItems.map((article) => (
-              <article key={article.slug} className="news-card">
-                <div className="news-card-image">
-                  <img src={article.image} alt={article.title} loading="lazy" />
-                </div>
-                <div className="news-card-content">
-                  <div className="news-card-meta">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-forest-100 text-forest-700">
-                      {article.category}
-                    </span>
-                    <span className="text-charcoal-400">{article.date}</span>
-                  </div>
-                  <h3 className="news-card-title">{article.title}</h3>
-                  <p className="news-card-excerpt">{article.excerpt}</p>
-                  <Link to={`/news/${article.slug}`} className="news-card-link">
-                    Read story
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
+          <div className="mt-14 sm:mt-20 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+            <div className="border-l-2 border-gold-500 pl-6 sm:pl-10">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-forest-700">A place for new stories</p>
+              <h3 className="mt-4 max-w-2xl font-display text-3xl leading-tight text-charcoal-900 sm:text-4xl">
+                The best school stories are still being written.
+              </h3>
+            </div>
+            <div className="lg:justify-self-end">
+              <p className="max-w-md text-charcoal-600">
+                Check back for academy updates, learner projects and community moments, shared with the school’s approval.
+              </p>
+              <Link to="/news" className="news-card-link mt-5 inline-flex">
+                Visit news & events <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
           <div className="text-center mt-12 sm:mt-16">
             <Link to="/news" className="btn-outline inline-flex items-center gap-2">
@@ -394,9 +391,3 @@ function ShieldIcon() {
   );
 }
 
-function parseValue(v: string) {
-  return parseInt(v.replace(/\D/g, ''), 10) || 0;
-}
-
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;

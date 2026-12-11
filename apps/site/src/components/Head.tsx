@@ -2,7 +2,7 @@
  * Head — per-page SEO meta, Open Graph, canonical URL and structured data.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 interface HeadProps {
   title: string;
@@ -16,11 +16,14 @@ interface HeadProps {
 
 export function Head({ title, description, path, image, type = 'website', canonical, noIndex }: HeadProps) {
   const defaultTitle = 'Gospel Victory Academy — Every Child. Every Possibility. Every Future.';
-  const defaultDescription =
-    'A community-focused CBC school in Mathare, Nairobi, founded by Pastor Jennifer Jomo. Building knowledge, nurturing character and creating opportunities for every learner.';
-  const siteUrl = 'https://gospelvictory.ac.ke';
+  const siteUrl = typeof window === 'undefined' ? '' : window.location.origin;
   const fullCanonical = canonical ?? `${siteUrl}${path}`;
   const fullTitle = title ? `${title} | Gospel Victory Academy` : defaultTitle;
+  const socialImage = image?.endsWith('/images/og-default.jpg')
+    ? `${siteUrl}/gva-social-card.svg`
+    : image
+      ? image.startsWith('/') ? `${siteUrl}${image}` : image
+      : `${siteUrl}/gva-social-card.svg`;
 
   useEffect(() => {
     document.title = fullTitle;
@@ -51,11 +54,11 @@ export function Head({ title, description, path, image, type = 'website', canoni
     setProp('og:description', description);
     setProp('og:type', type);
     setProp('og:url', fullCanonical);
-    setProp('og:image', image ?? `${siteUrl}/images/og-default.jpg`);
+    setProp('og:image', socialImage);
     setProp('og:site_name', 'Gospel Victory Academy');
     setProp('twitter:title', fullTitle);
     setProp('twitter:description', description);
-    setProp('twitter:image', image ?? `${siteUrl}/images/og-default.jpg`);
+    setProp('twitter:image', socialImage);
     setProp('twitter:card', 'summary_large_image');
 
     // Canonical link
@@ -84,19 +87,13 @@ export function Head({ title, description, path, image, type = 'website', canoni
         addressRegion: 'Nairobi',
         addressCountry: 'KE',
       },
-      contactPoint: {
-        '@type': 'ContactPoint',
-        telephone: '+254 700 000 000',
-        contactType: 'admissions',
-        email: 'info@gospelvictory.ac.ke',
-      },
     });
     document.head.appendChild(schema);
 
     return () => {
       // leave schema in place; not removing on unmount to avoid flash
     };
-  }, [title, description, path, image, type, canonical, noIndex, fullTitle, fullCanonical]);
+  }, [title, description, path, image, type, canonical, noIndex, fullTitle, fullCanonical, socialImage, siteUrl]);
 
   return null;
 }

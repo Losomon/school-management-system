@@ -38,13 +38,9 @@ export function Preloader({ children }: PreloaderProps) {
 
   return (
     <div className="fixed inset-0 z-[100] bg-forest-700 text-white flex flex-col items-center justify-center transition-opacity duration-500">
-      <div className="relative h-14 w-14 mb-6 rounded-2xl bg-gold-500 flex items-center justify-center shadow-2xl shadow-gold-500/40">
-        <GraduationMark aria-hidden="true" />
-        <div className="absolute inset-0 rounded-2xl border border-white/30" />
-      </div>
-      <div className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-        Gospel Victory<span className="text-gold-400"> Academy</span>
-      </div>
+      <img src="/gva-mark.svg" alt="" className="mb-6 h-14 w-14 rounded-2xl shadow-2xl shadow-black/20" width="56" height="56" />
+      <div className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Gospel Victory Academy</div>
+      <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200">Every child. Every possibility. Every future.</p>
       <div className="mt-8 w-64 h-1.5 rounded-full bg-white/10 overflow-hidden">
         <div
           className="h-full bg-gold-400"
@@ -52,15 +48,5 @@ export function Preloader({ children }: PreloaderProps) {
         />
       </div>
     </div>
-  );
-}
-
-function GraduationMark() {
-  return (
-    <svg className="h-7 w-7 text-charcoal-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 2L2 7l10 5 10-5-10-5z" />
-      <path d="M2 17l10 5 10-5" />
-      <path d="M12 12L2 17l10-5" />
-    </svg>
   );
 }

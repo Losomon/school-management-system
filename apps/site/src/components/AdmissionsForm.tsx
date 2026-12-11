@@ -52,6 +52,7 @@ export function AdmissionsForm({ className }: { className?: string }) {
   const [errors, setErrors] = useState<FieldError>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [referenceNo, setReferenceNo] = useState<string | null>(null);
 
   const handleChange = useCallback(
     (k: keyof ContactSubmission, value: string | boolean) => {
@@ -70,13 +71,12 @@ export function AdmissionsForm({ className }: { className?: string }) {
     setStatus('submitting');
     setSubmitError(null);
     try {
-      await submitAdmissionsEnquiry(data);
+      const result = await submitAdmissionsEnquiry(data);
+      setReferenceNo(result.referenceNo);
       setStatus('success');
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatus('error');
-      setSubmitError(
-        err?.message ?? 'We could not send your enquiry. Please try again or call the school directly.',
-      );
+      setSubmitError(err instanceof Error ? err.message : 'We could not send your enquiry. Please try again.');
     }
   }, [data]);
 
@@ -93,9 +93,9 @@ export function AdmissionsForm({ className }: { className?: string }) {
           </div>
         </div>
         <p className="text-charcoal-600 leading-relaxed mb-6">
-          Your admissions enquiry has been sent to our office. We will respond within one working day.
-          In the meantime, you can call us or arrange a school visit.
+          Your admissions enquiry was submitted successfully. Keep this reference number if you need to follow up:
         </p>
+        {referenceNo && <p className="mb-6 font-mono text-sm font-semibold text-forest-700">{referenceNo}</p>}
         <div className="flex flex-col sm:flex-row gap-3">
           <Link to="/contact" className="btn-primary">
             Contact the School

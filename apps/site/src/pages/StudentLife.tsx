@@ -6,16 +6,15 @@
 
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, BookOpen, Users, Heart, Palette, Zap, GraduationCap, Calendar } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import {
   SectionHeading,
-  ScrollReveal,
   CTASection,
   MasonryGallery,
   Head,
 } from '@/components';
 import { fadeIn } from '@/lib/animation';
-import { siteInfo, galleryImages } from '@/content/site';
+import { galleryImages } from '@/content/site';
 
 const lifeMoments = [
   {
@@ -71,7 +70,7 @@ export function StudentLife() {
         <div className="absolute inset-0 z-0">
           <img
             src={unsplash('photo-1577896851231-70ef18881754')}
-            alt="Learners taking part in school activities"
+            alt="Illustrative stock photo of students taking part in an activity"
             className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
             loading="eager"
           />
@@ -103,11 +102,11 @@ export function StudentLife() {
             reveal
           />
           <div className="grid gap-8 lg:grid-cols-3 mt-16 sm:mt-20">
-            {lifeMoments.map((moment, i) => (
+            {lifeMoments.map((moment) => (
               <article key={moment.title} className="group relative rounded-2xl overflow-hidden">
                 <img
                   src={moment.image}
-                  alt={moment.title}
+                  alt={`Illustrative stock photo: ${moment.title}`}
                   className="h-64 sm:h-80 w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
                 />
@@ -129,7 +128,7 @@ export function StudentLife() {
           <SectionHeading
             eyebrow="Student Life Gallery"
             title="Moments From the School Day."
-            description="A photographic record of life at Gospel Victory Academy."
+            description="An illustrative preview of school life; academy-approved photography can replace these images."
             reveal
           />
           <MasonryGallery images={galleryImages} className="mt-14 sm:mt-20" />
@@ -155,5 +154,6 @@ export function StudentLife() {
   );
 }
 
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
+function unsplash(id: string, width = 1600) {
+  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
+}
