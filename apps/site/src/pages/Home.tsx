@@ -5,7 +5,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, MapPin, Calendar, GraduationCap, Star, Users, ScrollDown } from 'lucide-react';
+import { ArrowRight, ChevronRight, MapPin, Calendar, GraduationCap, Star, Users, ArrowDown, BookOpen } from 'lucide-react';
 import {
   SectionHeading,
   ScrollReveal,
@@ -120,7 +120,7 @@ export function Home() {
 
           <div className="mt-12 sm:mt-16 flex items-center justify-center">
             <button className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors" aria-label="Scroll down">
-              <ScrollDown className="h-5 w-5 animate-bounce" />
+              <ArrowDown className="h-5 w-5 animate-bounce" />
             </button>
           </div>
         </div>

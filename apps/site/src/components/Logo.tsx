@@ -22,7 +22,7 @@ export function Logo({ className = '', size = 'medium' }: { className?: string; 
         </svg>
         <div className="absolute inset-0 rounded-2xl border border-gold-500/40" />
       </div>
-      <span className={sizes[size]} className="font-display text-charcoal-900">
+      <span className={`${sizes[size]} font-display text-charcoal-900`}>
         Gospel Victory<span className="text-forest-700"> Academy</span>
       </span>
     </Link>

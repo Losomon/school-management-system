@@ -59,8 +59,6 @@ export function Header() {
     return () => {};
   }, [mobileOpen]);
 
-  const isActive = (href: string) => location.pathname === href || (href !== '/' && location.pathname.startsWith(`${href}/`));
-
   return (
     <>
         <header
@@ -116,7 +114,7 @@ export function Header() {
             id="mobile-menu"
             className="fixed inset-0 z-[60] bg-charcoal-900/98 backdrop-blur-sm flex flex-col"
             role="menu"
-            tabindex="-1"
+            tabIndex={-1}
           >
             <div className="flex flex-1 items-center justify-center px-6 sm:px-12 text-center space-y-8">
               <div className="flex items-center gap-2 shrink-0 mx-auto mb-2">

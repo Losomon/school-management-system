@@ -19,7 +19,6 @@ export function SectionHeading({
   title,
   description,
   className,
-  reveal = true,
   revealVariant = 'up',
 }: SectionHeadingProps) {
   const ref = useRef<HTMLDivElement>(null);

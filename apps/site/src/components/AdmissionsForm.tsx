@@ -5,7 +5,7 @@
 
 import { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, User, BookOpen, AlertCircle, CheckCircle } from 'lucide-react';
+import { Mail, Phone, User, AlertCircle, CheckCircle } from 'lucide-react';
 import { submitAdmissionsEnquiry, type ContactSubmission } from '../lib/api';
 
 const learningStages = [
@@ -36,7 +36,7 @@ function validateForm(d: ContactSubmission): FieldError {
   else if (!emailRe.test(d.email)) e.email = 'Enter a valid email address';
   if (!d.phone.trim()) e.phone = 'Contact number is required';
   else if (!phoneRe.test(d.phone)) e.phone = 'Enter a valid phone number';
-  if (!d.learnerName.trim()) e.learnerName = 'Learner\'s name is required';
+  if (!d.learnerName?.trim()) e.learnerName = 'Learner\'s name is required';
   else if (d.learnerName.trim().length < 2) e.learnerName = 'Name must be at least 2 characters';
   if (!d.subject) e.stage = 'Please select an intended class or learning stage';
   if (!d.message.trim()) e.message = 'Please tell us about your enquiry';
@@ -160,7 +160,7 @@ export function AdmissionsForm({ className }: { className?: string }) {
             label="Intended class or stage *"
             as="select"
             value={data.subject}
-            onChange={(e) => handleChange('subject', e.target.value)}
+            onChange={(v) => handleChange('subject', v)}
             error={errors.stage}
           >
             <option value="">Select a learning stage</option>
@@ -176,7 +176,7 @@ export function AdmissionsForm({ className }: { className?: string }) {
             as="textarea"
             rows={4}
             value={data.message}
-            onChange={(e) => handleChange('message', e.target.value)}
+            onChange={(v) => handleChange('message', v)}
             error={errors.message}
           />
         </div>
@@ -186,7 +186,7 @@ export function AdmissionsForm({ className }: { className?: string }) {
             <input
               type="checkbox"
               checked={data.consent}
-              onChange={(e) => handleChange('consent', String(e.target.checked))}
+              onChange={(e) => handleChange('consent', e.target.checked)}
               className="w-5 h-5 rounded border-charcoal-200 text-forest-700 focus:ring-forest-600 mt-0.5"
               required
             />

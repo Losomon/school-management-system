@@ -38,6 +38,7 @@ export interface ContactSubmission {
   name: string;
   email: string;
   phone: string;
+  learnerName?: string;
   subject: string;
   message: string;
   consent: boolean;

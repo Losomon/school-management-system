@@ -5,7 +5,7 @@
 
 import { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MessageCircle, AlertCircle, CheckCircle } from 'lucide-react';
+import { Mail, Phone, AlertCircle, CheckCircle } from 'lucide-react';
 import { submitContactEnquiry, type ContactSubmission } from '../lib/api';
 
 const subjects = [
@@ -156,7 +156,7 @@ export function ContactForm({ className }: { className?: string }) {
             <input
               type="checkbox"
               checked={data.consent}
-              onChange={(e) => handleChange('consent', String(e.target.checked))}
+              onChange={(e) => handleChange('consent', e.target.checked)}
               className="w-5 h-5 rounded border-charcoal-200 text-forest-700 focus:ring-forest-600 mt-0.5"
               required
             />

@@ -79,6 +79,7 @@ export function MasonryGallery({ images, className }: MasonryGalleryProps) {
               }`}
               role="griditem"
               aria-label={image.alt}
+              onClick={() => openLightbox(filtered.indexOf(image))}
             >
               <img
                 src={image.src}

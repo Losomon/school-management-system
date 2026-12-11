@@ -4,8 +4,6 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { Logo } from './Logo';
-
 interface PreloaderProps {
   children: React.ReactNode;
 }
@@ -50,8 +48,7 @@ export function Preloader({ children }: PreloaderProps) {
       <div className="mt-8 w-64 h-1.5 rounded-full bg-white/10 overflow-hidden">
         <div
           className="h-full bg-gold-400"
-          style={{ width: `${progress}%` }}
-          transition="width 0.1s linear"
+          style={{ width: `${progress}%`, transition: 'width 0.1s linear' }}
         />
       </div>
     </div>

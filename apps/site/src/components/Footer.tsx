@@ -11,7 +11,6 @@ import {
   Facebook,
   X,
   Instagram,
-  Linkedin,
   GraduationCap,
 } from 'lucide-react';
 
