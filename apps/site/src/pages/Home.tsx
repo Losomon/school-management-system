@@ -29,7 +29,7 @@ export function Home() {
   useEffect(() => {
     // Hero entrance animations
     fadeIn(heroRef.current, { duration: 0.9 });
-    const titleWrap = heroRef.current?.querySelector('.hero-title-wrap');
+    const titleWrap = heroRef.current?.querySelector('.hero-title-wrap') as HTMLElement | null;
     scrollReveal(titleWrap, { variant: 'up', once: true, delay: 0.2 });
   }, []);
 
@@ -203,7 +203,7 @@ export function Home() {
           <div className="relative mt-16 sm:mt-20">
             <div className="absolute inset-0 h-0.5 bg-charcoal-100" aria-hidden="true" />
             <div className="relative grid gap-8 sm:grid-cols-3 items-start">
-              {homePathways.map((p, i) => (
+              {homePathways.map((p) => (
                 <div key={p.number} className="text-center sm:text-left">
                   <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-forest-700 text-white text-xl font-bold mx-auto sm:mx-0 mb-4">
                     {p.number}

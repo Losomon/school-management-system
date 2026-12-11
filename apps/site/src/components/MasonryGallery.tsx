@@ -7,7 +7,7 @@ import { useState, useCallback } from 'react';
 import { Lightbox } from './Lightbox';
 import { ChevronRight } from 'lucide-react';
 
-interface GalleryImage {
+export interface GalleryImage {
   id: string;
   src: string;
   alt: string;

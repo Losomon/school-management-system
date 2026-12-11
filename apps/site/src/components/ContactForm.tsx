@@ -5,7 +5,7 @@
 
 import { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, AlertCircle, CheckCircle } from 'lucide-react';
+import { Mail, AlertCircle, CheckCircle } from 'lucide-react';
 import { submitContactEnquiry, type ContactSubmission } from '../lib/api';
 
 const subjects = [
@@ -133,7 +133,7 @@ export function ContactForm({ className }: { className?: string }) {
           label="Subject *"
           as="select"
           value={data.subject}
-          onChange={(e) => handleChange('subject', e.target.value)}
+          onChange={(v) => handleChange('subject', v)}
           error={errors.subject}
         >
           <option value="">Select a subject</option>
@@ -147,7 +147,7 @@ export function ContactForm({ className }: { className?: string }) {
           as="textarea"
           rows={5}
           value={data.message}
-          onChange={(e) => handleChange('message', e.target.value)}
+          onChange={(v) => handleChange('message', v)}
           error={errors.message}
           icon={<MessageIcon aria-hidden="true" />}
         />

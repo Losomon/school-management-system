@@ -10,6 +10,8 @@
  * - No learner names appear with photos (gallery consent rule).
  */
 
+import type { GalleryImage } from '@/components/MasonryGallery';
+
 const unsplash = (id: string, width = 1600) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
 export const siteInfo = {
@@ -114,7 +116,7 @@ export const newsItems = [
 ];
 
 // Temporary imagery reflecting Kenyan school environments — MUST be replaced with academy photos.
-export const galleryImages = [
+export const galleryImages: GalleryImage[] = [
   { id: 'g1', src: unsplash('photo-1509062522246-3755977927d7'), alt: 'Learners engaged in a classroom activity', caption: 'Classroom learning', category: 'Classroom activities', size: 'large' },
   { id: 'g2', src: unsplash('photo-1461896836934-ffe607ba8211'), alt: 'Children taking part in sports and physical activity', caption: 'Sports and recreation', category: 'Student experiences', size: 'medium' },
   { id: 'g3', src: unsplash('photo-1516280440614-37939bbacd81'), alt: 'Learners in a creative arts session', caption: 'Creative arts and expression', category: 'Creative learning', size: 'small' },

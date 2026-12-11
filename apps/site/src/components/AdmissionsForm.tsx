@@ -150,7 +150,7 @@ export function AdmissionsForm({ className }: { className?: string }) {
             id="learnerName"
             label="Learner\'s name *"
             type="text"
-            value={data.learnerName}
+            value={data.learnerName ?? ''}
             onChange={(v) => handleChange('learnerName', v)}
             error={errors.learnerName}
             icon={<User className="h-5 w-5" aria-hidden="true" />}
