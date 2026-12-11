@@ -12,6 +12,7 @@ import {
   CTASection,
   AnimatedCounter,
   MasonryGallery,
+  Head,
 } from '@/components';
 import {
   siteInfo,
@@ -35,6 +36,12 @@ export function Home() {
 
   return (
     <>
+      <Head
+        title="Home"
+        description="Gospel Victory Academy — a community-focused CBC school in Mathare, Nairobi. Every child deserves a chance to shine."
+        path="/"
+        image="/images/og-default.jpg"
+      />
       {/* SECTION 1 — Cinematic Hero */}
       <section ref={heroRef} className="hero relative overflow-hidden" aria-labelledby="hero-title">
         <div className="absolute inset-0 z-0">

@@ -12,3 +12,4 @@ export { PageTransition } from './PageTransition';
 export { Preloader } from './Preloader';
 export { ScrollReveal } from './ScrollReveal';
 export { SectionHeading } from './SectionHeading';
+export { Head } from './Head';

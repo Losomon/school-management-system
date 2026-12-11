@@ -7,11 +7,9 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, GraduationCap, Star, Users, Handshake, Building2, BookOpen, Heart, Shield, Lightbulb, Target } from 'lucide-react';
 import {
-  SectionHeading,
   ScrollReveal,
   CTASection,
-  FAQAccordion,
-  AnimatedCounter,
+  Head,
 } from '@/components';
 import { fadeIn } from '@/lib/animation';
 import { siteInfo, aboutContent } from '@/content/site';
@@ -38,6 +36,12 @@ export function About() {
 
   return (
     <>
+      <Head
+        title="About Us"
+        description="About Gospel Victory Academy — our vision, values, and community in Mathare, Nairobi."
+        path="/about"
+        image="/images/og-default.jpg"
+      />
       {/* SECTION 1 — About Hero */}
       <section ref={heroRef} className="relative min-h-[70vh] sm:min-h-[80vh] lg:min-h-[90vh] flex items-center overflow-hidden" aria-labelledby="about-hero-title">
         <div className="absolute inset-0 z-0">
@@ -364,7 +368,7 @@ export function About() {
                 { icon: Handshake, label: 'Families', desc: 'Active parent partnership' },
                 { icon: GraduationCap, label: 'Teachers', desc: 'Dedicated educators' },
                 { icon: Building2, label: 'Neighbourhood', desc: 'Rooted in Mathare' },
-              ].map((item, index) => (
+              ].map((item) => (
                 <div key={item.label} className="p-5 rounded-xl bg-white border border-charcoal-100 hover:border-gold-200 transition-colors">
                   <div className="feature-icon-gold" aria-hidden="true">
                     <item.icon className="h-5 w-5" />

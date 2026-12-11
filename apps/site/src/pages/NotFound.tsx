@@ -1,44 +1,45 @@
+/*
+ * 404 Not Found — Gospel Victory Academy
+ */
+
 import { Link } from 'react-router-dom';
-import { Home, ArrowLeft } from 'lucide-react';
+import { ScrollReveal } from '@/components';
+import { Head } from '@/components/Head';
+
+const unsplash = (id: string, width = 1600) =>
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
 
 export function NotFound() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center px-4">
-      <div className="text-center max-w-md">
-        <div className="mb-8">
-          <span className="text-9xl font-bold text-brand-100">404</span>
+    <>
+      <Head title="Page Not Found" description="Page not found." path="/" noIndex />
+      <section className="section py-24 text-center">
+        <div className="container-site">
+          <div className="relative inline-flex items-center justify-center">
+            <img
+              src={unsplash('photo-1562774053-701939374585')}
+              alt=""
+              className="h-64 sm:h-80 w-full sm:w-auto object-cover rounded-3xl opacity-60"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+              <span className="text-6xl sm:text-8xl font-bold">404</span>
+            </div>
+          </div>
+          <ScrollReveal variant="up" once className="mt-12">
+            <h2 className="text-3xl sm:text-4xl font-semibold text-charcoal-900 mb-4">Page Not Found</h2>
+            <p className="text-lg text-charcoal-600 max-w-xl mx-auto mb-8 leading-relaxed">
+              We couldn't find the page you're looking for. It may have moved or no longer exists.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link to="/" className="btn-primary">Return to Home</Link>
+              <Link to="/contact" className="btn-outline">Contact the School</Link>
+            </div>
+          </ScrollReveal>
         </div>
-        <h1 className="text-3xl font-bold text-ink-900 mb-4">Page Not Found</h1>
-        <p className="text-ink-600 mb-8">
-          Sorry, we couldn't find the page you're looking for. It might have been moved or doesn't exist.
-        </p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link to="/" className="btn-site-primary inline-flex items-center gap-2">
-            <Home className="h-5 w-5" aria-hidden="true" />
-            Go Home
-          </Link>
-          <button
-            onClick={() => window.history.back()}
-            className="btn-site-secondary inline-flex items-center gap-2"
-          >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-            Go Back
-          </button>
-        </div>
-        <div className="mt-10 pt-8 border-t border-line">
-          <h3 className="font-semibold text-ink-900 mb-4">Popular Pages</h3>
-          <nav aria-label="Popular pages">
-            <ul className="grid sm:grid-cols-2 gap-3 text-center">
-              <li><Link to="/about" className="btn-site-outline w-full">About HSMS</Link></li>
-              <li><Link to="/admissions" className="btn-site-outline w-full">Admissions</Link></li>
-              <li><Link to="/academics" className="btn-site-outline w-full">Academics</Link></li>
-              <li><Link to="/facilities" className="btn-site-outline w-full">Facilities</Link></li>
-              <li><Link to="/student-life" className="btn-site-outline w-full">Student Life</Link></li>
-              <li><Link to="/contact" className="btn-site-outline w-full">Contact Us</Link></li>
-            </ul>
-          </nav>
-        </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
+
+export default NotFound;
