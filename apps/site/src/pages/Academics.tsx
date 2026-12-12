@@ -69,8 +69,7 @@ export function Academics() {
         title={<>Learning today. <span className="italic text-gold-300">Shaping tomorrow.</span></>}
         description="A competency-based education that develops knowledge, character and individual potential — where curiosity becomes capability."
         image={publicImages.classroom}
-        imageId="photo-1509062522246-3755977927d7"
-        alt="Illustrative stock photo of learners engaged in a classroom"
+        alt="Learners engaged in a classroom at Gospel Victory Academy"
         primary={{ label: 'Enquire About Admission', href: '/admissions' }}
         secondary={{ label: 'Arrange a Visit', href: '/contact' }}
       />

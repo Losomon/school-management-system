@@ -19,8 +19,7 @@ export function Gallery() {
         title={<>Small moments.<br /><span className="italic text-gold-300">Big possibilities.</span></>}
         description="Explore themes of learning, creativity and community through illustrative photography."
         image={publicImages.students}
-        imageId="photo-1523240795612-9a054b0db644"
-        alt="Illustrative stock photo of students sharing a learning moment"
+        alt="Learners sharing a learning moment at Gospel Victory Academy"
       >
         <Link to="#photo-journal" className="mt-9 inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-white no-underline">
           Browse the journal

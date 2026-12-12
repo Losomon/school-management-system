@@ -1,37 +1,125 @@
-const unsplash = (id: string, w: number) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+/*
+ * Local photography for Gospel Victory Academy.
+ *
+ * All images live in `public/images/` and were supplied by the school.
+ * Masters are served as the largest `srcset` candidate; `-640w`, `-1024w`,
+ * `-1600w` and `-2400w` variants (generated at the same aspect ratio) are
+ * offered only when narrower than the master. `localSrcSet` mirrors that
+ * rule from the width manifest below — keep the two in sync when adding
+ * photographs.
+ *
+ * Consent note: learner photographs must only be published with appropriate
+ * parental/guardian consent (see the safeguarding policy page).
+ */
 
-const photo = (id: string, width = 1200) => unsplash(id, width);
+const IMAGES_DIR = '/images';
 
-/** Responsive srcset for an Unsplash photo id (phones get 640w, not 1600w). */
-export function unsplashSrcSet(id: string) {
-  return [640, 960, 1280, 1600].map((w) => `${unsplash(id, w)} ${w}w`).join(', ');
+/** Master width/height per file, used to build correct responsive srcsets. */
+const dimensions: Record<string, { width: number; height: number }> = {
+  'hero-learners.jpg': { width: 1200, height: 630 },
+  'introduction-school.jpg': { width: 1200, height: 800 },
+  'academics-learning.jpg': { width: 1800, height: 1200 },
+  'why-gva-community.jpg': { width: 1140, height: 760 },
+  'leadership-founder.jpg': { width: 2048, height: 1365 },
+  'environment-school.jpg': { width: 980, height: 653 },
+  'environment-classroom.jpg': { width: 900, height: 600 },
+  'admissions-next-chapter.jpg': { width: 2500, height: 1668 },
+  'contact-visit.jpg': { width: 1000, height: 667 },
+  'news-community.jpg': { width: 4288, height: 3216 },
+  'student-life-01.jpg': { width: 1200, height: 800 },
+  'student-life-02.jpg': { width: 1000, height: 660 },
+  'student-life-03.jpg': { width: 800, height: 500 },
+  'student-life-04.jpg': { width: 2560, height: 1587 },
+  'student-life-05.jpg': { width: 2500, height: 1667 },
+  'student-life-06.jpg': { width: 2200, height: 1467 },
+  'student-life-07.jpg': { width: 2500, height: 1667 },
+  'student-life-08.jpg': { width: 2304, height: 1728 },
+  'student-life-09.jpg': { width: 1500, height: 841 },
+  'student-life-10.jpg': { width: 1280, height: 960 },
+  'student-life-11.jpg': { width: 800, height: 600 },
+  'student-life-12.jpg': { width: 1147, height: 860 },
+  'student-life-13.jpg': { width: 768, height: 472 },
+};
+
+const VARIANT_WIDTHS = [640, 1024, 1600, 2400];
+
+const file = (name: string) => `${IMAGES_DIR}/${name}`;
+
+/**
+ * Build a `srcset` for a local master image. Variants follow the
+ * `<name>-<width>w.jpg` convention in `public/images/`.
+ */
+export function localSrcSet(src: string): string | undefined {
+  const name = src.split('/').pop();
+  if (!name) return undefined;
+  const dims = dimensions[name];
+  if (!dims) return undefined;
+  const base = name.replace(/\.jpg$/, '');
+  const candidates = VARIANT_WIDTHS.filter((w) => w < dims.width).map(
+    (w) => `${IMAGES_DIR}/${base}-${w}w.jpg ${w}w`,
+  );
+  candidates.push(`${src} ${dims.width}w`);
+  return candidates.join(', ');
 }
 
-export const unsplashSizes = '(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1200px';
+export function imageDimensions(src: string): { width: number; height: number } | undefined {
+  const name = src.split('/').pop();
+  return name ? dimensions[name] : undefined;
+}
 
-/** Social share image: a real 1200x630 JPG (SVG og:image is not rendered by most platforms). */
-export const ogImageUrl =
-  'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&h=630&q=80';
+export const imageSizes = {
+  hero: '100vw',
+  fullWidth: '100vw',
+  editorial: '(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1200px',
+  half: '(max-width: 1023px) 100vw, 50vw',
+  gallery: '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw',
+};
+
+/** Social share image: the supplied 1200×630 hero photograph. */
+export const ogImageUrl = file('hero-learners.jpg');
 
 export const publicImages = {
-  hero: photo('photo-1523050854058-8df90110c9f1'),
-  campus: photo('photo-1562774053-701939374585'),
-  classroom: photo('photo-1509062522246-3755977927d7'),
-  students: photo('photo-1523240795612-9a054b0db644'),
-  science: photo('photo-1532094349884-543bc11b234d'),
-  library: photo('photo-1524995997946-a1c2e315a42f'),
-  sports: photo('photo-1461896836934-ffe607ba8211'),
-  football: photo('photo-1579952363873-27f3bade9f55'),
-  arts: photo('photo-1516280440614-37939bbacd81'),
-  music: photo('photo-1507838153414-b4b713384a76'),
-  graduation: photo('photo-1523580846011-d3a5bc25702b'),
-  principal: photo('photo-1560250097-0b93528c311a'),
-  leadership: photo('photo-1551836022-d5d88e9218df'),
-  campusLife: photo('photo-1577896851231-70ef18881754'),
-  computerLab: photo('photo-1516321318423-f06f85e504b3'),
-  cultural: photo('photo-1529156069898-49953e39b3ac'),
-  admissions: photo('photo-1564981797816-1043664bf78d'),
-  boarding: photo('photo-1568598035460-8c72643a1bfc'),
-  dining: photo('photo-1517248135467-4c7edcad34c4'),
+  hero: file('hero-learners.jpg'),
+  introduction: file('introduction-school.jpg'),
+  campus: file('environment-school.jpg'),
+  classroom: file('academics-learning.jpg'),
+  students: file('student-life-01.jpg'),
+  science: file('student-life-07.jpg'),
+  library: file('student-life-09.jpg'),
+  sports: file('student-life-05.jpg'),
+  football: file('student-life-06.jpg'),
+  arts: file('student-life-10.jpg'),
+  music: file('student-life-12.jpg'),
+  graduation: file('student-life-08.jpg'),
+  principal: file('leadership-founder.jpg'),
+  leadership: file('leadership-founder.jpg'),
+  campusLife: file('introduction-school.jpg'),
+  computerLab: file('student-life-11.jpg'),
+  cultural: file('news-community.jpg'),
+  admissions: file('admissions-next-chapter.jpg'),
+  boarding: file('environment-classroom.jpg'),
+  dining: file('student-life-13.jpg'),
+  chooseUs: file('why-gva-community.jpg'),
+  environment: file('environment-school.jpg'),
+  environmentAlt: file('environment-classroom.jpg'),
+  admissionsCta: file('admissions-next-chapter.jpg'),
+  contact: file('contact-visit.jpg'),
+  news: file('news-community.jpg'),
 };
+
+/** All thirteen supplied student-life photographs, in filename order. */
+export const studentLifeImages: string[] = [
+  'student-life-01.jpg',
+  'student-life-02.jpg',
+  'student-life-03.jpg',
+  'student-life-04.jpg',
+  'student-life-05.jpg',
+  'student-life-06.jpg',
+  'student-life-07.jpg',
+  'student-life-08.jpg',
+  'student-life-09.jpg',
+  'student-life-10.jpg',
+  'student-life-11.jpg',
+  'student-life-12.jpg',
+  'student-life-13.jpg',
+].map(file);

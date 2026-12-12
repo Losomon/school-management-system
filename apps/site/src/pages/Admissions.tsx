@@ -22,8 +22,7 @@ export function Admissions() {
         title={<>A new chapter <span className="italic text-gold-300">starts with a conversation.</span></>}
         description="Tell us what you’re looking for. The academy can guide you on class availability, the current process and arranging a visit."
         image={publicImages.admissions}
-        imageId="photo-1564981797816-1043664bf78d"
-        alt="Illustrative stock photo of a student preparing to learn"
+        alt="A learner preparing to learn at Gospel Victory Academy"
         primary={{ label: 'Make an enquiry', href: '#enquire' }}
         secondary={{ label: 'Ask about a visit', href: '/contact' }}
       />

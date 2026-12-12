@@ -64,8 +64,7 @@ export function StudentLife() {
         title={<>Growing beyond <span className="italic text-gold-300">the classroom.</span></>}
         description="From lessons to play, creativity to community — every part of the school day helps learners discover who they are and what they can become."
         image={publicImages.campusLife}
-        imageId="photo-1577896851231-70ef18881754"
-        alt="Illustrative stock photo of students taking part in an activity"
+        alt="Learners taking part in school life at Gospel Victory Academy"
         primary={{ label: 'Enquire About Admission', href: '/admissions' }}
         secondary={{ label: 'View Gallery', href: '/gallery' }}
       />
@@ -84,7 +83,7 @@ export function StudentLife() {
               <article key={moment.title} className="group relative rounded-2xl overflow-hidden" tabIndex={0}>
                 <img
                   src={moment.image}
-                  alt={`Illustrative stock photo: ${moment.title}`}
+                  alt={`${moment.title} at Gospel Victory Academy`}
                   className="h-64 sm:h-80 w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
                   width="800"

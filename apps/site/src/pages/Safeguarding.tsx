@@ -30,8 +30,7 @@ export function Safeguarding() {
         title={<>Every learner deserves <span className="italic text-gold-300">to feel safe.</span></>}
         description="Learner wellbeing matters. This page is being aligned with the academy’s approved policy and official reporting contacts."
         image={publicImages.students}
-        imageId="photo-1523240795612-9a054b0db644"
-        alt="Illustrative stock photo of students learning together"
+        alt="Learners learning together at Gospel Victory Academy"
         primary={{ label: 'Ask for the approved contact', href: '/contact' }}
       />
 
@@ -65,7 +64,7 @@ export function Safeguarding() {
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
                   src={publicImages.students}
-                  alt="Illustrative stock photo of students learning together"
+                  alt="Learners learning together at Gospel Victory Academy"
                   className="h-80 sm:h-[400px] w-full object-cover"
                   loading="lazy"
                   width="1200"

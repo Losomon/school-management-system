@@ -19,8 +19,7 @@ export function News() {
         title={<>The next chapter <span className="italic text-gold-300">starts here.</span></>}
         description="Notes from school life, learning and the community — shared as academy-approved stories become available."
         image={publicImages.cultural}
-        imageId="photo-1529156069898-49953e39b3ac"
-        alt="Illustrative stock photo of a community activity"
+        alt="The Gospel Victory Academy community at school"
       />
 
       <section className="section bg-ivory-100" aria-labelledby="updates-heading">

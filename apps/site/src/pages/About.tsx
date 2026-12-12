@@ -42,8 +42,7 @@ export function About() {
         title={<>Rooted in purpose.<br /><span className="italic text-gold-300">Growing through education.</span></>}
         description="Discover the story, vision and people behind Gospel Victory Academy — a learning community committed to nurturing young minds and creating opportunities for children."
         image={publicImages.campus}
-        imageId="photo-1562774053-701939374585"
-        alt="Illustrative stock photo of a school campus"
+        alt="Gospel Victory Academy school campus"
         primary={{ label: 'Explore Admissions', href: '/admissions' }}
         secondary={{ label: 'Arrange a Visit', href: '/contact' }}
         breadcrumb={[{ label: 'Home', href: '/' }, { label: 'About Us' }]}
@@ -56,7 +55,7 @@ export function About() {
             <div className="relative aspect-[4/5] lg:aspect-[3/4] rounded-2xl overflow-hidden sticky top-24">
               <img
                 src={publicImages.campusLife}
-                alt="Illustrative stock photo of a classroom community"
+                alt="Classroom community at Gospel Victory Academy"
                 className="h-full w-full object-cover"
                 loading="lazy"
               />
@@ -115,7 +114,7 @@ export function About() {
               <div className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
                   src={publicImages.principal}
-                  alt={`Illustrative stock photo of an educator; not a portrait of ${siteInfo.founder}`}
+                  alt="School leadership at Gospel Victory Academy"
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />
@@ -236,7 +235,7 @@ export function About() {
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden sticky top-24">
               <img
                 src={publicImages.classroom}
-                alt="Illustrative stock photo of learners engaged in collaborative learning"
+                alt="Learners engaged in collaborative learning at Gospel Victory Academy"
                 className="h-full w-full object-cover"
                 loading="lazy"
               />

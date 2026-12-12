@@ -5,17 +5,18 @@
  * - Items marked [VERIFY] must be confirmed by the school before publication.
  * - Verified contact channels, dates and policies must be supplied by the
  *   school before they are displayed.
- * - Temporary imagery (Unsplash) reflects Kenyan school environments and MUST be
- *   replaced with authorised Gospel Victory Academy photography before go-live.
+ * - Photography is supplied by the school and stored in `public/images/`.
+ *   Captions stay deliberately general; give each photograph a specific
+ *   caption once its content and publication consent are confirmed.
  * - No learner names appear with photos (gallery consent rule).
  */
 
 import type { GalleryImage } from '@/components/MasonryGallery';
-import { publicImages } from '../config/images';
+import { studentLifeImages } from '../config/images';
 
 export const siteInfo = {
   name: 'Gospel Victory Academy',
-  tagline: 'Every Child. Every Possibility. Every Future.',
+  tagline: 'Every Child Has a Story. Every Story Deserves a Future.',
   description:
     'A community-focused CBC school in Mathare, Nairobi, founded by Pastor Jennifer Jomo. ' +
     'Building knowledge, nurturing character and creating opportunities for every learner.',
@@ -89,17 +90,38 @@ export interface NewsStory {
 // Keep the public feed empty until academy-approved stories are available.
 export const newsItems: NewsStory[] = [];
 
-// Stock images are editorial stand-ins, not photographs of Gospel Victory Academy.
-export const galleryImages: GalleryImage[] = [
-  { id: 'g1', src: publicImages.classroom, alt: 'Illustrative stock photo of a classroom learning activity', caption: 'A day of discovery', category: 'Learning', size: 'large' },
-  { id: 'g2', src: publicImages.sports, alt: 'Illustrative stock photo of children taking part in sport', caption: 'Movement and play', category: 'Sport & play', size: 'medium' },
-  { id: 'g3', src: publicImages.arts, alt: 'Illustrative stock photo of a creative arts performance', caption: 'Creative expression', category: 'Arts & culture', size: 'small' },
-  { id: 'g4', src: publicImages.students, alt: 'Illustrative stock photo of students learning together', caption: 'Learning together', category: 'Learning', size: 'medium' },
-  { id: 'g5', src: publicImages.cultural, alt: 'Illustrative stock photo of a group sharing an outdoor activity', caption: 'A sense of belonging', category: 'Community', size: 'small' },
-  { id: 'g6', src: publicImages.library, alt: 'Illustrative stock photo of books and reading', caption: 'Time to read', category: 'Learning', size: 'medium' },
-  { id: 'g7', src: publicImages.music, alt: 'Illustrative stock photo of a music performance', caption: 'Finding a rhythm', category: 'Arts & culture', size: 'medium' },
-  { id: 'g8', src: publicImages.science, alt: 'Illustrative stock photo of a practical science activity', caption: 'Questions become discoveries', category: 'Learning', size: 'medium' },
+// School-supplied student-life photographs. Captions are intentionally
+// general ("a glimpse into student life") until the school confirms a
+// specific caption and publication consent for each photograph.
+const studentLifeCaptions = [
+  'Learning together',
+  'Time with friends',
+  'Curiosity in action',
+  'Play, energy and laughter',
+  'Discovering something new',
+  'Growing side by side',
+  'Moments that build confidence',
+  'Together as a community',
+  'Everyday joy at school',
+  'Exploring and creating',
+  'Learning beyond the desk',
+  'Friendship and teamwork',
+  'A place to belong',
 ];
+
+const studentLifeSizes: Array<'large' | 'medium' | 'small'> = [
+  'large', 'small', 'medium', 'medium', 'small', 'large', 'medium',
+  'small', 'medium', 'large', 'small', 'medium', 'small',
+];
+
+export const galleryImages: GalleryImage[] = studentLifeImages.map((src, i) => ({
+  id: `student-life-${i + 1}`,
+  src,
+  alt: 'Learners at Gospel Victory Academy',
+  caption: studentLifeCaptions[i],
+  category: 'Student life',
+  size: studentLifeSizes[i],
+}));
 
 export const admissionsFaqs = [
   {
@@ -153,7 +175,7 @@ export const safeguardingContent = {
 /** Slim announcement bar (above the main navigation). */
 export const announcementBar = {
   text: 'Welcome to Gospel Victory Academy | Mathare, Nairobi',
-  href: '/admissions',
+  href: '/about',
 };
 
 /** Global navigation. Order matters: left-to-right on desktop. */
@@ -212,7 +234,7 @@ export const studentLifeContent = {
   eyebrow: 'Student Life',
   title: 'Growing Beyond the Classroom.',
   description:
-    'A layered preview of learning and community at Gospel Victory Academy. Academy-approved photography can replace these images.',
+    'From the classroom to the playground, school days at Gospel Victory Academy are full of learning, friendship and discovery — a glimpse into student life.',
   button: { label: 'Discover Student Life', href: '/student-life' },
 };
 

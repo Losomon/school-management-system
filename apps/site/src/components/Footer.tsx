@@ -1,4 +1,4 @@
-import { ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { siteInfo, contactDetails, siteNavigation, copyrightHolder } from '../content/site';
 import { Logo } from './Logo';
@@ -54,14 +54,17 @@ export function Footer() {
               <span>{contactDetails.address}</span>
             </div>
             <div className="flex items-start gap-3">
-              <span className="text-gold-400 shrink-0" aria-hidden="true">☎</span>
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
               <span>{contactDetails.telephone}</span>
             </div>
             <div className="flex items-start gap-3">
-              <span className="text-gold-400 shrink-0" aria-hidden="true">✉</span>
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
               <a href={`mailto:${contactDetails.email}`} className="no-underline hover:text-gold-300">{contactDetails.email}</a>
             </div>
-            <div>{contactDetails.officeHours}</div>
+            <div className="flex items-start gap-3">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
+              <span>{contactDetails.officeHours}</span>
+            </div>
           </div>
           <div className="flex items-center gap-4 text-sm text-forest-100/80">
             <Link to="/contact" className="inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-gold-400 underline-offset-4 hover:text-gold-200">

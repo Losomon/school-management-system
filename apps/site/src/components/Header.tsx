@@ -68,9 +68,9 @@ export function Header() {
     <header className={`site-header sticky top-0 z-50 ${scrolled ? 'site-header-scrolled' : ''}`}>
       {announcementBar && (
         <div className="bg-forest-700 text-forest-100 sm:block">
-          <div className="container-site flex h-8 items-center justify-between text-xs font-semibold uppercase tracking-[0.16em]">
-            <span>{announcementBar.text}</span>
-            <Link to={announcementBar.href} className="text-gold-300 hover:text-white underline underline-offset-2 hover:decoration-gold-400">
+          <div className="container-site flex h-8 items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.16em]">
+            <span className="truncate">{announcementBar.text}</span>
+            <Link to={announcementBar.href} className="hidden shrink-0 text-gold-300 hover:text-white underline underline-offset-2 hover:decoration-gold-400 min-[480px]:inline">
               Learn more
             </Link>
           </div>

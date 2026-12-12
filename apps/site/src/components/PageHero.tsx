@@ -8,7 +8,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { unsplashSizes, unsplashSrcSet } from '../config/images';
+import { imageSizes, localSrcSet } from '../config/images';
 
 interface PageHeroAction {
   label: string;
@@ -22,8 +22,6 @@ interface PageHeroProps {
   title: ReactNode;
   description: string;
   image: string;
-  /** Unsplash photo id for srcset; derived from `image` when omitted is not possible, so pass it for heroes. */
-  imageId?: string;
   alt: string;
   primary?: PageHeroAction;
   secondary?: PageHeroAction;
@@ -31,17 +29,16 @@ interface PageHeroProps {
   children?: ReactNode;
 }
 
-export function PageHero({ id, eyebrow, title, description, image, imageId, alt, primary, secondary, breadcrumb, children }: PageHeroProps) {
+export function PageHero({ id, eyebrow, title, description, image, alt, primary, secondary, breadcrumb, children }: PageHeroProps) {
   return (
     <section className="relative flex min-h-[68svh] items-end overflow-hidden bg-forest-900" aria-labelledby={id}>
       <img
         src={image}
-        srcSet={imageId ? unsplashSrcSet(imageId) : undefined}
-        sizes={imageId ? unsplashSizes : undefined}
+        srcSet={localSrcSet(image)}
+        sizes={imageSizes.fullWidth}
         alt={alt}
         className="absolute inset-0 h-full w-full object-cover"
         loading="eager"
-        fetchPriority="high"
         decoding="async"
         width="1600"
         height="900"

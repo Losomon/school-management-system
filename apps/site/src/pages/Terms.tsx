@@ -27,8 +27,7 @@ export function Terms() {
         title="Terms of Service"
         description="Terms governing the use of the Gospel Victory Academy website."
         image={publicImages.science}
-        imageId="photo-1532094349884-543bc11b234d"
-        alt="Illustrative stock photo of a practical science activity"
+        alt="Learners engaged in learning at Gospel Victory Academy"
       />
 
       <section className="section bg-white" aria-labelledby="content-heading">

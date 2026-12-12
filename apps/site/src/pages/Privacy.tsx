@@ -27,8 +27,7 @@ export function Privacy() {
         title="Privacy Policy"
         description="How Gospel Victory Academy collects, uses and protects personal information."
         image={publicImages.library}
-        imageId="photo-1524995997946-a1c2e315a42f"
-        alt="Illustrative stock photo of books and reading"
+        alt="Learners at Gospel Victory Academy"
       />
 
       <section className="section bg-white" aria-labelledby="content-heading">

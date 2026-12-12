@@ -49,8 +49,7 @@ export function Facilities() {
         title={<>Spaces that <span className="italic text-gold-300">inspire discovery.</span></>}
         description="A safe and welcoming school environment in Mathare, Nairobi, designed around the needs of every learner."
         image={publicImages.campus}
-        imageId="photo-1562774053-701939374585"
-        alt="Illustrative stock photo of a school environment"
+        alt="The school environment at Gospel Victory Academy"
         primary={{ label: 'Arrange a School Visit', href: '/contact' }}
         secondary={{ label: 'Admissions', href: '/admissions' }}
       />
@@ -83,7 +82,7 @@ export function Facilities() {
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
                   src={publicImages.hero}
-                  alt="Illustrative stock photo of a school campus"
+                  alt="Learners at Gospel Victory Academy"
                   className="h-80 sm:h-[400px] w-full object-cover"
                   loading="lazy"
                   width="1200"

@@ -6,6 +6,7 @@
 import { useState, useCallback } from 'react';
 import { Lightbox } from './Lightbox';
 import { ArrowUpRight } from 'lucide-react';
+import { imageDimensions, imageSizes, localSrcSet } from '../config/images';
 
 export interface GalleryImage {
   id: string;
@@ -41,6 +42,7 @@ export function MasonryGallery({ images, className }: MasonryGalleryProps) {
 
   return (
     <section className={`${className ?? ''}`}>
+      {categories.length > 1 && (
       <div className="flex flex-wrap items-center justify-between gap-4 mb-10 sm:mb-16">
         <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 scrollbar-hide">
           {categories.map((cat) => (
@@ -63,6 +65,7 @@ export function MasonryGallery({ images, className }: MasonryGalleryProps) {
           {filtered.length} photograph{filtered.length !== 1 ? 's' : ''}
         </div>
       </div>
+      )}
 
       <div
         className="gallery-masonry grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6"
@@ -84,12 +87,14 @@ export function MasonryGallery({ images, className }: MasonryGalleryProps) {
             >
               <img
                 src={image.src}
+                srcSet={localSrcSet(image.src)}
+                sizes={imageSizes.gallery}
                 alt={image.alt}
                 className="gallery-item-image"
                 loading="lazy"
                 decoding="async"
-                width="800"
-                height="1000"
+                width={imageDimensions(image.src)?.width ?? 800}
+                height={imageDimensions(image.src)?.height ?? 600}
               />
               <div className="gallery-item-overlay">
                 <div className="flex items-center gap-2 text-white font-medium text-sm">

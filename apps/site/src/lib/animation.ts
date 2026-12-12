@@ -69,10 +69,16 @@ export function scrollReveal(
     return;
   }
   const from: GSAPTweenVars = { opacity: 0, delay };
-  if (variant === 'up') from.y = 40;
-  else if (variant === 'down') from.y = -40;
-  else if (variant === 'left') from.x = -60;
-  else if (variant === 'right') from.x = 60;
+  /* Shorter travel on small screens: containers have only 16px of inset,
+     so a 60px offset would push content past the viewport edge and widen
+     the page before the reveal triggers. */
+  const smallScreen = typeof window !== 'undefined' && window.innerWidth < 768;
+  const side = smallScreen ? 20 : 60;
+  const rise = smallScreen ? 24 : 40;
+  if (variant === 'up') from.y = rise;
+  else if (variant === 'down') from.y = -rise;
+  else if (variant === 'left') from.x = -side;
+  else if (variant === 'right') from.x = side;
   gsap.from(element, {
     ...from,
     duration,
@@ -89,7 +95,7 @@ export function scrollReveal(
 /** Staggered reveal of children (direct elements) of a container. */
 export function staggerReveal(
   container: HTMLElement | null,
-  { selector = '> *', once = true, stagger = 0.12, delay = 0, duration = DURATION.base }: any = {},
+  { selector = ':scope > *', once = true, stagger = 0.12, delay = 0, duration = DURATION.base }: any = {},
 ) {
   if (!container || prefersReduced()) {
     if (container) gsap.set(container.querySelectorAll(selector), { opacity: 1, y: 0 });

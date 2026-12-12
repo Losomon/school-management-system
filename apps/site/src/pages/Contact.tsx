@@ -48,8 +48,7 @@ export function Contact() {
         title={<>We would love <span className="italic text-gold-300">to hear from you.</span></>}
         description="Get in touch with Gospel Victory Academy about admissions, school visits or any other enquiry."
         image={publicImages.campus}
-        imageId="photo-1562774053-701939374585"
-        alt="Illustrative stock photo of a school building"
+        alt="Gospel Victory Academy school environment"
         primary={{ label: 'Send a Message', href: '#contact-form' }}
         secondary={{ label: 'Admissions enquiry', href: '/admissions' }}
       />
@@ -82,7 +81,7 @@ export function Contact() {
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
                   src={publicImages.classroom}
-                  alt="Illustrative stock photo of a classroom"
+                  alt="Learning space at Gospel Victory Academy"
                   className="h-[400px] w-full object-cover"
                   loading="lazy"
                 />
