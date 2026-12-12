@@ -147,7 +147,4 @@ export function NewsArticle() {
   );
 }
 
-const siteInfo = {
-  name: 'Gospel Victory Academy',
-};
 

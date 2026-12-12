@@ -3,51 +3,33 @@
  * Placeholder content pending school approval.
  */
 
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ScrollReveal,
   CTASection,
   Head,
+  PageHero,
 } from '@/components';
-import { fadeIn } from '@/lib/animation';
+import { publicImages } from '@/config/images';
 
 export function Terms() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <>
       <Head
         title="Terms of Service"
         description="Terms of service governing the use of the Gospel Victory Academy website."
         path="/policies/terms"
-        image="/images/og-default.jpg"
+        image={publicImages.science}
       />
-      <section className="relative overflow-hidden" aria-labelledby="terms-heading">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={unsplash('photo-1509062522246-3755977927d7')}
-            alt="Gospel Victory Academy"
-            className="h-[400px] sm:h-[600px] w-full object-cover animate-slow-zoom"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-800/40 to-transparent" />
-        </div>
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40 text-center">
-          <span className="section-eyebrow mx-auto mb-4">Policies</span>
-          <h1 id="terms-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-            Terms of Service
-          </h1>
-          <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl mx-auto leading-relaxed">
-            Terms governing the use of the Gospel Victory Academy website.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        id="terms-heading"
+        eyebrow="Policies"
+        title="Terms of Service"
+        description="Terms governing the use of the Gospel Victory Academy website."
+        image={publicImages.science}
+        imageId="photo-1532094349884-543bc11b234d"
+        alt="Illustrative stock photo of a practical science activity"
+      />
 
       <section className="section bg-white" aria-labelledby="content-heading">
         <div className="container-site">
@@ -57,9 +39,6 @@ export function Terms() {
               <p>
                 By accessing and using the Gospel Victory Academy website, you agree to these terms of service. If you
                 do not agree, please do not use the website.
-              </p>
-              <p className="text-xs text-charcoal-500 mt-4">
-                * These terms are a draft placeholder pending school approval and legal review.
               </p>
             </ScrollReveal>
 

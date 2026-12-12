@@ -3,51 +3,33 @@
  * Placeholder content pending school approval. Describes actual site practices (contact form).
  */
 
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ScrollReveal,
   CTASection,
   Head,
+  PageHero,
 } from '@/components';
-import { fadeIn } from '@/lib/animation';
+import { publicImages } from '@/config/images';
 
 export function Privacy() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <>
       <Head
         title="Privacy Policy"
         description="Privacy policy of Gospel Victory Academy — how we collect, use and protect personal information."
         path="/policies/privacy"
-        image="/images/og-default.jpg"
+        image={publicImages.library}
       />
-      <section className="relative overflow-hidden" aria-labelledby="privacy-heading">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={unsplash('photo-1509062522246-3755977927d7')}
-            alt="Gospel Victory Academy"
-            className="h-[400px] sm:h-[600px] w-full object-cover animate-slow-zoom"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-800/40 to-transparent" />
-        </div>
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40 text-center">
-          <span className="section-eyebrow mx-auto mb-4">Policies</span>
-          <h1 id="privacy-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-            Privacy Policy
-          </h1>
-          <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl mx-auto leading-relaxed">
-            How Gospel Victory Academy collects, uses and protects personal information.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        id="privacy-heading"
+        eyebrow="Policies"
+        title="Privacy Policy"
+        description="How Gospel Victory Academy collects, uses and protects personal information."
+        image={publicImages.library}
+        imageId="photo-1524995997946-a1c2e315a42f"
+        alt="Illustrative stock photo of books and reading"
+      />
 
       <section className="section bg-white" aria-labelledby="content-heading">
         <div className="container-site">
@@ -58,9 +40,6 @@ export function Privacy() {
                 Gospel Victory Academy is committed to protecting the privacy of learners, parents, staff and website
                 visitors. This privacy policy explains how we collect, use, store and protect personal information
                 provided through our website.
-              </p>
-              <p className="text-xs text-charcoal-500 mt-4">
-                * This policy is a draft placeholder pending school approval and legal review.
               </p>
             </ScrollReveal>
 
@@ -102,7 +81,7 @@ export function Privacy() {
               <h2 className="text-2xl font-semibold text-charcoal-900 mb-4">Contact Us</h2>
               <p>
                 For questions about this privacy policy or your personal information, use the{' '}
-                <Link to="/contact" className="text-forest-700 font-medium underline hover:text-forest-800">
+                <Link to="/contact" className="text-link">
                   contact form
                 </Link>.
               </p>
@@ -123,5 +102,3 @@ export function Privacy() {
   );
 }
 
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
