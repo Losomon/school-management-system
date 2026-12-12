@@ -4,7 +4,7 @@
  */
 
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, GraduationCap, Star, Users, Handshake, Building2, BookOpen, Heart, Shield, Lightbulb, Target } from 'lucide-react';
+import { ChevronRight, GraduationCap, Star, Users, Handshake, Building2, BookOpen, Heart, Shield, Lightbulb, Target } from 'lucide-react';
 import {
   ScrollReveal,
   CTASection,
