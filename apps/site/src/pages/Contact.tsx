@@ -4,7 +4,6 @@
  * Confirmed contact information only; location pending school verification.
  */
 
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin, GraduationCap, MessageCircle } from 'lucide-react';
 import {
@@ -13,8 +12,8 @@ import {
   CTASection,
   FAQAccordion,
   Head,
+  PageHero,
 } from '@/components';
-import { fadeIn } from '@/lib/animation';
 import { ContactForm } from '@/components/ContactForm';
 import { siteInfo } from '@/content/site';
 import { publicImages } from '@/config/images';
@@ -35,13 +34,6 @@ const faqs = [
 ];
 
 export function Contact() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <>
       <Head
@@ -50,31 +42,17 @@ export function Contact() {
         path="/contact"
         image={publicImages.campus}
       />
-      {/* Hero */}
-      <section ref={heroRef} className="relative overflow-hidden" aria-labelledby="contact-heading">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={publicImages.campus}
-            alt="Illustrative stock photo of a school building"
-            className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-800/40 to-transparent" />
-        </div>
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40 text-center">
-          <span className="section-eyebrow mx-auto mb-4">Contact</span>
-          <h1 id="contact-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-            We Would Love to Hear From You.
-          </h1>
-          <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl mx-auto leading-relaxed mb-10">
-            Get in touch with Gospel Victory Academy about admissions, school visits or any other enquiry.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="#contact-form" className="btn-gold">Send a Message</Link>
-            <Link to="/admissions" className="btn-outline border-white text-white hover:bg-white/10">Admissions enquiry</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        id="contact-heading"
+        eyebrow="Contact"
+        title={<>We would love <span className="italic text-gold-300">to hear from you.</span></>}
+        description="Get in touch with Gospel Victory Academy about admissions, school visits or any other enquiry."
+        image={publicImages.campus}
+        imageId="photo-1562774053-701939374585"
+        alt="Illustrative stock photo of a school building"
+        primary={{ label: 'Send a Message', href: '#contact-form' }}
+        secondary={{ label: 'Admissions enquiry', href: '/admissions' }}
+      />
 
       {/* Welcome */}
       <section className="section bg-white" aria-labelledby="welcome-heading">
@@ -115,7 +93,7 @@ export function Contact() {
       </section>
 
       {/* Contact information */}
-      <section className="section bg-ivory-50" aria-labelledby="info-heading">
+      <section className="section bg-ivory-100" aria-labelledby="info-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Contact Information"
@@ -125,9 +103,9 @@ export function Contact() {
           />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-14 sm:mt-20 max-w-5xl mx-auto">
             <div className="p-6 rounded-2xl bg-white border border-charcoal-100 text-center">
-              <div className="h-12 w-12 rounded-xl bg-forest-100 flex items-center justify-center mx-auto mb-4">
-                <MapPin className="h-6 w-6 text-forest-700" aria-hidden="true" />
-              </div>
+              <span className="feature-icon mx-auto mb-4" aria-hidden="true">
+                <MapPin className="h-6 w-6" aria-hidden="true" />
+              </span>
               <h3 className="feature-title">Location</h3>
               <p className="feature-text text-sm">{siteInfo.address}</p>
               <a href="https://maps.google.com/?q=Mathare%2C+Nairobi%2C+Kenya" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-forest-700 hover:underline">
@@ -174,7 +152,7 @@ export function Contact() {
       </section>
 
       {/* Location / map */}
-      <section className="section bg-ivory-50" aria-labelledby="location-heading">
+      <section className="section bg-ivory-100" aria-labelledby="location-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Location"

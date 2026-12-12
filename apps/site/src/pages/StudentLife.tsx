@@ -81,14 +81,18 @@ export function StudentLife() {
           />
           <div className="grid gap-8 lg:grid-cols-3 mt-16 sm:mt-20">
             {lifeMoments.map((moment) => (
-              <article key={moment.title} className="group relative rounded-2xl overflow-hidden">
+              <article key={moment.title} className="group relative rounded-2xl overflow-hidden" tabIndex={0}>
                 <img
                   src={moment.image}
                   alt={`Illustrative stock photo: ${moment.title}`}
                   className="h-64 sm:h-80 w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
+                  width="800"
+                  height="600"
+                  decoding="async"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 sm:p-8">
+                {/* Title + description are always visible (touch/keyboard safe); hover only zooms the photo. */}
+                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/75 via-black/25 to-transparent p-6 sm:p-8">
                   <div>
                     <h3 className="text-xl font-semibold text-white">{moment.title}</h3>
                     <p className="mt-1 text-sm text-gold-100">{moment.description}</p>
@@ -101,7 +105,7 @@ export function StudentLife() {
       </section>
 
       {/* Gallery */}
-      <section className="section bg-ivory-50" aria-labelledby="gallery-heading">
+      <section className="section bg-ivory-100" aria-labelledby="gallery-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Student Life Gallery"
@@ -132,6 +136,3 @@ export function StudentLife() {
   );
 }
 
-function unsplash(id: string, width = 1600) {
-  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
-}
