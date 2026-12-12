@@ -1,52 +1,37 @@
 /*
  * Branded preloader — Gospel Victory Academy
- * Minimal logo wordmark + progress bar. No artificial long delays.
+ * Non-blocking: children render immediately (no withheld content, no fake progress).
+ * The overlay dismisses itself on the next frames and ignores reduced-motion users entirely.
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+
 interface PreloaderProps {
   children: React.ReactNode;
 }
 
 export function Preloader({ children }: PreloaderProps) {
-  const [show, setShow] = useState(true);
-  const [progress, setProgress] = useState(0);
-  const raf = useRef<number | null>(null);
-  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [show, setShow] = useState(() =>
+    typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
 
   useEffect(() => {
-    const start = Date.now();
-    const duration = 700;
-    const animate = () => {
-      const elapsed = Date.now() - start;
-      const p = Math.min(100, (elapsed / duration) * 100);
-      setProgress(p);
-      if (p < 100) {
-        raf.current = requestAnimationFrame(animate);
-      } else {
-        settle.current = setTimeout(() => setShow(false), 300);
-      }
-    };
-    raf.current = requestAnimationFrame(animate);
-    return () => {
-      if (raf.current != null) cancelAnimationFrame(raf.current);
-      if (settle.current != null) clearTimeout(settle.current);
-    };
-  }, []);
-
-  if (!show) return <>{children}</>;
+    if (!show) return;
+    const t = setTimeout(() => setShow(false), 350);
+    return () => clearTimeout(t);
+  }, [show]);
 
   return (
-    <div className="fixed inset-0 z-[100] bg-forest-700 text-white flex flex-col items-center justify-center transition-opacity duration-500">
-      <img src="/gva-mark.svg" alt="" className="mb-6 h-14 w-14 rounded-2xl shadow-2xl shadow-black/20" width="56" height="56" />
-      <div className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Gospel Victory Academy</div>
-      <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200">Every child. Every possibility. Every future.</p>
-      <div className="mt-8 w-64 h-1.5 rounded-full bg-white/10 overflow-hidden">
+    <>
+      {children}
+      {show && (
         <div
-          className="h-full bg-gold-400"
-          style={{ width: `${progress}%`, transition: 'width 0.1s linear' }}
-        />
-      </div>
-    </div>
+          className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-forest-700 text-white animate-fade-in"
+          aria-hidden="true"
+        >
+          <img src="/gva-mark.svg" alt="" className="h-14 w-14 rounded-[26%] shadow-2xl shadow-black/20 ring-1 ring-white/40" width="56" height="56" />
+        </div>
+      )}
+    </>
   );
 }

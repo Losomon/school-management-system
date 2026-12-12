@@ -1,5 +1,6 @@
 /*
  * ScrollReveal wrapper — reveals children when scrolled into view.
+ * The wrapper stretches full height so cards in a grid row stay equal-height.
  */
 
 import { useRef, useEffect, type ReactNode } from 'react';
@@ -35,5 +36,5 @@ export function ScrollReveal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div ref={ref} className={className}>{children}</div>;
+  return <div ref={ref} className={`h-full ${className ?? ''}`}>{children}</div>;
 }

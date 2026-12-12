@@ -103,7 +103,7 @@ export function Header() {
   return (
     <header className={`site-header sticky top-0 z-50 ${scrolled ? 'site-header-scrolled' : ''}`}>
       <div className="hidden border-b border-forest-800 bg-forest-900 text-forest-100 sm:block">
-        <div className="container-site flex h-8 items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em]">
+        <div className="container-site flex h-8 items-center justify-between text-xs font-semibold uppercase tracking-[0.16em]">
           <span>{siteInfo.address}</span>
           <span className="text-gold-300">{siteInfo.tagline}</span>
         </div>

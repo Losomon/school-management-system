@@ -21,7 +21,11 @@ export const DURATION = {
   slow: 1.0,
 };
 
-const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Live check (not a module-load snapshot) so OS setting changes are honoured. */
+export function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+const prefersReduced = () => prefersReducedMotion();
 
 /** Kill all ScrollTrigger instances created by this site (cleanup on unmount). */
 let registeredTriggers: Array<{ kill: () => void }> = [];
@@ -35,7 +39,7 @@ export function killAllTriggers() {
 
 /** Fade a container in on mount. */
 export function fadeIn(element: HTMLElement | null, { duration = DURATION.base, delay = 0 } = {}) {
-  if (!element || prefersReduced) {
+  if (!element || prefersReduced()) {
     if (element) gsap.set(element, { opacity: 1, y: 0 });
     return;
   }
@@ -60,7 +64,7 @@ export function scrollReveal(
     duration = DURATION.base,
   }: { variant?: 'up' | 'down' | 'left' | 'right' | 'fade'; once?: boolean; delay?: number; start?: string; duration?: number } = {},
 ) {
-  if (!element || prefersReduced) {
+  if (!element || prefersReduced()) {
     if (element) gsap.set(element, { opacity: 1, y: 0, x: 0 });
     return;
   }
@@ -87,7 +91,7 @@ export function staggerReveal(
   container: HTMLElement | null,
   { selector = '> *', once = true, stagger = 0.12, delay = 0, duration = DURATION.base }: any = {},
 ) {
-  if (!container || prefersReduced) {
+  if (!container || prefersReduced()) {
     if (container) gsap.set(container.querySelectorAll(selector), { opacity: 1, y: 0 });
     return;
   }
@@ -109,13 +113,13 @@ export function staggerReveal(
 
 /** Slow cinematic zoom on a background image. */
 export function slowZoom(element: HTMLElement | null, { duration = 24 } = {}) {
-  if (!element || prefersReduced) return;
+  if (!element || prefersReduced()) return;
   gsap.to(element, { scale: 1.06, duration, ease: 'none', repeat: -1, yoyo: true });
 }
 
 /** Animated counter counting up to `target`. Triggers on scroll. */
 export function countUp(element: HTMLElement | null, target: number, { duration = 1.4, prefix = '', suffix = '' } = {}) {
-  if (!element || prefersReduced) {
+  if (!element || prefersReduced()) {
     if (element) element.textContent = `${prefix}${target}${suffix}`;
     return;
   }
@@ -146,7 +150,7 @@ export function countUp(element: HTMLElement | null, target: number, { duration 
 
 /** Pin a section for controlled storytelling (use sparingly). */
 export function pinSection(element: HTMLElement | null, { start = 'top top', end = '+=100%' }: any = {}) {
-  if (!element || prefersReduced) return;
+  if (!element || prefersReduced()) return;
   const ctrl = ScrollTrigger.create({
     trigger: element,
     start,
@@ -177,7 +181,7 @@ interface GSAPTweenVars {
 
 /** Image clip reveal: clip-path from 0 to full height. */
 export function clipReveal(element: HTMLElement | null, { once = true, delay = 0, duration = DURATION.slow }: any = {}) {
-  if (!element || prefersReduced) {
+  if (!element || prefersReduced()) {
     if (element) gsap.set(element, { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)' });
     return;
   }

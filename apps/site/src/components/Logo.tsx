@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 interface LogoProps {
   className?: string;
   size?: 'small' | 'medium' | 'large';
-  z;
   tone?: 'dark' | 'light';
 }
 
@@ -13,6 +12,13 @@ export function Logo({ className = '', size = 'medium', tone = 'dark' }: LogoPro
     medium: 'text-lg sm:text-xl',
     large: 'text-2xl sm:text-3xl',
   };
+  /* The mark scales with `size` so the footer wordmark never outgrows it. */
+  const marks: Record<string, string> = {
+    small: 'h-10 w-10 sm:h-11 sm:w-11',
+    medium: 'h-11 w-11 sm:h-12 sm:w-12',
+    large: 'h-14 w-14 sm:h-16 sm:w-16',
+  };
+  const markPx: Record<string, number> = { small: 44, medium: 48, large: 64 };
 
   return (
     <Link
@@ -23,9 +29,9 @@ export function Logo({ className = '', size = 'medium', tone = 'dark' }: LogoPro
       <img
         src="/gva-mark.svg"
         alt=""
-        className="h-10 w-10 sm:h-11 sm:w-11"
-        width="44"
-        height="44"
+        className={`${marks[size]} shrink-0 rounded-[26%] ${tone === 'light' ? 'ring-1 ring-white/40' : ''}`}
+        width={markPx[size]}
+        height={markPx[size]}
       />
       <span
         className={`font-display font-semibold leading-tight ${sizes[size]} ${tone === 'light' ? 'text-white' : 'text-charcoal-900'}`}
