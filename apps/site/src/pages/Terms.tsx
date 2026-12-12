@@ -86,7 +86,7 @@ export function Terms() {
               <h2 className="text-2xl font-semibold text-charcoal-900 mb-4">Contact Us</h2>
               <p>
                 For questions about these terms, use the{' '}
-                <Link to="/contact" className="text-forest-700 font-medium underline hover:text-forest-800">
+                <Link to="/contact" className="text-link">
                   contact form
                 </Link>.
               </p>
@@ -107,5 +107,3 @@ export function Terms() {
   );
 }
 
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
