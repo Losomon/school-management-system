@@ -294,6 +294,10 @@
     @apply inline-flex items-center justify-center h-12 w-12 shrink-0 rounded-full bg-gold-100 text-gold-800;
   }
 
+  .news-card-link {
+    @apply mt-auto inline-flex items-center gap-2 pt-5 font-semibold text-forest-700 no-underline hover:text-forest-800 hover:underline hover:underline-offset-4;
+  }
+
   .feature-title {
     @apply mt-4 text-lg font-semibold text-charcoal-900;
   }

@@ -145,3 +145,124 @@ export const safeguardingContent = {
     'The academy’s designated safeguarding contact and approved reporting procedures have not yet been provided for publication. Ask the school for its official reporting channel; do not include sensitive details in the general enquiry form.',
   note: 'This page needs review against the academy’s approved safeguarding policy before publication.',
 };
+
+/* ------------------------------------------------------------------ */
+/*  Homepage content — proposed copy pending school approval          */
+/* ------------------------------------------------------------------ */
+
+/** Slim announcement bar (above the main navigation). */
+export const announcementBar = {
+  text: 'Welcome to Gospel Victory Academy | Mathare, Nairobi',
+  href: '/admissions',
+};
+
+/** Global navigation. Order matters: left-to-right on desktop. */
+export const siteNavigation = [
+  { name: 'Home', href: '/' },
+  { name: 'About Us', href: '/about' },
+  { name: 'Academics', href: '/academics' },
+  { name: 'Student Life', href: '/student-life' },
+  { name: 'Admissions', href: '/admissions' },
+  { name: 'News & Events', href: '/news' },
+  { name: 'Contact', href: '/contact' },
+];
+
+/** Primary call to action in the header. */
+export const headerCta = { label: 'Enquire Now', href: '/admissions' };
+
+/** Four feature blocks for "Why Gospel Victory Academy?". */
+export const homeFeatures = [
+  {
+    title: 'Learning & Competency Development',
+    description:
+      'Strong foundations in literacy, numeracy and CBC learning areas through engaging, age-appropriate instruction.',
+    icon: 'BookOpen',
+  },
+  {
+    title: 'Character & Values',
+    description:
+      'Responsibility, respect, integrity and compassion — values that guide learners throughout life.',
+    icon: 'Shield',
+  },
+  {
+    title: 'Supportive Learning Community',
+    description:
+      'Teamwork, communication and positive relationships between learners, teachers and families.',
+    icon: 'Users',
+  },
+  {
+    title: 'Holistic Learner Development',
+    description:
+      'Creativity, curiosity and critical thinking integrated into daily lessons and activities.',
+    icon: 'Palette',
+  },
+];
+
+/** Academics section content. Stages come from verified admissionsStages. */
+export const academicsContent = {
+  eyebrow: 'Academics',
+  title: 'Learning Today. Shaping Tomorrow.',
+  description:
+    'Learning should develop more than knowledge. It should help learners think, explore, create and apply what they discover.',
+  button: { label: 'View Academics', href: '/academics' },
+};
+
+/** Student life section content. */
+export const studentLifeContent = {
+  eyebrow: 'Student Life',
+  title: 'Growing Beyond the Classroom.',
+  description:
+    'A layered preview of learning and community at Gospel Victory Academy. Academy-approved photography can replace these images.',
+  button: { label: 'Discover Student Life', href: '/student-life' },
+};
+
+/** Leadership / founder section content. */
+export const leadershipContent = {
+  eyebrow: 'Leadership',
+  title: 'A Vision Rooted in Purpose.',
+  description:
+    'Gospel Victory Academy was founded by Pastor Jennifer Jomo to serve the Mathare community with quality, character-centred education.',
+  founder: siteInfo.founder,
+  founderRole: 'Founder & Director',
+  button: { label: 'Meet Our Leadership', href: '/about' },
+};
+
+/** Learning environment section content. */
+export const environmentContent = {
+  eyebrow: 'The Learning Environment',
+  title: 'A Place Where Learning Happens.',
+  description:
+    'Rooted in Mathare, Nairobi — classrooms and outdoor spaces where learners grow every day.',
+  button: { label: 'Explore Our Facilities', href: '/facilities' },
+};
+
+/** News section content. Empty until academy-approved stories exist. */
+export const newsContent = {
+  eyebrow: 'School Stories',
+  title: 'Stories From Our Learning Community.',
+  description:
+    'Academy news, learner projects and community moments will appear here once approved by the school.',
+  button: { label: 'View All Stories', href: '/news' },
+};
+
+/** Admissions CTA section content. */
+export const admissionsCtaContent = {
+  eyebrow: 'Admissions',
+  title: 'Your Child\'s Next Chapter Begins Here.',
+  description:
+    'Discover more about Gospel Victory Academy and speak with our team about the next steps for your child\'s education.',
+  primary: { label: 'Enquire About Admissions', href: '/admissions' },
+  secondary: { label: 'Contact the School', href: '/contact' },
+};
+
+/** Contact details — placeholders marked for verification. */
+export const contactDetails = {
+  address: 'Mathare, Nairobi, Kenya',
+  telephone: '[VERIFY] Official telephone number',
+  email: '[VERIFY] Official email address',
+  officeHours: '[VERIFY] Office hours',
+  mapLink: 'https://www.google.com/maps/search/Mathare+Nairobi+Kenya',
+};
+
+/** Copyright year handled dynamically in Footer. */
+export const copyrightHolder = 'Gospel Victory Academy';
