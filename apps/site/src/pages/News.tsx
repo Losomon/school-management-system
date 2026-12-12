@@ -36,7 +36,7 @@ export function News() {
                 {newsItems.map((article) => (
                   <article key={article.slug} className="news-card">
                     <div className="news-card-image">
-                      <img src={article.image} alt="" loading="lazy" />
+                      <img src={article.image} alt="" loading="lazy" width="800" height="450" decoding="async" />
                     </div>
                     <div className="news-card-content">
                       <p className="news-card-meta">{article.category}<span className="news-card-date">{article.date}</span></p>
@@ -52,7 +52,7 @@ export function News() {
             </>
           ) : (
             <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-              <div className="relative flex min-h-64 items-center justify-center overflow-hidden rounded-[2rem] bg-forest-800 p-12 text-gold-300">
+              <div className="relative flex min-h-64 items-center justify-center overflow-hidden rounded-3xl bg-forest-800 p-12 text-gold-300">
                 <span className="absolute -right-8 -top-14 font-display text-[15rem] leading-none text-white/[0.04]" aria-hidden="true">01</span>
                 <Newspaper className="relative h-16 w-16 stroke-[1.2]" aria-hidden="true" />
               </div>

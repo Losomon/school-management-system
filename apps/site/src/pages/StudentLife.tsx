@@ -4,7 +4,6 @@
  * Visual documentary — authentic photographs, no unverified activity claims.
  */
 
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import {
@@ -12,85 +11,64 @@ import {
   CTASection,
   MasonryGallery,
   Head,
+  PageHero,
 } from '@/components';
-import { fadeIn } from '@/lib/animation';
+import { publicImages } from '@/config/images';
 import { galleryImages } from '@/content/site';
 
 const lifeMoments = [
   {
     title: 'Everyday Learning',
     description: 'Classrooms where learners are known by name and encouraged to ask questions.',
-    image: unsplash('photo-1509062522246-3755977927d7'),
+    image: publicImages.classroom,
   },
   {
     title: 'Sports & Physical Activity',
     description: 'Play and movement that build teamwork, confidence and wellbeing.',
-    image: unsplash('photo-1461896836934-ffe607ba8211'),
+    image: publicImages.sports,
   },
   {
     title: 'Creative Arts',
     description: 'Art, music and drama that give every learner a voice.',
-    image: unsplash('photo-1516280440614-37939bbacd81'),
+    image: publicImages.arts,
   },
   {
     title: 'Teamwork & Collaboration',
     description: 'Group projects and shared goals that develop communication and leadership.',
-    image: unsplash('photo-1523240795612-9a054b0db644'),
+    image: publicImages.students,
   },
   {
     title: 'School Events',
     description: 'Assemblies, celebrations and community gatherings through the year.',
-    image: unsplash('photo-1577896851231-70ef18881754'),
+    image: publicImages.campusLife,
   },
   {
     title: 'Learner Achievements',
     description: 'Progress celebrated at every stage of the CBC learning journey.',
-    image: unsplash('photo-1523580846011-d3a5bc25702b'),
+    image: publicImages.graduation,
   },
 ];
 
 export function StudentLife() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <>
       <Head
         title="Student Life"
         description="Student life at Gospel Victory Academy — activities, facilities, and community."
         path="/student-life"
-        image="/images/og-default.jpg"
+        image={publicImages.campusLife}
       />
-      {/* Hero */}
-      <section ref={heroRef} className="relative overflow-hidden" aria-labelledby="studentlife-heading">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={unsplash('photo-1577896851231-70ef18881754')}
-            alt="Illustrative stock photo of students taking part in an activity"
-            className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-800/40 to-transparent" />
-        </div>
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40 text-center">
-          <span className="section-eyebrow mx-auto mb-4">Student Life</span>
-          <h1 id="studentlife-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-            Growing Beyond the Classroom.
-          </h1>
-          <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl mx-auto leading-relaxed mb-10">
-            From lessons to play, creativity to community — every part of the school day helps learners discover who
-            they are and what they can become.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/admissions" className="btn-gold">Enquire About Admission</Link>
-            <Link to="/gallery" className="btn-outline border-white text-white hover:bg-white/10">View Gallery</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        id="studentlife-heading"
+        eyebrow="Student Life"
+        title={<>Growing beyond <span className="italic text-gold-300">the classroom.</span></>}
+        description="From lessons to play, creativity to community — every part of the school day helps learners discover who they are and what they can become."
+        image={publicImages.campusLife}
+        imageId="photo-1577896851231-70ef18881754"
+        alt="Illustrative stock photo of students taking part in an activity"
+        primary={{ label: 'Enquire About Admission', href: '/admissions' }}
+        secondary={{ label: 'View Gallery', href: '/gallery' }}
+      />
 
       {/* Everyday learning / moments grid */}
       <section className="section bg-white" aria-labelledby="moments-heading">

@@ -4,7 +4,6 @@
  * Only levels and learning areas actually offered are listed.
  */
 
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, BookOpen, Users, Target, Shield, Code, Heart, Palette, Zap, Globe } from 'lucide-react';
 import {
@@ -12,8 +11,9 @@ import {
   ScrollReveal,
   CTASection,
   Head,
+  PageHero,
 } from '@/components';
-import { fadeIn } from '@/lib/animation';
+import { publicImages } from '@/config/images';
 
 const learningLevels = [
   { name: 'Early Years (PP1–PP2)', ages: 'Ages 3–5', focus: 'Play-based foundation in literacy, numeracy and social skills.' },
@@ -47,13 +47,6 @@ const assessmentInfo = [
 ];
 
 export function Academics() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const areaIcons: Record<string, typeof BookOpen> = {
     'Languages': BookOpen,
     'Mathematics': Globe,
@@ -68,34 +61,19 @@ export function Academics() {
         title="Academics"
         description="Academics at Gospel Victory Academy — CBC learning levels, subjects, and teaching approach."
         path="/academics"
-        image="/images/og-default.jpg"
+        image={publicImages.classroom}
       />
-      {/* Hero */}
-      <section ref={heroRef} className="relative overflow-hidden" aria-labelledby="academics-heading">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={unsplash('photo-1509062522246-3755977927d7')}
-            alt="Illustrative stock photo of learners engaged in a classroom"
-            className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-800/40 to-transparent" />
-        </div>
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40 text-center">
-          <span className="section-eyebrow mx-auto mb-4">Academics</span>
-          <h1 id="academics-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-            Learning Today. Shaping Tomorrow.
-          </h1>
-          <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl mx-auto leading-relaxed mb-10">
-            A competency-based education that develops knowledge, character and individual potential — where curiosity
-            becomes capability.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/admissions" className="btn-gold">Enquire About Admission</Link>
-            <Link to="/contact" className="btn-outline border-white text-white hover:bg-white/10">Arrange a Visit</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        id="academics-heading"
+        eyebrow="Academics"
+        title={<>Learning today. <span className="italic text-gold-300">Shaping tomorrow.</span></>}
+        description="A competency-based education that develops knowledge, character and individual potential — where curiosity becomes capability."
+        image={publicImages.classroom}
+        imageId="photo-1509062522246-3755977927d7"
+        alt="Illustrative stock photo of learners engaged in a classroom"
+        primary={{ label: 'Enquire About Admission', href: '/admissions' }}
+        secondary={{ label: 'Arrange a Visit', href: '/contact' }}
+      />
 
       {/* Educational approach */}
       <section className="section bg-white" aria-labelledby="approach-heading">
@@ -122,7 +100,7 @@ export function Academics() {
       </section>
 
       {/* Learning levels / journey */}
-      <section className="section bg-ivory-50" aria-labelledby="levels-heading">
+      <section className="section bg-ivory-100" aria-labelledby="levels-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="CBC Learning Journey"
@@ -188,7 +166,7 @@ export function Academics() {
       </section>
 
       {/* Assessment */}
-      <section className="section bg-ivory-50" aria-labelledby="assessment-heading">
+      <section className="section bg-ivory-100" aria-labelledby="assessment-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Assessment & Development"
@@ -219,5 +197,3 @@ export function Academics() {
   );
 }
 
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;

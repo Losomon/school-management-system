@@ -4,16 +4,15 @@
  * Only confirmed facilities are described; items marked [VERIFY] await school confirmation.
  */
 
-import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { BookOpen, Building2, GraduationCap } from 'lucide-react';
 import {
   SectionHeading,
   ScrollReveal,
   CTASection,
   Head,
+  PageHero,
 } from '@/components';
-import { fadeIn } from '@/lib/animation';
+import { publicImages } from '@/config/images';
 import { siteInfo } from '@/content/site';
 
 const facilities = [
@@ -36,46 +35,25 @@ const facilities = [
 
 // [VERIFY] Specific facilities (library, ICT lab, science lab, sports field, etc.) pending school confirmation.
 export function Facilities() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <>
       <Head
         title="Facilities"
         description="Facilities at Gospel Victory Academy — classrooms, play areas, and learning spaces."
         path="/facilities"
-        image="/images/og-default.jpg"
+        image={publicImages.campus}
       />
-      {/* Hero */}
-      <section ref={heroRef} className="relative overflow-hidden" aria-labelledby="facilities-heading">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={unsplash('photo-1562774053-701939374585')}
-            alt="Gospel Victory Academy school environment"
-            className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-800/40 to-transparent" />
-        </div>
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40 text-center">
-          <span className="section-eyebrow mx-auto mb-4">Facilities</span>
-          <h1 id="facilities-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-            Spaces That Inspire Discovery.
-          </h1>
-          <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl mx-auto leading-relaxed mb-10">
-            A safe and welcoming school environment in Mathare, Nairobi, designed around the needs of every learner.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/contact" className="btn-gold">Arrange a School Visit</Link>
-            <Link to="/admissions" className="btn-outline border-white text-white hover:bg-white/10">Admissions</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        id="facilities-heading"
+        eyebrow="Facilities"
+        title={<>Spaces that <span className="italic text-gold-300">inspire discovery.</span></>}
+        description="A safe and welcoming school environment in Mathare, Nairobi, designed around the needs of every learner."
+        image={publicImages.campus}
+        imageId="photo-1562774053-701939374585"
+        alt="Illustrative stock photo of a school environment"
+        primary={{ label: 'Arrange a School Visit', href: '/contact' }}
+        secondary={{ label: 'Admissions', href: '/admissions' }}
+      />
 
       {/* Introduction */}
       <section className="section bg-white" aria-labelledby="intro-heading">
@@ -104,23 +82,22 @@ export function Facilities() {
             <div className="relative">
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
-                  src={unsplash('photo-1523050854058-8df90110c9f1')}
-                  alt="Gospel Victory Academy facilities"
-                  className="h-[400px] w-full object-cover"
+                  src={publicImages.hero}
+                  alt="Illustrative stock photo of a school campus"
+                  className="h-80 sm:h-[400px] w-full object-cover"
                   loading="lazy"
+                  width="1200"
+                  height="800"
+                  decoding="async"
                 />
               </div>
             </div>
           </div>
-          <p className="mt-12 text-center text-sm text-charcoal-500 max-w-2xl mx-auto">
-            * The specific facilities shown here represent the school environment generally. A confirmed list of
-            facilities (classrooms, outdoor areas, learning resources) will be published once verified by the academy.
-          </p>
         </div>
       </section>
 
       {/* Confirmed facilities overview */}
-      <section className="section bg-ivory-50" aria-labelledby="facilities-overview-heading">
+      <section className="section bg-ivory-100" aria-labelledby="facilities-overview-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Facilities Overview"
@@ -132,15 +109,15 @@ export function Facilities() {
             {facilities.map((f, i) => {
               const Icon = f.icon === BookOpen ? BookOpen : f.icon === Building2 ? Building2 : GraduationCap;
               return (
-                <article key={f.title} className="feature-card group">
-                  <ScrollReveal variant="up" once delay={i * 80}>
+                <ScrollReveal key={f.title} variant="up" once delay={i * 80}>
+                  <article className="feature-card group">
                     <div className="feature-icon group-hover:bg-gold-500 group-hover:text-charcoal-900 transition-colors" aria-hidden="true">
                       <Icon className="h-6 w-6" />
                     </div>
                     <h3 className="feature-title">{f.title}</h3>
                     <p className="feature-text">{f.description}</p>
-                  </ScrollReveal>
-                </article>
+                  </article>
+                </ScrollReveal>
               );
             })}
           </div>
@@ -160,5 +137,3 @@ export function Facilities() {
   );
 }
 
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
