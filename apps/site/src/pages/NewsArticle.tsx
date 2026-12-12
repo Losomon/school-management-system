@@ -3,26 +3,19 @@
  * Individual article page with related stories and sharing.
  */
 
-import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, Share2, Mail, Facebook, X } from 'lucide-react';
+import { ArrowRight, Share2, Mail, Facebook, X } from 'lucide-react';
 import {
   SectionHeading,
   CTASection,
   Head,
+  PageHero,
 } from '@/components';
-import { fadeIn } from '@/lib/animation';
-import { newsItems } from '@/content/site';
+import { newsItems, siteInfo } from '@/content/site';
 
 export function NewsArticle() {
   const { slug } = useParams();
   const article = newsItems.find((a) => a.slug === slug);
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   if (!article) {
     return (
@@ -53,40 +46,15 @@ export function NewsArticle() {
         image={article.image}
         type="article"
       />
-      {/* Article Hero */}
-      <section ref={heroRef} className="relative overflow-hidden" aria-labelledby="article-heading">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={article.image}
-            alt={article.title}
-            className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-800/40 to-transparent" />
-        </div>
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40">
-          <nav className="flex items-center gap-2 text-sm text-gold-200 mb-8" aria-label="Breadcrumb">
-            <Link to="/" className="hover:text-white transition-colors">Home</Link>
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            <Link to="/news" className="hover:text-white transition-colors">News</Link>
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            <span className="text-white font-medium">{article.title}</span>
-          </nav>
-
-          <div className="flex items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-medium bg-forest-100 text-forest-700">
-              {article.category}
-            </span>
-            <span className="text-xs text-gold-300/90">{article.date}</span>
-          </div>
-          <h1 id="article-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-            {article.title}
-          </h1>
-          <p className="text-lg sm:text-xl text-gold-100/90 leading-relaxed max-w-2xl">
-            {article.excerpt}
-          </p>
-        </div>
-      </section>
+      <PageHero
+        id="article-heading"
+        eyebrow={`${article.category} · ${article.date}`}
+        title={article.title}
+        description={article.excerpt}
+        image={article.image}
+        alt={article.title}
+        breadcrumb={[{ label: 'Home', href: '/' }, { label: 'News', href: '/news' }, { label: article.title }]}
+      />
 
       {/* Article Content */}
       <section className="section bg-white" aria-labelledby="content-heading">
@@ -94,7 +62,7 @@ export function NewsArticle() {
           <article className="max-w-2xl mx-auto">
             <div
               id="content-heading"
-              className="prose prose-lg text-charcoal-700 leading-relaxed"
+              className="site-prose"
               dangerouslySetInnerHTML={{ __html: article.content }}
             />
             <div className="mt-12 pt-8 border-t border-charcoal-100 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -107,7 +75,7 @@ export function NewsArticle() {
                   href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 rounded-lg text-charcoal-400 hover:text-forest-700 hover:bg-charcoal-100 transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-charcoal-500 hover:text-forest-700 hover:bg-charcoal-100 transition-colors"
                   aria-label="Share on Facebook"
                 >
                   <Facebook className="h-5 w-5" />
@@ -116,14 +84,14 @@ export function NewsArticle() {
                   href={`https://x.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(shareUrl)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 rounded-lg text-charcoal-400 hover:text-forest-700 hover:bg-charcoal-100 transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-charcoal-500 hover:text-forest-700 hover:bg-charcoal-100 transition-colors"
                   aria-label="Share on X"
                 >
                   <X className="h-5 w-5" />
                 </a>
                 <a
                   href={`mailto:?subject=${shareText}&body=${encodeURIComponent(shareUrl)}`}
-                  className="p-2 rounded-lg text-charcoal-400 hover:text-forest-700 hover:bg-charcoal-100 transition-colors"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-charcoal-500 hover:text-forest-700 hover:bg-charcoal-100 transition-colors"
                   aria-label="Share via email"
                 >
                   <Mail className="h-5 w-5" />
@@ -135,7 +103,7 @@ export function NewsArticle() {
       </section>
 
       {/* Related stories */}
-      <section className="section bg-ivory-50" aria-labelledby="related-heading">
+      <section className="section bg-ivory-100" aria-labelledby="related-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Related Stories"
@@ -151,8 +119,7 @@ export function NewsArticle() {
                 </div>
                 <div className="news-card-content">
                   <div className="news-card-meta">
-                    <span className="text-xs font-medium text-charcoal-500 uppercase tracking-wider">{item.category}</span>
-                    <span className="text-xs text-charcoal-400">{item.date}</span>
+                    {item.category}<span className="news-card-date">{item.date}</span>
                   </div>
                   <h3 className="news-card-title">{item.title}</h3>
                   <p className="news-card-excerpt">{item.excerpt}</p>

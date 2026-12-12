@@ -113,9 +113,9 @@ export function Contact() {
               </a>
             </div>
             <div className="p-6 rounded-2xl bg-white border border-charcoal-100 text-center">
-              <div className="h-12 w-12 rounded-xl bg-gold-100 flex items-center justify-center mx-auto mb-4">
-                <GraduationCap className="h-6 w-6 text-gold-700" aria-hidden="true" />
-              </div>
+              <span className="feature-icon-gold mx-auto mb-4" aria-hidden="true">
+                <GraduationCap className="h-6 w-6" aria-hidden="true" />
+              </span>
               <h3 className="feature-title">Admissions</h3>
               <p className="feature-text text-sm">Ask about classes, the application process or a school visit.</p>
               <Link to="/admissions" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-forest-700 hover:underline">
@@ -123,9 +123,9 @@ export function Contact() {
               </Link>
             </div>
             <div className="p-6 rounded-2xl bg-white border border-charcoal-100 text-center">
-              <div className="h-12 w-12 rounded-xl bg-forest-100 flex items-center justify-center mx-auto mb-4">
-                <MessageCircle className="h-6 w-6 text-forest-700" aria-hidden="true" />
-              </div>
+              <span className="feature-icon mx-auto mb-4" aria-hidden="true">
+                <MessageCircle className="h-6 w-6" aria-hidden="true" />
+              </span>
               <h3 className="feature-title">Send a message</h3>
               <p className="feature-text text-sm">Use the form to tell the academy what you need.</p>
               <a href="#contact-form" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-forest-700 hover:underline">

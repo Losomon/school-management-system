@@ -3,15 +3,16 @@
  * Creative concept: "A Vision. A Community. A Future."
  */
 
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, GraduationCap, Star, Users, Handshake, Building2, BookOpen, Heart, Shield, Lightbulb, Target } from 'lucide-react';
 import {
   ScrollReveal,
   CTASection,
   Head,
+  PageHero,
+  SectionHeading,
 } from '@/components';
-import { fadeIn } from '@/lib/animation';
+import { publicImages } from '@/config/images';
 import { siteInfo, aboutContent } from '@/content/site';
 
 const valueIcons: Record<string, typeof Star> = {
@@ -24,13 +25,6 @@ const valueIcons: Record<string, typeof Star> = {
 };
 
 export function About() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const values = aboutContent.values;
   const philosophy = aboutContent.philosophy;
 
@@ -40,48 +34,20 @@ export function About() {
         title="About Us"
         description="About Gospel Victory Academy — our vision, values, and community in Mathare, Nairobi."
         path="/about"
-        image="/images/og-default.jpg"
+        image={publicImages.campus}
       />
-      {/* SECTION 1 — About Hero */}
-      <section ref={heroRef} className="relative min-h-[70vh] sm:min-h-[80vh] lg:min-h-[90vh] flex items-center overflow-hidden" aria-labelledby="about-hero-title">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={unsplash('photo-1562774053-701939374585')}
-            alt="Gospel Victory Academy campus and learners"
-            className="h-full w-full object-cover animate-slow-zoom"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/85 via-forest-800/50 to-transparent" />
-        </div>
-
-        <div className="relative z-10 container-site py-20 sm:py-28">
-          <nav className="flex items-center gap-2 text-sm text-gold-200 mb-10" aria-label="Breadcrumb">
-            <Link to="/" className="hover:text-white transition-colors">Home</Link>
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            <span className="text-white font-medium">About Us</span>
-          </nav>
-
-          <div className="max-w-3xl">
-            <h1 id="about-hero-title" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-              Rooted in Purpose.<br /><span className="text-gold-400 italic">Growing Through Education.</span>
-            </h1>
-            <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl leading-relaxed mb-10">
-              Discover the story, vision and people behind Gospel Victory Academy — a learning community committed to
-              nurturing young minds and creating opportunities for children.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link to="/admissions" className="btn-gold inline-flex items-center gap-2">
-                Explore Admissions
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Link>
-              <Link to="/contact" className="btn-outline border-white text-white hover:bg-white/10 inline-flex items-center gap-2">
-                Arrange a Visit
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        id="about-hero-title"
+        eyebrow="About Gospel Victory Academy"
+        title={<>Rooted in purpose.<br /><span className="italic text-gold-300">Growing through education.</span></>}
+        description="Discover the story, vision and people behind Gospel Victory Academy — a learning community committed to nurturing young minds and creating opportunities for children."
+        image={publicImages.campus}
+        imageId="photo-1562774053-701939374585"
+        alt="Illustrative stock photo of a school campus"
+        primary={{ label: 'Explore Admissions', href: '/admissions' }}
+        secondary={{ label: 'Arrange a Visit', href: '/contact' }}
+        breadcrumb={[{ label: 'Home', href: '/' }, { label: 'About Us' }]}
+      />
 
       {/* SECTION 2 — Our Story */}
       <section className="section bg-white" aria-labelledby="story-heading">
@@ -89,9 +55,9 @@ export function About() {
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
             <div className="relative aspect-[4/5] lg:aspect-[3/4] rounded-2xl overflow-hidden sticky top-24">
               <img
-                src={unsplash('photo-1577896851231-70ef18881754')}
+                src={publicImages.campusLife}
                 alt="Illustrative stock photo of a classroom community"
-                className="h-full w-full object-cover animate-slow-zoom"
+                className="h-full w-full object-cover"
                 loading="lazy"
               />
               <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-sm rounded-xl p-5 shadow-xl border border-charcoal-100">
@@ -101,12 +67,7 @@ export function About() {
             </div>
 
             <div className="pt-8 lg:pt-0">
-              <ScrollReveal variant="up" once>
-                <span className="section-eyebrow">Our Story</span>
-                <h2 id="story-heading" className="section-title mt-2 text-left max-w-xl">
-                  A Vision That Became a Place of Learning.
-                </h2>
-              </ScrollReveal>
+              <SectionHeading id="story-heading" eyebrow="Our Story" title="A Vision That Became a Place of Learning." className="mb-8" />
 
               <div className="mt-10 space-y-7 text-charcoal-600 leading-relaxed">
                 <ScrollReveal variant="up" once delay={100}>
@@ -118,7 +79,7 @@ export function About() {
                 </ScrollReveal>
                 <ScrollReveal variant="up" once delay={200}>
                   <p>
-                    The academy serves learners across Early Years, Primary and Junior School, following Kenya’s
+                    The academy serves learners across Early Years, Primary and Junior Secondary, following Kenya’s
                     Competency-Based Curriculum. Its work is grounded in the community it serves.
                   </p>
                 </ScrollReveal>
@@ -147,13 +108,13 @@ export function About() {
       </section>
 
       {/* SECTION 3 — Our Founder */}
-      <section className="section bg-ivory-50" aria-labelledby="founder-heading">
+      <section className="section bg-ivory-100" aria-labelledby="founder-heading">
         <div className="container-site">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div className="relative">
               <div className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
-                  src={unsplash('photo-1560250097-0b93528c311a')}
+                  src={publicImages.principal}
                   alt={`Illustrative stock photo of an educator; not a portrait of ${siteInfo.founder}`}
                   className="h-full w-full object-cover"
                   loading="lazy"
@@ -161,17 +122,12 @@ export function About() {
               </div>
             </div>
             <div>
-              <ScrollReveal variant="up" once>
-                <span className="section-eyebrow">Leadership</span>
-                <h2 id="founder-heading" className="section-title mt-2 text-left">
-                  A Vision Led by Purpose.
-                </h2>
-              </ScrollReveal>
+              <SectionHeading id="founder-heading" eyebrow="Leadership" title="A Vision Led by Purpose." className="mb-6" />
 
               <div className="mt-6 flex items-center gap-3">
-                <div className="h-12 w-12 rounded-full bg-gold-100 flex items-center justify-center">
-                  <GraduationCap className="h-6 w-6 text-gold-700" aria-hidden="true" />
-                </div>
+                <span className="feature-icon-gold" aria-hidden="true">
+                  <GraduationCap className="h-6 w-6" aria-hidden="true" />
+                </span>
                 <div>
                   <p className="font-semibold text-xl text-charcoal-900">{siteInfo.founder}</p>
                   <p className="text-gold-700 font-medium">Founder</p>
@@ -207,19 +163,20 @@ export function About() {
       {/* SECTION 4 — Vision and Mission */}
       <section className="section bg-white" aria-labelledby="vision-heading">
         <div className="container-site">
-          <ScrollReveal variant="up" once>
-            <span className="section-eyebrow">Our Direction</span>
-            <h2 id="vision-heading" className="section-title">A school built around possibility.</h2>
-            <p className="section-description">A shared commitment to help each learner discover their strengths and imagine what comes next.</p>
-          </ScrollReveal>
+          <SectionHeading
+            id="vision-heading"
+            eyebrow="Our Direction"
+            title="A school built around possibility."
+            description="A shared commitment to help each learner discover their strengths and imagine what comes next."
+          />
 
           <div className="grid lg:grid-cols-2 gap-8 mt-16 sm:mt-20">
             <article className="relative rounded-3xl p-8 sm:p-12 bg-forest-700 text-white overflow-hidden">
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="h-12 w-12 rounded-xl bg-gold-500/20 flex items-center justify-center">
-                    <Star className="h-6 w-6 text-gold-300" aria-hidden="true" />
-                  </div>
+                  <span className="feature-icon-gold" aria-hidden="true">
+                    <Star className="h-6 w-6" aria-hidden="true" />
+                  </span>
                   <h3 className="text-2xl font-semibold">Every child has potential.</h3>
                 </div>
                 <p className="text-gold-100 text-lg leading-relaxed">
@@ -231,9 +188,9 @@ export function About() {
             <article className="relative rounded-3xl p-8 sm:p-12 bg-gold-50 text-charcoal-900 overflow-hidden border border-gold-100">
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="h-12 w-12 rounded-xl bg-forest-100 flex items-center justify-center">
-                    <GraduationCap className="h-6 w-6 text-forest-700" aria-hidden="true" />
-                  </div>
+                  <span className="feature-icon" aria-hidden="true">
+                    <GraduationCap className="h-6 w-6" aria-hidden="true" />
+                  </span>
                   <h3 className="text-2xl font-semibold">Learning for the whole child.</h3>
                 </div>
                 <p className="text-charcoal-600 text-lg leading-relaxed">
@@ -246,13 +203,14 @@ export function About() {
       </section>
 
       {/* SECTION 5 — Core Values */}
-      <section className="section bg-ivory-50" aria-labelledby="values-heading">
+      <section className="section bg-ivory-100" aria-labelledby="values-heading">
         <div className="container-site">
-          <ScrollReveal variant="up" once>
-            <span className="section-eyebrow">Core Values</span>
-            <h2 id="values-heading" className="section-title">The Values Behind Every Learning Experience</h2>
-            <p className="section-description">Six principles that guide our community — learners, teachers, families and leadership.</p>
-          </ScrollReveal>
+          <SectionHeading
+            id="values-heading"
+            eyebrow="Core Values"
+            title="The Values Behind Every Learning Experience"
+            description="Six principles that guide our community — learners, teachers, families and leadership."
+          />
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-16 sm:mt-20">
             {values.map((value, index) => (
@@ -268,9 +226,6 @@ export function About() {
             ))}
           </div>
 
-          <p className="mt-10 text-center text-xs text-charcoal-500">
-            * Core values to be confirmed by the academy leadership before publication.
-          </p>
         </div>
       </section>
 
@@ -280,20 +235,15 @@ export function About() {
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden sticky top-24">
               <img
-                src={unsplash('photo-1509062522246-3755977927d7')}
-                alt="Learners engaged in collaborative learning"
+                src={publicImages.classroom}
+                alt="Illustrative stock photo of learners engaged in collaborative learning"
                 className="h-full w-full object-cover"
                 loading="lazy"
               />
             </div>
 
             <div className="pt-4 lg:pt-0">
-              <ScrollReveal variant="up" once>
-                <span className="section-eyebrow">Educational Philosophy</span>
-                <h2 id="philosophy-heading" className="section-title mt-2 text-left">
-                  Every Learner Has the Potential to Grow.
-                </h2>
-              </ScrollReveal>
+              <SectionHeading id="philosophy-heading" eyebrow="Educational Philosophy" title="Every Learner Has the Potential to Grow." className="mb-8" />
 
               <p className="mt-8 text-charcoal-600 text-lg leading-relaxed">
                 At Gospel Victory Academy, we believe that education is not a one-size-fits-all journey. Our approach
@@ -304,10 +254,10 @@ export function About() {
               <div className="mt-10 space-y-4">
                 {philosophy.map((item, index) => (
                   <ScrollReveal key={item} variant="up" once delay={index * 80}>
-                    <div className="flex gap-4 p-4 rounded-xl bg-ivory-50 border border-charcoal-100 hover:border-gold-200 transition-colors">
-                      <div className="h-10 w-10 rounded-lg bg-forest-100 flex items-center justify-center flex-shrink-0">
-                        <BookOpen className="h-5 w-5 text-forest-700" aria-hidden="true" />
-                      </div>
+                    <div className="flex gap-4 p-4 rounded-xl bg-ivory-100 border border-charcoal-100 hover:border-gold-200 transition-colors">
+                      <span className="feature-icon" aria-hidden="true">
+                        <BookOpen className="h-5 w-5" aria-hidden="true" />
+                      </span>
                       <p className="text-charcoal-700 pt-1">{item}</p>
                     </div>
                   </ScrollReveal>
@@ -326,13 +276,14 @@ export function About() {
       </section>
 
       {/* SECTION 7 — Our Community */}
-      <section className="section bg-ivory-50" aria-labelledby="community-heading">
+      <section className="section bg-ivory-100" aria-labelledby="community-heading">
         <div className="container-site">
-          <ScrollReveal variant="up" once>
-            <span className="section-eyebrow">Our Community</span>
-            <h2 id="community-heading" className="section-title">A School Connected to Its Community</h2>
-            <p className="section-description">Gospel Victory Academy is more than a place of learning — it's a community where families, educators and neighbours grow together.</p>
-          </ScrollReveal>
+          <SectionHeading
+            id="community-heading"
+            eyebrow="Our Community"
+            title="A School Connected to Its Community"
+            description="Gospel Victory Academy is more than a place of learning — it's a community where families, educators and neighbours grow together."
+          />
 
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 mt-16 sm:mt-20">
             <div className="space-y-6">
@@ -396,5 +347,3 @@ function ValueIcon(name: string) {
   return <Comp className="h-6 w-6" />;
 }
 
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
