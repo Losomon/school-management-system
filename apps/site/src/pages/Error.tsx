@@ -5,9 +5,7 @@
 import { Link } from 'react-router-dom';
 import { ScrollReveal } from '@/components';
 import { Head } from '@/components/Head';
-
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
+import { publicImages } from '@/config/images';
 
 export function Error({ message }: { message?: string }) {
   return (
@@ -17,7 +15,7 @@ export function Error({ message }: { message?: string }) {
         <div className="container-site">
           <div className="relative inline-flex items-center justify-center">
             <img
-              src={unsplash('photo-1509062522246-3755977927d7')}
+              src={publicImages.classroom}
               alt=""
               className="h-64 sm:h-80 w-full sm:w-auto object-cover rounded-3xl opacity-60"
               loading="lazy"

@@ -3,6 +3,7 @@
  */
 
 import { useEffect } from 'react';
+import { ogImageUrl } from '../config/images';
 
 interface HeadProps {
   title: string;
@@ -19,11 +20,9 @@ export function Head({ title, description, path, image, type = 'website', canoni
   const siteUrl = typeof window === 'undefined' ? '' : window.location.origin;
   const fullCanonical = canonical ?? `${siteUrl}${path}`;
   const fullTitle = title ? `${title} | Gospel Victory Academy` : defaultTitle;
-  const socialImage = image?.endsWith('/images/og-default.jpg')
-    ? `${siteUrl}/gva-social-card.svg`
-    : image
-      ? image.startsWith('/') ? `${siteUrl}${image}` : image
-      : `${siteUrl}/gva-social-card.svg`;
+  const socialImage = !image || image.endsWith('/images/og-default.jpg')
+    ? ogImageUrl
+    : image.startsWith('/') ? `${siteUrl}${image}` : image;
 
   useEffect(() => {
     document.title = fullTitle;

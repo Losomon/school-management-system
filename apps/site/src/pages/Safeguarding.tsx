@@ -4,58 +4,36 @@
  * Approved information pending school documentation; placeholders marked [VERIFY].
  */
 
-import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { AlertTriangle, FileText, MessageCircle } from 'lucide-react';
 import {
   SectionHeading,
   ScrollReveal,
   CTASection,
   Head,
+  PageHero,
 } from '@/components';
-import { fadeIn } from '@/lib/animation';
+import { publicImages } from '@/config/images';
 import { safeguardingContent } from '@/content/site';
 
 export function Safeguarding() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <>
       <Head
         title="Safeguarding"
         description="Safeguarding at Gospel Victory Academy — our commitment to learner safety and how to report concerns."
         path="/policies/safeguarding"
-        image="/images/og-default.jpg"
+        image={publicImages.students}
       />
-      {/* Hero */}
-      <section ref={heroRef} className="relative overflow-hidden" aria-labelledby="safeguarding-heading">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={unsplash('photo-1509062522246-3755977927d7')}
-            alt="Gospel Victory Academy learners"
-            className="h-[500px] sm:h-[700px] w-full object-cover animate-slow-zoom"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-800/40 to-transparent" />
-        </div>
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40 text-center">
-          <span className="section-eyebrow mx-auto mb-4">Safeguarding</span>
-          <h1 id="safeguarding-heading" className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-tight mb-6">
-            Every Learner Deserves to Feel Safe.
-          </h1>
-          <p className="text-lg sm:text-xl text-gold-100/90 max-w-2xl mx-auto leading-relaxed mb-10">
-            Learner wellbeing matters. This page is being aligned with the academy’s approved policy and official reporting contacts.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/contact" className="btn-gold">Ask for the approved contact</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        id="safeguarding-heading"
+        eyebrow="Safeguarding"
+        title={<>Every learner deserves <span className="italic text-gold-300">to feel safe.</span></>}
+        description="Learner wellbeing matters. This page is being aligned with the academy’s approved policy and official reporting contacts."
+        image={publicImages.students}
+        imageId="photo-1523240795612-9a054b0db644"
+        alt="Illustrative stock photo of students learning together"
+        primary={{ label: 'Ask for the approved contact', href: '/contact' }}
+      />
 
       {/* Commitment */}
       <section className="section bg-white" aria-labelledby="commitment-heading">
@@ -86,10 +64,13 @@ export function Safeguarding() {
             <div className="relative">
               <div className="relative rounded-2xl overflow-hidden shadow-xl border border-charcoal-100">
                 <img
-                  src={unsplash('photo-1523240795612-9a054b0db644')}
+                  src={publicImages.students}
                   alt="Illustrative stock photo of students learning together"
-                  className="h-[400px] w-full object-cover"
+                  className="h-80 sm:h-[400px] w-full object-cover"
                   loading="lazy"
+                  width="1200"
+                  height="800"
+                  decoding="async"
                 />
               </div>
             </div>
@@ -98,7 +79,7 @@ export function Safeguarding() {
       </section>
 
       {/* Reporting concerns */}
-      <section className="section bg-ivory-50" aria-labelledby="reporting-heading">
+      <section className="section bg-ivory-100" aria-labelledby="reporting-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Reporting Concerns"
@@ -126,15 +107,15 @@ export function Safeguarding() {
             ].map((item, i) => {
               const Icon = item.icon;
               return (
-                <article key={item.title} className="feature-card group">
-                  <ScrollReveal variant="up" once delay={i * 80}>
+                <ScrollReveal key={item.title} variant="up" once delay={i * 80}>
+                  <article className="feature-card group">
                     <div className="feature-icon group-hover:bg-forest-700 group-hover:text-white transition-colors" aria-hidden="true">
                       <Icon className="h-6 w-6" />
                     </div>
                     <h3 className="feature-title">{item.title}</h3>
                     <p className="feature-text">{item.description}</p>
-                  </ScrollReveal>
-                </article>
+                  </article>
+                </ScrollReveal>
               );
             })}
           </div>
@@ -183,12 +164,7 @@ export function Safeguarding() {
         variant="charcoal"
       />
 
-      <p className="mt-12 text-center text-xs text-charcoal-500 max-w-2xl mx-auto">
-        * {safeguardingContent.note}
-      </p>
     </>
   );
 }
 
-const unsplash = (id: string, width = 1600) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`;
