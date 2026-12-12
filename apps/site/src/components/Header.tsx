@@ -9,19 +9,12 @@ import {
 } from '../content/site';
 import { Logo } from './Logo';
 
-const exploreLinks = [
-  { label: 'Student life', href: '/student-life', note: 'Beyond the classroom' },
-  { label: 'Our campus', href: '/facilities', note: 'Spaces to learn and grow' },
-];
-
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [exploreOpen, setExploreOpen] = useState(false);
   const location = useLocation();
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const exploreRef = useRef<HTMLDivElement>(null);
 
   const closeMenu = useCallback(() => setMobileOpen(false), []);
 
@@ -34,7 +27,6 @@ export function Header() {
 
   useEffect(() => {
     setMobileOpen(false);
-    setExploreOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -72,27 +64,8 @@ export function Header() {
     };
   }, [mobileOpen]);
 
-  useEffect(() => {
-    if (!exploreOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!exploreRef.current?.contains(event.target as Node)) setExploreOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setExploreOpen(false);
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [exploreOpen]);
-
-  const isExploreActive = exploreLinks.some(({ href }) => location.pathname.startsWith(href));
-
   return (
     <header className={`site-header sticky top-0 z-50 ${scrolled ? 'site-header-scrolled' : ''}`}>
-      {/* Announcement bar */}
       {announcementBar && (
         <div className="bg-forest-700 text-forest-100 sm:block">
           <div className="container-site flex h-8 items-center justify-between text-xs font-semibold uppercase tracking-[0.16em]">
@@ -160,7 +133,7 @@ export function Header() {
           <p className="mt-10 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">{siteInfo.tagline}</p>
           <nav className="mt-5" aria-label="Mobile navigation">
             <ul className="divide-y divide-white/10">
-              {siteNavigation.map((item) => (
+              {siteNavigation.map((item, index) => (
                 <li key={item.href}>
                   <NavLink
                     to={item.href}
@@ -168,7 +141,7 @@ export function Header() {
                     className={({ isActive }) => `site-mobile-link ${isActive ? 'site-mobile-link-active' : ''}`}
                     onClick={closeMenu}
                   >
-                    <span className="site-mobile-link-number">{siteNavigation.indexOf(item) + 1}</span>
+                    <span className="site-mobile-link-number">{String(index + 1).padStart(2, '0')}</span>
                     {item.name}
                     <ArrowDownRight className="ml-auto h-4 w-4 opacity-40" aria-hidden="true" />
                   </NavLink>

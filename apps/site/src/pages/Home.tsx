@@ -4,12 +4,11 @@
  * All proposed marketing copy is pending school approval; verified facts only.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import {
   ArrowDown,
-  ArrowDownRight,
   ArrowUpRight,
   ChevronRight,
   BookOpen,
@@ -24,14 +23,12 @@ import {
   ScrollReveal,
   CTASection,
   Head,
-  Logo,
   ContactForm,
+  MasonryGallery,
 } from '@/components';
 import {
   siteInfo,
-  announcementBar,
-  headerCta,
-  siteNavigation,
+  contactDetails,
   homeFeatures,
   academicsContent,
   studentLifeContent,
@@ -39,27 +36,23 @@ import {
   environmentContent,
   newsContent,
   admissionsCtaContent,
-  contactDetails,
-  copyrightHolder,
   galleryImages,
   homePathways,
   newsItems,
 } from '@/content/site';
-import { publicImages, unsplashSizes, unsplashSrcSet } from '@/config/images';
-import { fadeIn, slowZoom, clipReveal, registerTrigger, prefersReducedMotion } from '@/lib/animation';
+import { publicImages, unsplashSrcSet } from '@/config/images';
+import { slowZoom, prefersReducedMotion } from '@/lib/animation';
 
 export function Home() {
   const heroBgRef = useRef<HTMLImageElement>(null);
   const heroContainerRef = useRef<HTMLDivElement>(null);
-  const featuresContainerRef = useRef<HTMLDivElement>(null);
   const academicsImgRef = useRef<HTMLImageElement>(null);
   const founderImgRef = useRef<HTMLImageElement>(null);
   const founderTextRef = useRef<HTMLDivElement>(null);
-  const environmentContainerRef = useRef<HTMLDivElement>(null);
-  const ctaPanelRef = useRef<HTMLDivElement>(null);
 
   /* --- Cinematic hero animation (plays on mount) --- */
   useEffect(() => {
+    if (!heroBgRef.current || !heroContainerRef.current) return;
     if (prefersReducedMotion()) {
       gsap.set(heroBgRef.current, { opacity: 1, scale: 1, clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)' });
       gsap.set(heroContainerRef.current, { opacity: 1, y: 0 });
@@ -178,11 +171,11 @@ export function Home() {
             <div className="hero-cta mt-10 flex flex-col sm:flex-row gap-4">
               <Link to="/about" className="btn-gold group">
                 Discover Our School
-                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
               <Link to="/admissions" className="btn-outline-light group">
                 Explore Admissions
-                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -263,7 +256,7 @@ export function Home() {
           <ScrollReveal
             variant="up"
             once
-            stagger
+            stagger={0.12}
             className="mt-16 sm:mt-20 grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
           >
             {homeFeatures.map((f) => (
@@ -467,7 +460,7 @@ export function Home() {
               <div className="lg:justify-self-end">
                 <p className="max-w-md text-charcoal-600">{newsItems[0].excerpt}</p>
                 <Link to={`/news/${newsItems[0].slug}`} className="news-card-link mt-5">
-                  Read More <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  Read More <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -553,12 +546,13 @@ export function Home() {
 }
 
 function PillarIcon({ name }: { name: string }) {
-  const Comp: any = {
+  const icons: Record<string, ComponentType<{ className?: string }>> = {
     BookOpen,
     Palette,
     Shield,
     Users,
-  }[name];
+  };
+  const Comp = icons[name];
   return <Comp className="h-6 w-6" />;
 }
 
