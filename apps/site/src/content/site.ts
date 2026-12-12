@@ -63,9 +63,17 @@ export const homePathways = [
   },
   {
     number: '3',
-    title: 'Junior School',
+    title: 'Junior Secondary',
     description: 'Independence, practical knowledge and future pathways (Grades 7–9).',
   },
+];
+
+/** The four CBC stages, used consistently on Academics and Admissions. */
+export const admissionsStages = [
+  { number: '1', title: 'Early Years (PP1–PP2)', ages: 'Ages 3–5', description: 'Play-based foundation in literacy, numeracy and social skills.' },
+  { number: '2', title: 'Lower Primary (Grades 1–3)', ages: 'Ages 6–8', description: 'Core competencies through integrated learning areas.' },
+  { number: '3', title: 'Upper Primary (Grades 4–6)', ages: 'Ages 9–11', description: 'Expanded curriculum with project-based learning and digital literacy.' },
+  { number: '4', title: 'Junior Secondary (Grades 7–9)', ages: 'Ages 12–14', description: 'Specialised subjects with career and pathway exploration.' },
 ];
 
 export interface NewsStory {
@@ -96,7 +104,7 @@ export const galleryImages: GalleryImage[] = [
 export const admissionsFaqs = [
   {
     question: 'Which learning stages does the academy offer?',
-    answer: 'The academy describes its learning journey as Early Years (PP1–PP2), Primary (Grades 1–6) and Junior School (Grades 7–9). Ask the school to confirm current class availability.',
+    answer: 'The academy describes its learning journey as Early Years (PP1–PP2), Primary (Grades 1–6) and Junior Secondary (Grades 7–9). Ask the school to confirm current class availability.',
   },
   {
     question: 'How do I start the admissions process?',

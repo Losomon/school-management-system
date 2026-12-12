@@ -152,7 +152,6 @@ export function ContactForm({ className }: { className?: string }) {
           value={data.message}
           onChange={(v) => handleChange('message', v)}
           error={errors.message}
-          icon={<MessageIcon aria-hidden="true" />}
         />
         <div className="form-group">
           <label className="flex items-start gap-3 cursor-pointer">
@@ -165,9 +164,9 @@ export function ContactForm({ className }: { className?: string }) {
             />
             <div className="leading-relaxed">
               <span className="font-medium text-charcoal-900">I consent to Gospel Victory Academy processing my personal data</span>{' '}
-              <a href="/policies/privacy" className="text-forest-700 underline hover:text-forest-800">
+              <Link to="/policies/privacy" className="text-link">
                 in line with our Privacy Policy
-              </a>
+              </Link>
               .
             </div>
           </label>
@@ -197,9 +196,9 @@ export function ContactForm({ className }: { className?: string }) {
         </button>
         <p className="text-xs text-charcoal-500 text-center">
           We protect your personal information. See our{' '}
-          <a href="/policies/privacy" className="text-forest-700 underline hover:text-forest-800">
+          <Link to="/policies/privacy" className="text-link">
             Privacy Policy
-          </a>
+          </Link>
         </p>
       </div>
     </form>
@@ -229,14 +228,6 @@ function PhoneIcon({ className }: { className?: string }) {
     </svg>
   );
 }
-function MessageIcon({ className }: { className?: string }) {
-  return (
-    <svg className={`h-5 w-5 ${className ?? ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  );
-}
-
 function Field({
   id, label, type = 'text', value, onChange, error, icon, as, children, rows,
 }: {
@@ -244,19 +235,23 @@ function Field({
   error?: string; icon?: React.ReactNode; as?: 'select' | 'textarea'; children?: React.ReactNode; rows?: number;
 }) {
   const Element = as === 'select' ? 'select' : as === 'textarea' ? 'textarea' : 'input';
+  const errorId = `${id}-error`;
+  const withIcon = Boolean(icon) && as !== 'textarea';
   return (
     <div className="form-group">
       <label htmlFor={id} className="form-label">{label}</label>
       <div className="relative">
-        {icon && <div className="absolute left-3 top-1/2 -translate-y-1/2 text-charcoal-400">{icon}</div>}
+        {withIcon && <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal-400">{icon}</div>}
         <Element
           id={id} name={id} type={as ? undefined : type} value={value} onChange={(e) => onChange(e.target.value)}
-          className={`form-input pl-10 ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}`} rows={rows}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className={`${as === 'textarea' ? 'form-textarea' : 'form-input'} ${withIcon ? 'form-input-with-icon' : ''} ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}`} rows={rows}
         >
           {children}
         </Element>
       </div>
-      {error && <p className="form-error">{error}</p>}
+      {error && <p id={errorId} className="form-error" role="alert">{error}</p>}
     </div>
   );
 }

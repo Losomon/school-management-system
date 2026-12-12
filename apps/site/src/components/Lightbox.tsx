@@ -3,6 +3,7 @@
  */
 
 import { useState, useRef, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 interface LightboxProps {
   isOpen: boolean;
@@ -54,6 +55,9 @@ export function Lightbox({ isOpen, onClose, images, initialIndex = 0 }: Lightbox
   if (!isOpen) return null;
 
   const image = images[index];
+  const controlClass =
+    'z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed';
+
   return (
     <div
       className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 sm:p-8"
@@ -64,35 +68,31 @@ export function Lightbox({ isOpen, onClose, images, initialIndex = 0 }: Lightbox
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <button
-        ref={closeRef}
-        onClick={onClose}
-        type="button"
-        className="absolute top-4 right-4 z-20 h-10 w-10 rounded-full bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-gold-400 transition-colors"
-        aria-label="Close lightbox"
-      >
-        <span className="text-[24px] leading-none">×</span>
+      <button ref={closeRef} onClick={onClose} type="button" className={`${controlClass} absolute right-4 top-4`} aria-label="Close lightbox">
+        <X className="h-5 w-5" aria-hidden="true" />
       </button>
-      <div className="relative max-w-[90vw] max-h-[90vh] flex items-center justify-center gap-4 sm:gap-8 group">
+      <div className="relative flex max-h-[90vh] max-w-[90vw] items-center justify-center gap-2 sm:gap-6">
         <button
           type="button"
           onClick={() => setIndex((i) => (i === 0 ? images.length - 1 : i - 1))}
           disabled={images.length === 1}
-          className="z-10 h-12 w-12 rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className={controlClass}
           aria-label="Previous image"
         >
-          <span className="text-[28px] leading-none">‹</span>
+          <ChevronLeft className="h-6 w-6" aria-hidden="true" />
         </button>
-        <div className="relative rounded-2xl overflow-hidden bg-white/5 shadow-2xl border border-white/10">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-2xl">
           <img
             ref={imgRef}
             src={image.src}
             alt={image.alt}
-            className="max-w-[90vw] max-h-[80vh] object-contain block"
+            className="block max-h-[78vh] max-w-full object-contain"
             loading="eager"
+            width="1200"
+            height="900"
           />
           {image.caption && (
-            <div className="absolute bottom-4 left-4 right-4 text-white text-sm font-medium backdrop-blur-sm bg-black/40 px-3 py-2 rounded-lg">
+            <div className="absolute bottom-4 left-4 right-4 rounded-lg bg-black/40 px-3 py-2 text-sm font-medium text-white backdrop-blur-sm">
               {image.caption}
             </div>
           )}
@@ -101,27 +101,31 @@ export function Lightbox({ isOpen, onClose, images, initialIndex = 0 }: Lightbox
           type="button"
           onClick={() => setIndex((i) => (i === images.length - 1 ? 0 : i + 1))}
           disabled={images.length === 1}
-          className="z-10 h-12 w-12 rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className={controlClass}
           aria-label="Next image"
         >
-          <span className="text-[28px] leading-none">›</span>
+          <ChevronRight className="h-6 w-6" aria-hidden="true" />
         </button>
       </div>
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2 text-xs text-white/70">
-        {images.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => setIndex(i)}
-            className={`h-2 w-2 rounded-full transition-colors ${i === index ? 'bg-gold-500' : 'bg-white/30 hover:bg-white/50'}`}
-            aria-label={`Image ${i + 1} of ${images.length}`}
-            aria-pressed={i === index}
-          />
-        ))}
+      <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1">
+        <div className="flex items-center">
+          {images.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setIndex(i)}
+              className="inline-flex h-11 w-11 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 rounded-full"
+              aria-label={`Go to image ${i + 1} of ${images.length}`}
+              aria-current={i === index ? 'true' : undefined}
+            >
+              <span className={`block h-2 w-2 rounded-full transition-colors ${i === index ? 'bg-gold-400' : 'bg-white/40'}`} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <p className="text-sm font-medium text-white" aria-live="polite">
+          {index + 1} of {images.length}
+        </p>
       </div>
-      <p className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 text-white text-sm font-medium">
-        {index + 1} of {images.length}
-      </p>
     </div>
   );
 }

@@ -140,7 +140,7 @@ export function Header() {
                     <NavLink
                       key={item.href}
                       to={item.href}
-                      className={({ isActive }) => `site-nav-popover-link ${isActive ? 'site-nav-link-active' : ''}`}
+                      className={({ isActive }) => `site-nav-popover-link ${isActive ? 'site-nav-popover-link-active' : ''}`}
                       onClick={() => setExploreOpen(false)}
                     >
                       <span>{item.label}</span>

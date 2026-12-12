@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Newspaper } from 'lucide-react';
-import { CTASection, Head, SectionHeading } from '@/components';
+import { CTASection, Head, PageHero, SectionHeading } from '@/components';
 import { publicImages } from '@/config/images';
 import { siteInfo, newsItems } from '@/content/site';
 
@@ -13,24 +13,15 @@ export function News() {
         path="/news"
         image={publicImages.cultural}
       />
-      <section className="relative flex min-h-[65svh] items-end overflow-hidden bg-forest-900" aria-labelledby="news-heading">
-        <img
-          src={publicImages.cultural}
-          alt="Illustrative stock photo of a community activity"
-          className="absolute inset-0 h-full w-full object-cover opacity-60"
-          loading="eager"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-900/55 to-forest-900/10" />
-        <div className="container-site relative z-10 pb-16 pt-24 sm:pb-24 lg:pb-28">
-          <p className="mb-5 text-xs font-bold uppercase tracking-[0.22em] text-gold-300">News & events · {siteInfo.address}</p>
-          <h1 id="news-heading" className="max-w-4xl text-5xl font-medium leading-[1.05] text-white sm:text-6xl lg:text-7xl">
-            The next chapter <span className="font-display italic text-gold-300">starts here.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
-            Notes from school life, learning and the community — shared as academy-approved stories become available.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        id="news-heading"
+        eyebrow={`News & events · ${siteInfo.address}`}
+        title={<>The next chapter <span className="italic text-gold-300">starts here.</span></>}
+        description="Notes from school life, learning and the community — shared as academy-approved stories become available."
+        image={publicImages.cultural}
+        imageId="photo-1529156069898-49953e39b3ac"
+        alt="Illustrative stock photo of a community activity"
+      />
 
       <section className="section bg-ivory-100" aria-labelledby="updates-heading">
         <div className="container-site">
@@ -48,10 +39,10 @@ export function News() {
                       <img src={article.image} alt="" loading="lazy" />
                     </div>
                     <div className="news-card-content">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-forest-700">{article.category} · {article.date}</p>
-                      <h2 className="mt-3 text-2xl">{article.title}</h2>
-                      <p className="text-sm text-charcoal-600">{article.excerpt}</p>
-                      <Link to={`/news/${article.slug}`} className="news-card-link mt-auto">
+                      <p className="news-card-meta">{article.category}<span className="news-card-date">{article.date}</span></p>
+                      <h2 className="news-card-title">{article.title}</h2>
+                      <p className="news-card-excerpt">{article.excerpt}</p>
+                      <Link to={`/news/${article.slug}`} className="news-card-link">
                         Read story <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     </div>

@@ -3,7 +3,6 @@
  * Creative concept: "Every Child Has a Story. Every Story Deserves a Future."
  */
 
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, MapPin, Calendar, GraduationCap, Star, Users, ArrowDown, BookOpen } from 'lucide-react';
 import {
@@ -19,19 +18,9 @@ import {
   homePathways,
   galleryImages,
 } from '@/content/site';
-import { fadeIn, scrollReveal } from '@/lib/animation';
-import { publicImages } from '@/config/images';
+import { publicImages, unsplashSizes, unsplashSrcSet } from '@/config/images';
 
 export function Home() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // Hero entrance animations
-    fadeIn(heroRef.current, { duration: 0.9 });
-    const titleWrap = heroRef.current?.querySelector('.hero-title-wrap') as HTMLElement | null;
-    scrollReveal(titleWrap, { variant: 'up', once: true, delay: 0.2 });
-  }, []);
-
   return (
     <>
       <Head
@@ -41,37 +30,41 @@ export function Home() {
         image={publicImages.hero}
       />
       {/* SECTION 1 — Cinematic Hero */}
-      <section ref={heroRef} className="hero relative overflow-hidden" aria-labelledby="hero-title">
+      <section className="hero relative overflow-hidden" aria-labelledby="hero-title">
         <div className="absolute inset-0 z-0">
           <img
             src={publicImages.hero}
+            srcSet={unsplashSrcSet('photo-1523050854058-8df90110c9f1')}
+            sizes="100vw"
             alt="Illustrative stock photo of learners arriving at school"
-            className="h-full w-full object-cover animate-slow-zoom"
+            className="h-full w-full object-cover"
             loading="eager"
+            fetchPriority="high"
             decoding="async"
+            width="1600"
+            height="900"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-900/75 via-forest-800/40 to-transparent" />
-          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-900/55 to-forest-900/35" />
         </div>
 
-        <div className="relative z-10 container-site px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 container-site">
           <div className="hero-grid lg:grid-cols-2 lg:gap-12 items-center">
             <div className="hero-text max-w-xl animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-              <span className="section-eyebrow inline-block mb-3">{siteInfo.tagline}</span>
-              <h1 id="hero-title" className="hero-title-wrap text-5xl sm:text-6xl lg:text-7xl font-semibold text-white leading-tight mb-6">
+              <span className="section-eyebrow-on-dark">{siteInfo.tagline}</span>
+              <h1 id="hero-title" className="text-5xl sm:text-6xl lg:text-7xl font-medium text-white leading-[1.05] mb-6">
                 Every Child Has a Story.<br />
-                <span className="text-gold-400 italic">Every Story Deserves a Future.</span>
+                <span className="text-gold-300 italic">Every Story Deserves a Future.</span>
               </h1>
-              <p className="hero-subtitle text-lg sm:text-xl text-gold-100/90 leading-relaxed mb-8 max-w-lg">
+              <p className="text-lg sm:text-xl text-white leading-relaxed mb-8 max-w-lg">
                 A place where young minds are nurtured, talents are discovered and every learner is encouraged
                 to reach their potential.
               </p>
-              <div className="hero-actions flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row gap-4">
                 <Link to="/about" className="btn-gold group">
                   Discover Our School
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
-                <Link to="/admissions" className="btn-outline border-white text-white hover:bg-white/10 group">
+                <Link to="/admissions" className="btn-outline-light group">
                   Explore Admissions
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
@@ -79,19 +72,28 @@ export function Home() {
             </div>
 
             <div className="hero-image mt-10 sm:mt-0 lg:mt-0 relative">
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10">
-                <img
-                  src={publicImages.students}
-                  alt="Illustrative stock photo of students learning together"
-                  className="h-[500px] sm:h-[600px] w-full object-cover"
-                  loading="eager"
-                />
-                <div className="absolute -bottom-8 -left-8 sm:-bottom-12 sm:-left-12 w-64 sm:w-80 bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-7 shadow-xl border border-charcoal-100">
+              <div className="hero-image-frame">
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+                  <img
+                    src={publicImages.students}
+                    srcSet={unsplashSrcSet('photo-1523240795612-9a054b0db644')}
+                    sizes={unsplashSizes}
+                    alt="Illustrative stock photo of students learning together"
+                    className="h-[420px] sm:h-[540px] w-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                    width="1200"
+                    height="1400"
+                  />
+                </div>
+                {/* Inside the padded frame (not an offset child of the overflow-hidden photo),
+                    so it is never clipped on small screens. */}
+                <div className="absolute bottom-0 left-4 sm:left-8 w-64 max-w-[calc(100%-2rem)] sm:w-80 bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-7 shadow-xl border border-charcoal-100">
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-gold-100 flex items-center justify-center">
-                        <GraduationCap className="h-5 w-5 text-forest-700" aria-hidden="true" />
-                      </div>
+                      <span className="feature-icon-gold h-10 w-10" aria-hidden="true">
+                        <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                      </span>
                       <div>
                         <div className="text-lg font-bold text-charcoal-900">Room to learn. Space to grow.</div>
                         <div className="text-sm text-charcoal-600">A community school in {siteInfo.address}</div>
@@ -100,11 +102,11 @@ export function Home() {
                     <div className="grid grid-cols-2 gap-4 pt-4 border-t border-charcoal-100">
                       <div>
                         <div className="text-xl font-bold text-forest-700 font-sans">CBC</div>
-                        <div className="text-xs text-charcoal-500 font-sans">Learning approach</div>
+                        <div className="text-xs text-charcoal-600 font-sans">Learning approach</div>
                       </div>
                       <div>
                         <div className="text-xl font-bold text-forest-700 font-sans">PP1–Grade 9</div>
-                        <div className="text-xs text-charcoal-500 font-sans">Learning journey</div>
+                        <div className="text-xs text-charcoal-600 font-sans">Learning journey</div>
                       </div>
                     </div>
                   </div>
@@ -145,7 +147,7 @@ export function Home() {
               <p className="text-charcoal-600 leading-relaxed mb-8">
                 Founded by {siteInfo.founder}, Gospel Victory Academy began with a simple conviction:
                 every child in Mathare deserves quality education. Today the academy serves learners across Early Years, Primary and
-                Junior School, following the Competency-Based Curriculum with care, creativity and character at the centre.
+                Junior Secondary, following the Competency-Based Curriculum with care, creativity and character at the centre.
               </p>
               <Link to="/about" className="btn-outline inline-flex items-center gap-2">
                 Read Our Story
@@ -157,7 +159,7 @@ export function Home() {
                 <img
                   src={publicImages.campus}
                   alt="Illustrative stock photo of a school building"
-                  className="h-[500px] w-full object-cover"
+                  className="h-96 sm:h-[440px] w-full object-cover"
                   loading="lazy"
                 />
                 <div className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-sm rounded-xl p-5 sm:p-7 shadow-xl border border-charcoal-100">
@@ -173,7 +175,7 @@ export function Home() {
       </section>
 
       {/* SECTION 3 — Educational Strengths */}
-      <section className="section bg-ivory-50" aria-labelledby="strengths-heading">
+      <section className="section bg-ivory-100" aria-labelledby="strengths-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Our Educational Approach"
@@ -202,7 +204,7 @@ export function Home() {
           <SectionHeading
             eyebrow="CBC Learning Journey"
             title="Growing Through Every Stage."
-            description="Our programmes support learners from their first steps in education through to Junior School."
+            description="Our programmes support learners from their first steps in education through to Junior Secondary."
             reveal
           />
           <div className="relative mt-16 sm:mt-20">
@@ -229,7 +231,7 @@ export function Home() {
       </section>
 
       {/* SECTION 5 — School Life */}
-      <section className="section bg-white" aria-labelledby="life-heading">
+      <section className="section bg-ivory-100" aria-labelledby="life-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="School Life"
@@ -248,7 +250,7 @@ export function Home() {
       </section>
 
       {/* SECTION 6 — Leadership */}
-      <section className="section bg-ivory-50" aria-labelledby="leadership-heading">
+      <section className="section bg-white" aria-labelledby="leadership-heading">
         <div className="container-site">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div className="relative">
@@ -256,7 +258,7 @@ export function Home() {
                 <img
                   src={publicImages.leadership}
                   alt="Illustrative stock photo of educators working together; not a portrait of the founder"
-                  className="h-[500px] w-full object-cover"
+                  className="h-96 sm:h-[440px] w-full object-cover"
                   loading="lazy"
                 />
               </div>
@@ -269,9 +271,9 @@ export function Home() {
                 reveal
               />
               <div className="mt-6 flex items-center gap-3">
-                <div className="h-12 w-12 rounded-full bg-gold-100 flex items-center justify-center">
-                  <Star className="h-6 w-6 text-gold-700" aria-hidden="true" />
-                </div>
+                <span className="feature-icon-gold" aria-hidden="true">
+                  <Star className="h-6 w-6" aria-hidden="true" />
+                </span>
                 <div>
                   <p className="font-semibold text-xl text-charcoal-900">{siteInfo.founder}</p>
                   <p className="text-gold-700 font-medium">Founder & Director</p>
@@ -291,7 +293,7 @@ export function Home() {
       </section>
 
       {/* SECTION 7 — Community */}
-      <section className="section bg-white" aria-labelledby="community-heading">
+      <section className="section bg-ivory-100" aria-labelledby="community-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Our Community"
@@ -319,7 +321,7 @@ export function Home() {
       </section>
 
       {/* SECTION 8 — Latest News */}
-      <section className="section bg-ivory-50" aria-labelledby="news-heading">
+      <section className="section bg-white" aria-labelledby="news-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Latest News"
@@ -338,16 +340,10 @@ export function Home() {
               <p className="max-w-md text-charcoal-600">
                 Check back for academy updates, learner projects and community moments, shared with the school’s approval.
               </p>
-              <Link to="/news" className="news-card-link mt-5 inline-flex">
+              <Link to="/news" className="news-card-link mt-5">
                 Visit news & events <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-          </div>
-          <div className="text-center mt-12 sm:mt-16">
-            <Link to="/news" className="btn-outline inline-flex items-center gap-2">
-              All News & Events
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
           </div>
         </div>
       </section>

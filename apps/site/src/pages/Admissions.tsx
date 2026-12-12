@@ -1,19 +1,13 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, MessageCircle, School } from 'lucide-react';
-import { CTASection, FAQAccordion, Head, SectionHeading } from '@/components';
+import { CTASection, FAQAccordion, Head, PageHero, SectionHeading } from '@/components';
 import { AdmissionsForm } from '@/components/AdmissionsForm';
 import { publicImages } from '@/config/images';
-import { admissionsFaqs, homePathways, siteInfo } from '@/content/site';
-import { fadeIn } from '@/lib/animation';
+import { admissionsFaqs, admissionsStages, siteInfo } from '@/content/site';
+
+const stageIcons = [School, BookOpen, BookOpen, MessageCircle];
 
 export function Admissions() {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fadeIn(heroRef.current, { duration: 0.9 });
-  }, []);
-
   return (
     <>
       <Head
@@ -22,44 +16,34 @@ export function Admissions() {
         path="/admissions"
         image={publicImages.admissions}
       />
-      <section ref={heroRef} className="relative flex min-h-[68svh] items-end overflow-hidden bg-forest-900" aria-labelledby="admissions-heading">
-        <img
-          src={publicImages.admissions}
-          alt="Illustrative stock photo of a student preparing to learn"
-          className="absolute inset-0 h-full w-full object-cover opacity-45"
-          loading="eager"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-900/75 to-forest-900/10" />
-        <div className="container-site relative z-10 pb-16 pt-24 sm:pb-24 lg:pb-28">
-          <p className="mb-5 text-xs font-bold uppercase tracking-[0.22em] text-gold-300">Admissions · {siteInfo.address}</p>
-          <h1 id="admissions-heading" className="max-w-4xl text-5xl font-medium leading-[1.05] text-white sm:text-6xl lg:text-7xl">
-            A new chapter <span className="font-display italic text-gold-300">starts with a conversation.</span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-7 text-white/80 sm:text-lg">
-            Tell us what you’re looking for. The academy can guide you on class availability, the current process and arranging a visit.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="#enquire" className="btn-gold">Make an enquiry <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            <Link to="/contact" className="btn-outline border-white/50 text-white hover:bg-white/10">Ask about a visit</Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        id="admissions-heading"
+        eyebrow={`Admissions · ${siteInfo.address}`}
+        title={<>A new chapter <span className="italic text-gold-300">starts with a conversation.</span></>}
+        description="Tell us what you’re looking for. The academy can guide you on class availability, the current process and arranging a visit."
+        image={publicImages.admissions}
+        imageId="photo-1564981797816-1043664bf78d"
+        alt="Illustrative stock photo of a student preparing to learn"
+        primary={{ label: 'Make an enquiry', href: '#enquire' }}
+        secondary={{ label: 'Ask about a visit', href: '/contact' }}
+      />
 
       <section className="section bg-white" aria-labelledby="learning-stages-heading">
         <div className="container-site">
           <SectionHeading
             eyebrow="Learning at the academy"
             title="A journey through every stage."
-            description="Gospel Victory Academy offers CBC learning from Early Years through Junior School. Contact the academy to confirm current availability."
+            description="Gospel Victory Academy offers CBC learning from Early Years through Junior Secondary. Contact the academy to confirm current availability."
           />
-          <div className="grid gap-4 md:grid-cols-3">
-            {homePathways.map((stage, index) => {
-              const Icon = index === 0 ? School : index === 1 ? BookOpen : MessageCircle;
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {admissionsStages.map((stage, index) => {
+              const Icon = stageIcons[index] ?? School;
               return (
                 <article key={stage.number} className="admissions-stage">
-                  <span className="admissions-stage-number">{stage.number.padStart(2, '0')}</span>
-                  <Icon className="h-6 w-6 text-forest-700" aria-hidden="true" />
+                  <span className="admissions-stage-number" aria-hidden="true">{stage.number.padStart(2, '0')}</span>
+                  <span className="feature-icon" aria-hidden="true"><Icon className="h-6 w-6" /></span>
                   <h3 className="mt-7 font-display text-2xl">{stage.title}</h3>
+                  <p className="mt-1 text-sm font-semibold text-forest-700">{stage.ages}</p>
                   <p className="mt-3 text-sm leading-6 text-charcoal-600">{stage.description}</p>
                 </article>
               );
@@ -72,11 +56,14 @@ export function Admissions() {
         <div className="container-site">
           <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-forest-700">A simple place to begin</p>
-              <h2 id="next-steps-heading" className="mt-4 text-4xl leading-tight sm:text-5xl">First, tell us what you need.</h2>
-              <p className="mt-5 max-w-lg leading-7 text-charcoal-600">
-                Every family’s questions are different. Send an enquiry and the academy can confirm the details that matter for your child.
-              </p>
+              <SectionHeading
+                id="next-steps-heading"
+                eyebrow="A simple place to begin"
+                title="First, tell us what you need."
+                description="Every family’s questions are different. Send an enquiry and the academy can confirm the details that matter for your child."
+                className="mb-0"
+              />
+              <Link to="#enquire" className="btn-primary mt-8">Start an enquiry <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             </div>
             <ol className="divide-y divide-charcoal-200 border-y border-charcoal-200">
               {[
@@ -114,9 +101,13 @@ export function Admissions() {
       <section className="section bg-ivory-100" aria-labelledby="faq-heading">
         <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-forest-700">Good to know</p>
-            <h2 id="faq-heading" className="mt-4 text-4xl leading-tight sm:text-5xl">A few first questions.</h2>
-            <p className="mt-5 leading-7 text-charcoal-600">For details that change over time, the academy can give you the latest information directly.</p>
+            <SectionHeading
+              id="faq-heading"
+              eyebrow="Good to know"
+              title="A few first questions."
+              description="For details that change over time, the academy can give you the latest information directly."
+              className="mb-0"
+            />
           </div>
           <FAQAccordion items={admissionsFaqs} />
         </div>

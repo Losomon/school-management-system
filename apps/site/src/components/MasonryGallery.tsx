@@ -48,7 +48,7 @@ export function MasonryGallery({ images, className }: MasonryGalleryProps) {
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              className={`inline-flex min-h-11 items-center px-5 py-2 rounded-full text-sm font-semibold transition-colors ${
                 category === cat
                   ? 'bg-forest-700 text-white'
                   : 'border border-charcoal-200 text-charcoal-600 hover:bg-charcoal-50'
@@ -88,6 +88,8 @@ export function MasonryGallery({ images, className }: MasonryGalleryProps) {
                 className="gallery-item-image"
                 loading="lazy"
                 decoding="async"
+                width="800"
+                height="1000"
               />
               <div className="gallery-item-overlay">
                 <div className="flex items-center gap-2 text-white font-medium text-sm">
