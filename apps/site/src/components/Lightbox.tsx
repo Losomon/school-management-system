@@ -4,6 +4,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { imageDimensions } from '../config/images';
 
 interface LightboxProps {
   isOpen: boolean;
@@ -88,8 +89,8 @@ export function Lightbox({ isOpen, onClose, images, initialIndex = 0 }: Lightbox
             alt={image.alt}
             className="block max-h-[78vh] max-w-full object-contain"
             loading="eager"
-            width="1200"
-            height="900"
+            width={imageDimensions(image.src)?.width ?? 1200}
+            height={imageDimensions(image.src)?.height ?? 900}
           />
           {image.caption && (
             <div className="absolute bottom-4 left-4 right-4 rounded-lg bg-black/40 px-3 py-2 text-sm font-medium text-white backdrop-blur-sm">

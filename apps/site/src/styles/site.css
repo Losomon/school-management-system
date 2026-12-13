@@ -274,7 +274,7 @@
     @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
   }
   .gallery-item {
-    @apply relative aspect-square overflow-hidden rounded-xl;
+    @apply relative overflow-hidden rounded-2xl;
   }
   .gallery-item-image {
     @apply h-full w-full object-cover transition-transform duration-500 ease-smooth;
@@ -651,10 +651,8 @@
   background-color: var(--color-ivory-100);
 }
 
-.gallery-masonry {
-  grid-auto-flow: dense;
-  grid-auto-rows: minmax(8rem, auto);
-}
+/* Gallery mosaic rows are set by Tailwind auto-rows utilities on the grid;
+   tile spans come from MasonryGallery size data. Hover zoom lives here. */
 .gallery-image-button {
   appearance: none;
   border: 0;

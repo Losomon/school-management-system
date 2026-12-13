@@ -109,11 +109,14 @@ export function StudentLife() {
           <SectionHeading
             eyebrow="Student Life Gallery"
             title="Moments From the School Day."
-            description="An illustrative preview of school life; academy-approved photography can replace these images."
+            description="A preview of school life at the academy — eight of our thirteen photographs. Academy-approved photography can replace these images."
             reveal
           />
-          <MasonryGallery images={galleryImages} className="mt-14 sm:mt-20" />
-          <div className="text-center mt-12 sm:mt-16">
+          <MasonryGallery images={galleryImages.slice(0, 8)} className="mt-10 sm:mt-14" />
+          <div className="mt-10 flex flex-col items-center justify-between gap-4 text-center sm:mt-12 sm:flex-row sm:text-left">
+            <p className="text-sm font-medium text-charcoal-600">
+              Showing 8 of 13 photographs from the full gallery.
+            </p>
             <Link to="/gallery" className="btn-outline inline-flex items-center gap-2">
               View Full Gallery
               <ChevronRight className="h-4 w-4" aria-hidden="true" />

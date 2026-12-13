@@ -109,15 +109,21 @@ const studentLifeCaptions = [
   'A place to belong',
 ];
 
-const studentLifeSizes: Array<'large' | 'medium' | 'small'> = [
-  'large', 'small', 'medium', 'medium', 'small', 'large', 'medium',
-  'small', 'medium', 'large', 'small', 'medium', 'small',
+// Tile sizes tile the 4-column mosaic exactly with no holes, in DOM order:
+// each block of four fills two rows (large 2x2 + two smalls + medium 2x1),
+// repeated three times, finished by a full-width `wide` photograph.
+// The first eight therefore also tile perfectly as the Student Life preview.
+const studentLifeSizes: Array<'large' | 'medium' | 'small' | 'wide'> = [
+  'large', 'small', 'small', 'medium',
+  'large', 'small', 'small', 'medium',
+  'large', 'small', 'small', 'medium',
+  'wide',
 ];
 
 export const galleryImages: GalleryImage[] = studentLifeImages.map((src, i) => ({
   id: `student-life-${i + 1}`,
   src,
-  alt: 'Learners at Gospel Victory Academy',
+  alt: `${studentLifeCaptions[i]} at Gospel Victory Academy`,
   caption: studentLifeCaptions[i],
   category: 'Student life',
   size: studentLifeSizes[i],

@@ -39,7 +39,7 @@ export function Gallery() {
               className="mb-0"
             />
             <p className="max-w-md text-sm leading-6 text-charcoal-600">
-              Filter by theme, then open any photograph to explore it. Academy photography can replace these illustrative images when approved.
+              Select any photograph to enlarge it. Academy photography can replace these illustrative images when approved.
             </p>
           </div>
           <MasonryGallery images={galleryImages} />
