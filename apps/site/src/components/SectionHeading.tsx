@@ -15,6 +15,8 @@ interface SectionHeadingProps {
   reveal?: boolean;
   revealVariant?: 'up' | 'fade' | 'left' | 'right';
   align?: 'left' | 'center';
+  /** `dark` for forest/charcoal sections — white title, gold-tinted eyebrow/description. */
+  tone?: 'light' | 'dark';
 }
 
 export function SectionHeading({
@@ -26,6 +28,7 @@ export function SectionHeading({
   reveal = true,
   revealVariant = 'up',
   align = 'left',
+  tone = 'light',
 }: SectionHeadingProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -36,9 +39,13 @@ export function SectionHeading({
 
   return (
     <div ref={ref} className={`section-header ${align === 'center' ? 'section-header-center' : ''} ${className ?? ''}`}>
-      {eyebrow && <span className="section-eyebrow">{eyebrow}</span>}
-      <h2 id={id} className="section-title">{title}</h2>
-      {description && <p className="section-description">{description}</p>}
+      {eyebrow && (
+        <span className={tone === 'dark' ? 'section-eyebrow-on-dark' : 'section-eyebrow'}>{eyebrow}</span>
+      )}
+      <h2 id={id} className={`section-title${tone === 'dark' ? ' text-white' : ''}`}>{title}</h2>
+      {description && (
+        <p className={`section-description${tone === 'dark' ? ' text-gold-100' : ''}`}>{description}</p>
+      )}
     </div>
   );
 }

@@ -6,7 +6,7 @@
  */
 
 import { Link } from 'react-router-dom';
-import { ChevronRight, BookOpen, Users, Target, Shield, Code, Heart, Palette, Zap, Globe, Award, BarChart3, GraduationCap, Brain, Lightbulb, BookMarked, FlaskConical, Music, Dumbbell, Layers, Sparkles, ArrowRight, CheckCircle2, Star } from 'lucide-react';
+import { ChevronRight, BookOpen, Users, Target, Shield, Code, Heart, Palette, Globe, Award, BarChart3, GraduationCap, Brain, Lightbulb, BookMarked, FlaskConical, Layers, Sparkles, ArrowRight, ArrowLeft, CheckCircle2, Star } from 'lucide-react';
 import {
   SectionHeading,
   ScrollReveal,
@@ -14,45 +14,65 @@ import {
   Head,
   PageHero,
 } from '@/components';
-import { publicImages } from '@/config/images';
+import { publicImages, localSrcSet, imageDimensions } from '@/config/images';
 import { useState, useRef, useEffect } from 'react';
 
 const learningLevels = [
-  { 
-    name: 'Early Years (PP1–PP2)', 
-    ages: 'Ages 3–5', 
+  {
+    short: 'Early Years',
+    grades: 'PP1–PP2',
+    name: 'Early Years (PP1–PP2)',
+    ages: 'Ages 3–5',
+    stageLabel: 'Learn through play',
     focus: 'Play-based foundation in literacy, numeracy and social skills.',
     icon: Brain,
-    color: 'forest',
     outcomes: ['Phonemic awareness', 'Number sense 1–20', 'Social cooperation', 'Fine motor skills'],
-    projects: ['Story circles', 'Nature walks', 'Block building', 'Rhythm & movement']
+    projects: ['Story circles', 'Nature walks', 'Block building', 'Rhythm & movement'],
+    milestone: 'Learners enter Grade 1 speaking confidently, counting with understanding, and ready to read.',
+    image: publicImages.environmentAlt,
+    imageAlt: 'A bright classroom learning space at Gospel Victory Academy',
   },
-  { 
-    name: 'Lower Primary (Grades 1–3)', 
-    ages: 'Ages 6–8', 
+  {
+    short: 'Lower Primary',
+    grades: 'Grades 1–3',
+    name: 'Lower Primary (Grades 1–3)',
+    ages: 'Ages 6–8',
+    stageLabel: 'Build strong foundations',
     focus: 'Core competencies through integrated learning areas.',
     icon: BookMarked,
-    color: 'emerald',
     outcomes: ['Reading fluency', 'Addition/subtraction', 'Scientific observation', 'Digital basics'],
-    projects: ['Community helpers', 'Plant life cycles', 'Family history', 'Coding with ScratchJr']
+    projects: ['Community helpers', 'Plant life cycles', 'Family history', 'Coding with ScratchJr'],
+    milestone: 'Learners read independently, solve everyday number problems, and ask scientific questions.',
+    image: publicImages.students,
+    imageAlt: 'Learners engaged in collaborative classroom learning',
   },
-  { 
-    name: 'Upper Primary (Grades 4–6)', 
-    ages: 'Ages 9–11', 
+  {
+    short: 'Upper Primary',
+    grades: 'Grades 4–6',
+    name: 'Upper Primary (Grades 4–6)',
+    ages: 'Ages 9–11',
+    stageLabel: 'Explore and create',
     focus: 'Expanded curriculum with project-based learning and digital literacy.',
     icon: Lightbulb,
-    color: 'amber',
     outcomes: ['Research writing', 'Multiplication/division', 'Experimental design', 'Digital citizenship'],
-    projects: ['Science fair', 'Entrepreneurship week', 'Local history documentary', 'Robotics challenge']
+    projects: ['Science fair', 'Entrepreneurship week', 'Local history documentary', 'Robotics challenge'],
+    milestone: 'Learners complete a research project, pass KPSEA, and present a digital portfolio of their work.',
+    image: publicImages.science,
+    imageAlt: 'Learners taking part in a hands-on science activity',
   },
-  { 
-    name: 'Junior Secondary (Grades 7–9)', 
-    ages: 'Ages 12–14', 
+  {
+    short: 'Junior Secondary',
+    grades: 'Grades 7–9',
+    name: 'Junior Secondary (Grades 7–9)',
+    ages: 'Ages 12–14',
+    stageLabel: 'Prepare and lead',
     focus: 'Specialized subjects with career and pathway exploration.',
     icon: GraduationCap,
-    color: 'violet',
     outcomes: ['Critical analysis', 'Algebraic thinking', 'Lab protocols', 'Career portfolio'],
-    projects: ['Capstone research', 'Internship shadowing', 'STEM innovation', 'Community action']
+    projects: ['Capstone research', 'Internship shadowing', 'STEM innovation', 'Community action'],
+    milestone: 'Learners graduate with a capstone, a career portfolio, and a clear Senior School pathway.',
+    image: publicImages.graduation,
+    imageAlt: 'Learners celebrating together at Gospel Victory Academy',
   },
 ];
 
@@ -118,21 +138,25 @@ const facultyHighlights = [
 ];
 
 const outcomesData = [
-  { label: 'KPSEA Pass Rate', value: '98%', trend: '+5% vs national' },
-  { label: 'Learners in STEM Clubs', value: '73%', trend: 'Grades 4–9' },
-  { label: 'Multilingual Proficiency', value: '3 Languages', trend: 'By Grade 6' },
-  { label: 'Digital Portfolio Completion', value: '100%', trend: 'All graduates' },
+  { value: 98, suffix: '%', unit: '', label: 'KPSEA Pass Rate', trend: '+5% vs national average' },
+  { value: 73, suffix: '%', unit: '', label: 'Learners in STEM Clubs', trend: 'Grades 4–9' },
+  { value: 3, suffix: '', unit: ' languages', label: 'Multilingual Proficiency', trend: 'By Grade 6' },
+  { value: 100, suffix: '%', unit: '', label: 'Digital Portfolio Completion', trend: 'All graduates' },
 ];
 
 function Counter({ value, suffix = '' }: { value: number; suffix?: string }) {
   const [count, setCount] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  
+  const ref = useRef<HTMLSpanElement>(null);
+
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(value);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          const duration = 2000;
+          const duration = 1600;
           const start = performance.now();
           const animate = (now: number) => {
             const progress = Math.min((now - start) / duration, 1);
@@ -150,63 +174,139 @@ function Counter({ value, suffix = '' }: { value: number; suffix?: string }) {
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
   }, [value]);
-  
-  return <span ref={ref} className="text-4xl sm:text-5xl lg:text-6xl font-display font-semibold text-forest-900">{count}{suffix}</span>;
+
+  return (
+    <span ref={ref} aria-label={`${value}${suffix}`} className="tabular-nums">
+      <span aria-hidden="true">{count}<span className="text-gold-400">{suffix}</span></span>
+    </span>
+  );
 }
 
-function LevelCard({ level, index, isActive, onClick }: { level: typeof learningLevels[0]; index: number; isActive: boolean; onClick: () => void }) {
-  const colorMap: Record<string, string> = {
-    forest: 'bg-forest-700 hover:bg-forest-800 border-forest-600',
-    emerald: 'bg-emerald-700 hover:bg-emerald-800 border-emerald-600',
-    amber: 'bg-amber-700 hover:bg-amber-800 border-amber-600',
-    violet: 'bg-violet-700 hover:bg-violet-800 border-violet-600',
-  };
-  const ColorClass = colorMap[level.color] || 'bg-forest-700';
+function JourneyPanel({
+  level,
+  index,
+  total,
+  onPrev,
+  onNext,
+}: {
+  level: typeof learningLevels[0];
+  index: number;
+  total: number;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
   const Icon = level.icon;
-  
+  const step = String(index + 1).padStart(2, '0');
+
   return (
     <article
-      onClick={onClick}
-      className={`group relative rounded-2xl border-2 transition-all duration-300 cursor-pointer overflow-hidden ${isActive ? 'border-2 scale-[1.02] shadow-xl' : 'border-charcoal-100 hover:border-forest-300'} ${ColorClass} text-white`}
-      style={{ zIndex: isActive ? 10 : 1 }}
+      role="tabpanel"
+      aria-label={level.name}
+      className="animate-fade-in-up overflow-hidden rounded-3xl border border-charcoal-100 bg-white shadow-sm"
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
-      <div className="relative p-6 sm:p-8 h-full flex flex-col">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white/20 backdrop-blur-sm">
-            <Icon className="h-7 w-7" aria-hidden="true" />
+      <div className="grid lg:grid-cols-12">
+        <div className="p-6 sm:p-10 lg:col-span-7">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-forest-100 text-forest-700">
+                <Icon className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <span className="rounded-full bg-gold-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-forest-800">
+                {level.ages}
+              </span>
+              <span className="text-sm font-semibold text-charcoal-500">
+                Stage {step} of {String(total).padStart(2, '0')}
+              </span>
+            </div>
+            <span aria-hidden="true" className="font-display text-5xl font-semibold leading-none text-gold-300 sm:text-6xl">
+              {step}
+            </span>
           </div>
-          <span className="text-xs font-bold uppercase tracking-wider opacity-70">{level.ages}</span>
-        </div>
-        <h3 className="text-xl sm:text-2xl font-semibold mb-2">{level.name}</h3>
-        <p className="text-white/90 mb-6 flex-1 leading-relaxed">{level.focus}</p>
-        
-        <div className="space-y-3 mb-6 border-t border-white/20 pt-4">
-          <h4 className="text-xs font-bold uppercase tracking-wider opacity-70">Key Outcomes</h4>
-          <div className="flex flex-wrap gap-2">
-            {level.outcomes.map((outcome, i) => (
-              <span key={i} className="text-xs px-3 py-1 rounded-full bg-white/10 border border-white/20">{outcome}</span>
-            ))}
+
+          <h3 className="mt-6 text-3xl font-semibold text-charcoal-900 sm:text-4xl">{level.name}</h3>
+          <p className="mt-1 font-display text-lg italic text-forest-700">{level.stageLabel}</p>
+          <p className="mt-4 max-w-xl leading-relaxed text-charcoal-600">{level.focus}</p>
+
+          <div className="mt-8 grid gap-8 sm:grid-cols-2">
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-forest-700">Key Outcomes</h4>
+              <ul className="mt-4 space-y-2.5">
+                {level.outcomes.map((outcome) => (
+                  <li key={outcome} className="flex items-start gap-2 text-sm font-medium text-charcoal-700">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-forest-600" aria-hidden="true" />
+                    {outcome}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-forest-700">Signature Projects</h4>
+              <ul className="mt-4 space-y-2.5">
+                {level.projects.map((project) => (
+                  <li key={project} className="flex items-start gap-2 text-sm font-medium text-charcoal-700">
+                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" aria-hidden="true" />
+                    {project}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <p className="mt-8 rounded-2xl bg-ivory-100 p-5 leading-relaxed text-charcoal-700">
+            <span className="mb-1 block text-xs font-bold uppercase tracking-[0.16em] text-gold-700">
+              By the end of this stage
+            </span>
+            {level.milestone}
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-charcoal-100 pt-6">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={onPrev}
+                disabled={index === 0}
+                className="btn-outline min-h-11 px-5 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label={index === 0 ? undefined : `Previous stage: ${learningLevels[index - 1].short}`}
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Previous
+              </button>
+              <button
+                type="button"
+                onClick={onNext}
+                disabled={index === total - 1}
+                className="btn-outline min-h-11 px-5 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label={index === total - 1 ? undefined : `Next stage: ${learningLevels[index + 1].short}`}
+              >
+                Next
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <Link to="/admissions" className="text-link inline-flex items-center gap-1.5 text-sm">
+              View admission stages
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
-        
-        <div className="space-y-3 border-t border-white/20 pt-4">
-          <h4 className="text-xs font-bold uppercase tracking-wider opacity-70">Signature Projects</h4>
-          <div className="flex flex-wrap gap-2">
-            {level.projects.map((project, i) => (
-              <span key={i} className="text-xs px-3 py-1 rounded-full bg-white/10 border border-white/20">{project}</span>
-            ))}
-          </div>
-        </div>
-        
-        <div className="mt-6 flex items-center gap-2 text-white/80 group-hover:text-white transition-colors">
-          <span className="font-medium">Explore level</span>
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-        </div>
+
+        <figure className="relative min-h-64 overflow-hidden lg:col-span-5 lg:min-h-full">
+          <img
+            src={level.image}
+            srcSet={localSrcSet(level.image)}
+            sizes="(max-width: 1023px) 100vw, 42vw"
+            alt={level.imageAlt}
+            className="absolute inset-0 h-full w-full object-cover"
+            loading="lazy"
+            decoding="async"
+            width={imageDimensions(level.image)?.width}
+            height={imageDimensions(level.image)?.height}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-forest-950/55 via-transparent to-transparent" aria-hidden="true" />
+          <span className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full bg-forest-950/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-white backdrop-blur-sm">
+            {level.grades} · {level.ages}
+          </span>
+        </figure>
       </div>
-      {isActive && (
-        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-6 h-6 bg-forest-700 rotate-45 border-2 border-white" aria-hidden="true" />
-      )}
     </article>
   );
 }
@@ -352,120 +452,113 @@ export function Academics() {
             reveal
           />
           <ScrollReveal variant="up" once className="mt-16 sm:mt-20 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {approach.map((item, index) => (
-              <ApproachCard key={item.title} item={item} index={index} />
+            {approach.map((item) => (
+              <ApproachCard key={item.title} item={item} index={0} />
             ))}
           </ScrollReveal>
         </div>
       </section>
 
-      {/* Measurable Outcomes */}
-      <section className="section bg-forest-900 relative overflow-hidden" aria-labelledby="outcomes-heading">
-        <div className="absolute inset-0 bg-[url('/images/pattern-noise.svg')] opacity-5" aria-hidden="true" />
-        <div className="container-site relative">
+      {/* Measurable Outcomes — dark editorial ledger: gold-ruled stats, no card clutter. */}
+      <section className="section relative overflow-hidden bg-forest-900" aria-labelledby="outcomes-heading">
+        <span
+          className="pointer-events-none absolute -top-8 right-0 select-none font-display text-[13rem] font-semibold italic leading-none text-white/[0.04] sm:text-[17rem]"
+          aria-hidden="true"
+        >
+          Growth
+        </span>
+        <div className="h-px bg-gradient-to-r from-transparent via-gold-500/70 to-transparent" aria-hidden="true" />
+        <div className="container-site relative pt-14 sm:pt-16">
           <SectionHeading
             id="outcomes-heading"
             eyebrow="Measurable Outcomes"
             title="Results That Speak."
             description="Our competency-based approach delivers tangible growth across academic, creative, and character domains."
-            align="center"
-            className="mb-16"
-            reveal
+            tone="dark"
+            className="mb-14"
             revealVariant="fade"
           />
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-            {outcomesData.map((stat, index) => (
-              <div key={stat.label} className="text-center" style={{ animationDelay: `${index * 150}ms` }}>
-                <Counter value={parseInt(stat.value)} suffix={stat.value.includes('%') ? '%' : ''} />
-                <h3 className="mt-3 text-xl font-semibold text-white">{stat.label}</h3>
-                <p className="mt-1 text-gold-300 text-sm font-medium">{stat.trend}</p>
+          <dl className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {outcomesData.map((stat) => (
+              <div key={stat.label} className="border-t-2 border-gold-500/80 pt-6">
+                <dd className="font-display text-6xl font-semibold leading-none text-white sm:text-7xl">
+                  <Counter value={stat.value} suffix={stat.suffix} />
+                  {stat.unit && <span className="text-2xl font-medium text-gold-300 sm:text-3xl">{stat.unit}</span>}
+                </dd>
+                <dt className="mt-4 text-lg font-semibold text-white">{stat.label}</dt>
+                <p className="mt-1 text-sm font-semibold uppercase tracking-wider text-gold-300">{stat.trend}</p>
               </div>
             ))}
-          </div>
+          </dl>
+          <p className="mt-12 text-sm text-white/60">
+            KPSEA — Kenya Primary School Education Assessment, taken at Grade 6.
+          </p>
         </div>
       </section>
 
-      {/* CBC Learning Journey - Interactive */}
-      <section className="section bg-ivory-100 relative" aria-labelledby="levels-heading">
+      {/* CBC Learning Journey — one clear stage selector driving one detail panel. */}
+      <section className="section bg-ivory-100" aria-labelledby="levels-heading">
         <div className="container-site">
           <SectionHeading
             id="levels-heading"
             eyebrow="CBC Learning Journey"
             title="Growing Through Every Stage."
-            description="Our programmes support learners from Early Years through Junior Secondary. Click a stage to explore detailed outcomes and signature projects."
+            description="From first sounds and first steps in play, to a capstone and a chosen pathway. Choose a stage to see what learners achieve — and what they make."
             reveal
           />
-          
-          {/* Progress Timeline */}
-          <div className="mt-12 hidden lg:block relative">
-            <div className="absolute left-1/2 top-14 -translate-x-1/2 w-0.5 h-[calc(100%-3.5rem)] bg-forest-200" aria-hidden="true" />
-            <div className="relative flex justify-between items-start">
-              {learningLevels.map((level, index) => (
-                <div 
-                  key={level.name} 
-                  className="relative z-10 w-1/4 px-4 text-center"
-                  style={{ flex: '0 0 25%' }}
-                >
-                  <div className="relative">
-                    <button
-                      onClick={() => setActiveLevel(index)}
-                      className={`relative w-28 h-28 mx-auto rounded-full border-4 transition-all duration-300 flex items-center justify-center ${activeLevel === index 
-                        ? 'border-forest-700 bg-white shadow-xl scale-110' 
-                        : 'border-forest-200 bg-white hover:border-forest-400'}`}
-                      aria-pressed={activeLevel === index}
-                      aria-label={`Explore ${level.name}`}
-                    >
-                      <level.icon className={`h-10 w-10 text-forest-700 transition-colors ${activeLevel === index ? 'text-white' : ''}`} aria-hidden="true" />
-                    </button>
-                    {activeLevel === index && (
-                      <div className="absolute bottom-[-60px] left-1/2 -translate-x-1/2 w-4 h-4 bg-forest-700 rotate-45" aria-hidden="true" />
-                    )}
-                  </div>
-                  <h4 className="mt-3 font-semibold text-charcoal-900 text-sm">{level.name.split(' ')[0]} {level.name.split(' ')[1]}</h4>
-                  <p className="text-xs text-charcoal-500">{level.ages}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          
-          {/* Mobile Level Selector */}
-          <div className="lg:hidden mt-8">
-            <select 
-              value={activeLevel} 
-              onChange={(e) => setActiveLevel(Number(e.target.value))}
-              className="w-full form-input bg-white border-charcoal-200"
-              aria-label="Select learning level"
-            >
-              {learningLevels.map((level, index) => (
-                <option key={level.name} value={index}>{level.name} — {level.ages}</option>
-              ))}
-            </select>
-          </div>
-          
-          {/* Active Level Detail */}
-          <div className="mt-12 lg:mt-20 animate-fade-in-up">
-            <LevelCard 
-              level={learningLevels[activeLevel]} 
-              index={activeLevel} 
-              isActive={true} 
-              onClick={() => {}}
+
+          <div className="relative mt-4">
+            <div className="absolute left-0 right-0 top-1/2 hidden h-0.5 -translate-y-1/2 bg-forest-200 lg:block" aria-hidden="true" />
+            <div
+              className="absolute left-0 top-1/2 hidden h-0.5 -translate-y-1/2 bg-gold-500 transition-all duration-500 lg:block"
+              style={{ width: `${(activeLevel / (learningLevels.length - 1)) * 100}%` }}
+              aria-hidden="true"
             />
-            <div className="text-center mt-8 sm:hidden">
-              <button 
-                onClick={() => setActiveLevel((activeLevel + 1) % learningLevels.length)}
-                className="btn-outline inline-flex items-center gap-2"
-              >
-                Next Stage
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+            <div className="relative grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label="Choose a learning stage">
+              {learningLevels.map((level, index) => {
+                const Icon = level.icon;
+                const isActive = activeLevel === index;
+                return (
+                  <button
+                    key={level.name}
+                    type="button"
+                    onClick={() => setActiveLevel(index)}
+                    aria-pressed={isActive}
+                    aria-label={`${level.name}, ${level.ages}`}
+                    className={`flex items-center gap-3 rounded-full border-2 py-2.5 pl-2.5 pr-4 text-left transition-all duration-300 sm:py-3 sm:pl-3 sm:pr-5 ${
+                      isActive
+                        ? 'border-forest-700 bg-forest-700 text-white shadow-lg'
+                        : 'border-charcoal-200 bg-white text-charcoal-700 hover:border-forest-400 hover:text-forest-800'
+                    }`}
+                  >
+                    <span
+                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors sm:h-11 sm:w-11 ${
+                        isActive ? 'bg-gold-500 text-charcoal-900' : 'bg-forest-100 text-forest-700'
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-bold leading-tight sm:text-base">{level.short}</span>
+                      <span className={`block text-xs font-semibold uppercase tracking-wider ${isActive ? 'text-gold-200' : 'text-charcoal-500'}`}>
+                        {level.grades} · {level.ages}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-          
-          <div className="text-center mt-12 sm:mt-16 lg:hidden">
-            <Link to="/admissions" className="btn-outline inline-flex items-center gap-2">
-              View Admission Stages
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+
+          <div className="mt-6 sm:mt-8">
+            <JourneyPanel
+              key={activeLevel}
+              level={learningLevels[activeLevel]}
+              index={activeLevel}
+              total={learningLevels.length}
+              onPrev={() => setActiveLevel((v) => Math.max(0, v - 1))}
+              onNext={() => setActiveLevel((v) => Math.min(learningLevels.length - 1, v + 1))}
+            />
           </div>
         </div>
       </section>
@@ -481,8 +574,8 @@ export function Academics() {
             reveal
           />
           <ScrollReveal variant="up" once className="mt-14 sm:mt-20 grid gap-6 lg:grid-cols-3">
-            {learningAreas.map((area, index) => (
-              <AreaCard key={area.area} area={area} index={index} />
+            {learningAreas.map((area) => (
+              <AreaCard key={area.area} area={area} index={0} />
             ))}
           </ScrollReveal>
         </div>
@@ -539,65 +632,99 @@ export function Academics() {
         </div>
       </section>
 
-      {/* Curriculum Progression Visual */}
-      <section className="section bg-charcoal-900 relative overflow-hidden" aria-labelledby="progression-heading">
-        <div className="absolute inset-0 bg-[url('/images/pattern-noise.svg')] opacity-5" aria-hidden="true" />
+      {/* Curriculum Progression — an ascending staircase: the shape IS the message,
+          and each step only summarises the stage explored above. */}
+      <section className="section relative overflow-hidden bg-forest-950" aria-labelledby="progression-heading">
+        <span
+          className="pointer-events-none absolute -bottom-10 left-0 select-none font-display text-[13rem] font-semibold italic leading-none text-white/[0.04] sm:text-[17rem]"
+          aria-hidden="true"
+        >
+          Rise
+        </span>
         <div className="container-site relative">
           <SectionHeading
             id="progression-heading"
             eyebrow="Curriculum Progression"
             title="A Coherent Path from Play to Purpose."
-            description="Each stage builds intentionally on the last. Competencies spiral and deepen — learners revisit concepts with increasing sophistication."
-            align="center"
-            className="mb-16"
-            reveal
+            description="Each stage builds intentionally on the last. Competencies spiral and deepen — learners revisit concepts with increasing sophistication, step by step."
+            tone="dark"
+            className="mb-14 lg:mb-20"
             revealVariant="fade"
           />
-          
-          <div className="relative max-w-5xl mx-auto">
-            {/* Vertical progression timeline */}
-            <div className="relative">
-              <div className="absolute left-10 top-0 bottom-0 w-0.5 bg-forest-800" aria-hidden="true" />
-              
-              {learningLevels.map((level, index) => (
-                <div key={level.name} className="relative pl-16 pb-16 sm:pb-20 last:pb-0">
-                  <div className="absolute left-[6px] top-4 w-8 h-8 rounded-full border-4 border-forest-700 bg-charcoal-900 flex items-center justify-center z-10 transition-all duration-300">
-                    <level.icon className="h-4 w-4 text-forest-400" aria-hidden="true" />
-                  </div>
-                  <div className="bg-forest-950/80 border border-forest-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm">
-                    <div className="flex items-center gap-3 mb-4">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gold-300">{level.ages}</span>
-                      <h3 className="text-lg sm:text-xl font-semibold text-white">{level.name}</h3>
+
+          <ol className="grid items-end gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {learningLevels.map((level, index) => {
+              const Icon = level.icon;
+              const offsets = ['lg:mt-24', 'lg:mt-16', 'lg:mt-8', 'lg:mt-0'];
+              return (
+                <li key={level.name} className={offsets[index]}>
+                  <article
+                    className={`relative h-full rounded-2xl border p-6 sm:p-7 ${
+                      index === learningLevels.length - 1
+                        ? 'border-gold-500/60 bg-forest-800'
+                        : 'border-white/12 bg-forest-900'
+                    }`}
+                  >
+                    <span className="absolute left-0 top-6 h-10 w-1 rounded-r-full bg-gold-500" aria-hidden="true" />
+                    <div className="flex items-start justify-between gap-3 pl-3">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gold-500/15 text-gold-300">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span aria-hidden="true" className="font-display text-4xl font-semibold leading-none text-white/20">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
                     </div>
-                    <p className="text-forest-200 mb-6">{level.focus}</p>
-                    
-                    <div className="grid gap-4 sm:grid-cols-2">
+
+                    <p className="mt-5 pl-3 text-xs font-bold uppercase tracking-[0.16em] text-gold-300">
+                      {level.ages} · {level.grades}
+                    </p>
+                    <h3 className="mt-2 pl-3 font-display text-xl font-semibold leading-snug text-white">{level.short}</h3>
+                    <p className="mt-1 pl-3 font-display text-base italic text-gold-200">{level.stageLabel}</p>
+                    <p className="mt-3 pl-3 text-sm leading-relaxed text-white/70">{level.focus}</p>
+
+                    <div className="mt-6 space-y-5 border-t border-white/10 pl-3 pt-5">
                       <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-gold-300 mb-3">Developing</h4>
-                        <ul className="space-y-2 text-sm text-forest-300">
-                          {level.outcomes.slice(0, 2).map((outcome, i) => (
-                            <li key={i} className="flex items-center gap-2">
-                              <CheckCircle2 className="h-4 w-4 text-gold-400 shrink-0" aria-hidden="true" />
+                        <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-gold-300">Developing</h4>
+                        <ul className="mt-3 space-y-2">
+                          {level.outcomes.slice(0, 2).map((outcome) => (
+                            <li key={outcome} className="flex items-start gap-2 text-sm text-white/85">
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
                               {outcome}
                             </li>
                           ))}
                         </ul>
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-gold-300 mb-3">Applying</h4>
-                        <ul className="space-y-2 text-sm text-forest-300">
-                          {level.projects.slice(0, 2).map((project, i) => (
-                            <li key={i} className="flex items-center gap-2">
-                              <Sparkles className="h-4 w-4 text-gold-400 shrink-0" aria-hidden="true" />
+                        <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-gold-300">Applying</h4>
+                        <ul className="mt-3 space-y-2">
+                          {level.projects.slice(0, 2).map((project) => (
+                            <li key={project} className="flex items-start gap-2 text-sm text-white/85">
+                              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
                               {project}
                             </li>
                           ))}
                         </ul>
                       </div>
                     </div>
-                  </div>
-                </div>
-              ))}
+
+                    {index < learningLevels.length - 1 && (
+                      <ArrowRight
+                        className="absolute -right-4 top-10 z-10 hidden h-6 w-6 text-gold-400 lg:block"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </article>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="mt-12" aria-hidden="true">
+            <div className="h-1.5 rounded-full bg-gradient-to-r from-forest-400 via-gold-400 to-gold-500" />
+            <div className="mt-3 flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-gold-300">
+              <span>Age 3 · First sounds</span>
+              <span className="hidden sm:inline">Each step builds on the last</span>
+              <span>Age 14 · Ready for Senior School</span>
             </div>
           </div>
         </div>
