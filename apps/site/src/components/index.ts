@@ -7,6 +7,7 @@ export { Footer } from './Footer';
 export { Header } from './Header';
 export { Lightbox } from './Lightbox';
 export { Logo } from './Logo';
+export { LocationMap } from './LocationMap';
 export { MasonryGallery } from './MasonryGallery';
 export { PageTransition } from './PageTransition';
 export { Preloader } from './Preloader';

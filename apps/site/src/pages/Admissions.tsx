@@ -91,9 +91,7 @@ export function Admissions() {
             title="Let’s start with your question."
             description="Share your contact details and the academy team can follow up about the next step."
           />
-          <div className="mt-12 max-w-3xl">
-            <AdmissionsForm className="space-y-8" />
-          </div>
+          <AdmissionsForm className="mt-12 sm:mt-16" />
         </div>
       </section>
 

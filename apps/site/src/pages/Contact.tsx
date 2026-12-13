@@ -13,6 +13,7 @@ import {
   FAQAccordion,
   Head,
   PageHero,
+  LocationMap,
 } from '@/components';
 import { ContactForm } from '@/components/ContactForm';
 import { siteInfo } from '@/content/site';
@@ -160,7 +161,8 @@ export function Contact() {
             reveal
           />
           <div className="mt-14 sm:mt-20">
-            <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-forest-800 p-8 text-white sm:flex-row sm:items-center sm:p-12">
+            <LocationMap className="h-80 w-full rounded-3xl border border-charcoal-100 shadow-sm sm:h-96" />
+            <div className="mt-6 flex flex-col items-start justify-between gap-6 rounded-3xl bg-forest-800 p-8 text-white sm:flex-row sm:items-center sm:p-12">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-300">Mathare · Nairobi</p>
                 <h3 className="mt-3 font-display text-3xl text-white sm:text-4xl">Plan your visit with the school.</h3>
