@@ -130,8 +130,10 @@ export function Home() {
   /* --- Image clip reveals + admissions parallax --- */
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    clipReveal(academicsFrameRef.current);
-    clipReveal(founderFrameRef.current);
+    const cleanups: Array<(() => void) | undefined> = [
+      clipReveal(academicsFrameRef.current),
+      clipReveal(founderFrameRef.current),
+    ];
 
     if (admissionsBgRef.current) {
       const tween = gsap.fromTo(
@@ -148,11 +150,12 @@ export function Home() {
           },
         },
       );
-      return () => {
+      cleanups.push(() => {
         tween.scrollTrigger?.kill();
         tween.kill();
-      };
+      });
     }
+    return () => cleanups.forEach((fn) => fn?.());
   }, []);
 
   const heroDims = imageDimensions(publicImages.hero);

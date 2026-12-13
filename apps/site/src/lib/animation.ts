@@ -79,7 +79,7 @@ export function scrollReveal(
   else if (variant === 'down') from.y = -rise;
   else if (variant === 'left') from.x = -side;
   else if (variant === 'right') from.x = side;
-  gsap.from(element, {
+  const tween = gsap.from(element, {
     ...from,
     duration,
     ease: EASE.smooth,
@@ -90,6 +90,10 @@ export function scrollReveal(
       toggleActions: once ? 'play none none none' : 'play none none reverse',
     },
   });
+  return () => {
+    tween.scrollTrigger?.kill();
+    tween.kill();
+  };
 }
 
 /** Staggered reveal of children (direct elements) of a container. */
@@ -101,7 +105,7 @@ export function staggerReveal(
     if (container) gsap.set(container.querySelectorAll(selector), { opacity: 1, y: 0 });
     return;
   }
-  gsap.from(container.querySelectorAll(selector), {
+  const tween = gsap.from(container.querySelectorAll(selector), {
     opacity: 0,
     y: 30,
     duration,
@@ -115,6 +119,10 @@ export function staggerReveal(
       toggleActions: once ? 'play none none none' : 'play none none reverse',
     },
   });
+  return () => {
+    tween.scrollTrigger?.kill();
+    tween.kill();
+  };
 }
 
 /** Slow cinematic zoom on a background image. */
@@ -191,7 +199,7 @@ export function clipReveal(element: HTMLElement | null, { once = true, delay = 0
     if (element) gsap.set(element, { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)' });
     return;
   }
-  gsap.fromTo(
+  const tween = gsap.fromTo(
     element,
     { clipPath: 'polygon(0 0, 100% 0, 100% 0, 0% 0)' },
     {
@@ -202,4 +210,8 @@ export function clipReveal(element: HTMLElement | null, { once = true, delay = 0
       scrollTrigger: { trigger: element, start: 'top 80%', once, toggleActions: once ? 'play none none none' : 'play none none reverse' },
     },
   );
+  return () => {
+    tween.scrollTrigger?.kill();
+    tween.kill();
+  };
 }

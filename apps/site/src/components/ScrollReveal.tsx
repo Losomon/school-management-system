@@ -29,12 +29,10 @@ export function ScrollReveal({
 
   useEffect(() => {
     if (stagger) {
-      staggerReveal(ref.current, { once, delay, stagger, start });
-    } else {
-      scrollReveal(ref.current, { variant, once, delay, start });
+      return staggerReveal(ref.current, { once, delay, stagger, start });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return scrollReveal(ref.current, { variant, once, delay, start });
+  }, [stagger, variant, once, delay, start]);
 
   return <div ref={ref} className={`h-full ${className ?? ''}`}>{children}</div>;
 }

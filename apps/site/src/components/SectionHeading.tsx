@@ -31,9 +31,8 @@ export function SectionHeading({
 
   useEffect(() => {
     if (!reveal) return;
-    scrollReveal(ref.current, { variant: revealVariant });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reveal]);
+    return scrollReveal(ref.current, { variant: revealVariant });
+  }, [reveal, revealVariant]);
 
   return (
     <div ref={ref} className={`section-header ${align === 'center' ? 'section-header-center' : ''} ${className ?? ''}`}>
