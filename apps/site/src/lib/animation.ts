@@ -68,7 +68,10 @@ export function scrollReveal(
     if (element) gsap.set(element, { opacity: 1, y: 0, x: 0 });
     return;
   }
-  const from: GSAPTweenVars = { opacity: 0, delay };
+  /* Tolerate legacy millisecond-style delays (e.g. delay={200}): GSAP delay
+     is in seconds, so anything implausibly large is treated as ms. */
+  const delaySec = delay > 5 ? delay / 1000 : delay;
+  const from: GSAPTweenVars = { opacity: 0, delay: delaySec };
   /* Shorter travel on small screens: containers have only 16px of inset,
      so a 60px offset would push content past the viewport edge and widen
      the page before the reveal triggers. */
@@ -118,7 +121,7 @@ export function staggerReveal(
       y: 0,
       duration,
       stagger,
-      delay,
+      delay: delay > 5 ? delay / 1000 : delay,
       ease: EASE.smooth,
     scrollTrigger: {
       trigger: container,
