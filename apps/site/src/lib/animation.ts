@@ -79,8 +79,13 @@ export function scrollReveal(
   else if (variant === 'down') from.y = -rise;
   else if (variant === 'left') from.x = -side;
   else if (variant === 'right') from.x = side;
-  const tween = gsap.from(element, {
-    ...from,
+  /* fromTo (not from): in dev StrictMode the effect remounts after a first
+     tween has immediate-rendered the from-state, and gsap.from would record
+     that polluted state (opacity 0) as its end value and never reveal. */
+  const tween = gsap.fromTo(element, from, {
+    opacity: 1,
+    x: 0,
+    y: 0,
     duration,
     ease: EASE.smooth,
     scrollTrigger: {
@@ -105,13 +110,16 @@ export function staggerReveal(
     if (container) gsap.set(container.querySelectorAll(selector), { opacity: 1, y: 0 });
     return;
   }
-  const tween = gsap.from(container.querySelectorAll(selector), {
-    opacity: 0,
-    y: 30,
-    duration,
-    stagger,
-    delay,
-    ease: EASE.smooth,
+  const tween = gsap.fromTo(
+    container.querySelectorAll(selector),
+    { opacity: 0, y: 30 },
+    {
+      opacity: 1,
+      y: 0,
+      duration,
+      stagger,
+      delay,
+      ease: EASE.smooth,
     scrollTrigger: {
       trigger: container,
       start: 'top 85%',
