@@ -455,6 +455,7 @@
   border-radius: 999px;
   background: transparent;
   padding: 0.6rem 0.85rem;
+  white-space: nowrap;
   color: var(--color-charcoal-600);
   font: 600 0.875rem/1.1 var(--font-body);
   text-decoration: none;
@@ -539,6 +540,18 @@
   border: 1px solid color-mix(in srgb, var(--color-forest-700) 18%, transparent);
   background: var(--color-white);
   color: var(--color-forest-700);
+}
+/* Hamburger is for phones/small tablets only. This rule lives here (unlayered,
+   so it wins) because .site-menu-trigger sets display:inline-flex above —
+   a Tailwind `md:hidden` utility alone loses to it and the button leaked
+   onto laptop/desktop widths. */
+@media (min-width: 1024px) {
+  .site-menu-trigger { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* Tighten nav padding on small laptops so all seven links + CTA fit at 1024px. */
+  .site-nav-link { padding-inline: 0.55rem; }
+  .site-nav-cta { padding-inline: 0.85rem; }
 }
 .site-mobile-menu {
   position: fixed;

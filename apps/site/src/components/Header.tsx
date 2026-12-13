@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowDownRight, ArrowUpRight, Menu, X } from 'lucide-react';
 import {
@@ -28,6 +29,17 @@ export function Header() {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  /* If the viewport grows to laptop/desktop size while the menu is open,
+     close it — the hamburger (and this dialog) do not exist there. */
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileOpen(false);
+    };
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -81,7 +93,7 @@ export function Header() {
         <div className="flex h-[4.5rem] items-center justify-between gap-5 lg:h-[5.25rem]">
           <Logo size="small" />
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
             {siteNavigation.map((item) => (
               <NavLink
                 key={item.href}
@@ -94,7 +106,7 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-3 lg:flex">
             <Link to={headerCta.href} className="site-nav-cta">
               {headerCta.label} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -103,19 +115,22 @@ export function Header() {
           <button
             ref={menuButtonRef}
             type="button"
-            className="site-menu-trigger md:hidden"
+            className="site-menu-trigger lg:hidden"
             onClick={() => setMobileOpen(true)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label="Open navigation menu"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
-            <span className="hidden sm:inline md:hidden">Menu</span>
+            <span className="hidden sm:inline lg:hidden">Menu</span>
           </button>
         </div>
       </div>
 
-      {mobileOpen && (
+      {/* Rendered in a portal: .site-header's backdrop-filter would otherwise
+          become the containing block for this fixed dialog, trapping it at
+          header height (~104px) instead of full viewport height. */}
+      {mobileOpen && createPortal(
         <div
           ref={menuRef}
           id="mobile-navigation"
@@ -152,7 +167,8 @@ export function Header() {
           <Link to={headerCta.href} className="mt-auto inline-flex items-center gap-2 text-sm text-forest-100 underline decoration-gold-400 underline-offset-4" onClick={closeMenu}>
             {headerCta.label} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );
