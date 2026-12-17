@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ApiError } from '../../lib/api';
-import { useAuth } from '../../lib/auth';
+import { PREVIEW_ENABLED, useAuth } from '../../lib/auth';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -70,6 +70,11 @@ export default function Login() {
         >
           Forgot password?
         </Link>
+        {PREVIEW_ENABLED && (
+          <Link to="/preview" className="block text-center text-xs text-ink-500 hover:underline">
+            Developer preview of every role
+          </Link>
+        )}
       </form>
     </div>
   );

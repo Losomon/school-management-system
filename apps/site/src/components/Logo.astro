@@ -1,0 +1,27 @@
+---
+/**
+ * Temporary wordmark. To use the real logo, add `src/assets/brand/logo.svg` (or .png/.webp): it is picked up automatically.
+ * (No official logo was found online. The logo on the partner's page belongs to that organisation, not the academy.)
+ */
+import { Image } from 'astro:assets';
+import { school } from '../data/school';
+interface Props { size?: 'sm' | 'md'; mono?: boolean }
+const { mono = false } = Astro.props;
+const files = import.meta.glob<ImageMetadata>('/src/assets/brand/logo.{svg,png,webp,jpg}', { eager: true, import: 'default' });
+const real = Object.values(files)[0];
+---
+{real ? (
+  <Image src={real} alt="" class="brand__mark" height={96} loading="eager" />
+) : (
+  <svg class="brand__mark" viewBox="0 0 52 58" aria-hidden="true" focusable="false">
+    <path d="M4 56V26C4 12 14 3 26 3s22 9 22 23v30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M12 56V28c0-9 6-16 14-16s14 7 14 16v28" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6" />
+    <circle cx="26" cy="27" r="6.5" fill={mono ? 'currentColor' : '#D9AF62'} />
+    <path d="M26 14v-4M13.6 20.5l-2.8-2.8M38.4 20.5l2.8-2.8" stroke={mono ? 'currentColor' : '#D9AF62'} stroke-width="2" stroke-linecap="round" />
+    <path d="M10 56h32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+  </svg>
+)}
+<span class="brand__text">
+  <span class="brand__name">{school.name}</span>
+  <span class="brand__sub">Mathare · Nairobi</span>
+</span>

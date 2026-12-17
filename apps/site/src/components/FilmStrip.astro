@@ -1,0 +1,12 @@
+---
+import { GALLERY } from '../data/gallery';
+import { isShowable } from '../lib/photos';
+import Photo from './Photo.astro';
+/** Draggable horizontal strip of featured photographs (scroll-snap, works with touch, mouse drag and keyboard). */
+const items = GALLERY.filter((g) => g.featured && isShowable(g.slot));
+---
+{items.length > 0 && (
+  <div class="filmstrip" data-filmstrip tabindex="0" role="region" aria-label="Featured photographs. Scroll horizontally.">
+    {items.map((g) => <figure class="filmstrip__item" style="margin-block:0"><Photo slot={g.slot} ratio={3 / 4} sizes="26rem" /><figcaption class="sr-only">{g.caption}</figcaption></figure>)}
+  </div>
+)}

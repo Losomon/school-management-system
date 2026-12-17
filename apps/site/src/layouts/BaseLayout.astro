@@ -1,0 +1,95 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { fade } from 'astro:transitions';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Preloader from '../components/Preloader.astro';
+import { school } from '../data/school';
+import { SITE_URL, absolute } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** path such as '/about/' used for canonical + social URLs */
+  path: string;
+  image?: string;
+  type?: 'website' | 'article';
+  transparentHeader?: boolean;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  published?: string;
+}
+const { title, description, path, image = '/og-default.png', type = 'website', transparentHeader = true, noindex = false, jsonLd = [], published } = Astro.props;
+const fullTitle = path === '/' ? `${school.name} | CBC school in Mathare, Nairobi` : `${title} | ${school.name}`;
+const canonical = absolute(path);
+const ogImage = image.startsWith('http') ? image : new URL(image, SITE_URL).toString();
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'School',
+  name: school.name,
+  url: SITE_URL,
+  description: 'A Competency Based Curriculum (CBC) school in Mathare, Nairobi, Kenya.',
+  founder: { '@type': 'Person', name: school.founder },
+  address: { '@type': 'PostalAddress', addressLocality: 'Mathare, Nairobi', addressCountry: 'KE', ...(school.contact.address ? { streetAddress: school.contact.address } : {}) },
+  ...(school.contact.phone || school.contact.email ? { contactPoint: { '@type': 'ContactPoint', contactType: 'admissions', ...(school.contact.phone ? { telephone: school.contact.phone } : {}), ...(school.contact.email ? { email: school.contact.email } : {}) } } : {}),
+};
+---
+<!doctype html>
+<html lang="en-KE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#153D32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:site_name" content={school.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="en_KE" />
+    {published && <meta property="article:published_time" content={published} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script is:inline>
+      /* Decide motion + preloader BEFORE first paint so nothing flashes. */
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!calm) {
+          d.classList.add('js-anim');
+          try { if (!sessionStorage.getItem('gva-seen')) d.classList.add('preloading'); } catch (e) {}
+          /* failsafe: if scripts fail, reveal everything */
+          setTimeout(function () { if (!window.__gvaReady) d.classList.add('anim-failed'); d.classList.remove('preloading'); }, 4500);
+        }
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(org)} />
+    {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Preloader />
+    <Header transparent={transparentHeader} />
+    <main id="main" tabindex="-1" transition:animate={fade({ duration: '0.35s' })}>
+      <slot />
+    </main>
+    <Footer />
+    <Lightbox />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

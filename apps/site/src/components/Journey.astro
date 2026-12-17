@@ -1,0 +1,20 @@
+---
+import { school } from '../data/school';
+import { STAGES } from '../data/cbc';
+import Needed from './Needed.astro';
+/** The CBC learning journey. Stages the academy offers are highlighted once `school.stagesOffered` is confirmed. */
+interface Props { pin?: boolean }
+const { pin = false } = Astro.props;
+const offered = school.stagesOffered;
+---
+<ol class={`journey ${pin ? 'journey--pin' : ''}`} data-journey>
+  {STAGES.map((s) => (
+    <li class="journey__step" data-step data-offered={offered ? String(offered.includes(s.id)) : 'unknown'}>
+      <small>{s.grades}</small>
+      <h3>{s.name}</h3>
+      <p>{s.blurb}</p>
+      {offered && offered.includes(s.id) && <span class="journey__tag">Offered at the academy</span>}
+    </li>
+  ))}
+</ol>
+{!offered && <div style="margin-top:1.5rem"><Needed what="Which of these CBC stages Gospel Victory Academy offers. Confirmed stages will be highlighted here." /></div>}

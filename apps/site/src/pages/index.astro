@@ -1,0 +1,132 @@
+---
+import CTASection from '../components/CTASection.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import Motto from '../components/Motto.astro';
+import Journey from '../components/Journey.astro';
+import Needed from '../components/Needed.astro';
+import NewsCard from '../components/NewsCard.astro';
+import Photo from '../components/Photo.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import StartChooser from '../components/StartChooser.astro';
+import { school } from '../data/school';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allNews } from '../lib/news';
+
+const latest = allNews().slice(0, 3);
+const pillars = [
+  { t: 'Academic growth', p: 'Learners build strong foundations in reading, number and thinking, and are helped to understand, not just to remember.' },
+  { t: 'Creativity', p: 'Imagination matters. Making, performing and inventing help children find what they enjoy and do well.' },
+  { t: 'Character', p: 'Respect, honesty and kindness are part of daily school life, so learners grow into people others can trust.' },
+  { t: 'Collaboration', p: 'Children learn to listen, share ideas and solve problems together, skills they will use for life.' },
+];
+---
+<BaseLayout title="Home" path="/" description="Gospel Victory Academy is a CBC school in Mathare, Nairobi, founded by Pastor Jennifer Jomo. Every child. Every possibility. Every future.">
+  <Hero eyebrow="Gospel Victory Academy · Mathare, Nairobi" lines={['Every Child Has a Story.', 'Every Story Deserves a <em>Future.</em>']} lead="A place where young minds are nurtured, talents are discovered and every learner is encouraged to reach their potential." arch="hero-home" scrollTo="#start">
+    <a class="btn btn--gold" href="/about/">Discover our school <span class="arrow" aria-hidden="true">→</span></a>
+    <a class="btn btn--ghost" href="/admissions/">Explore admissions</a>
+  </Hero>
+
+  <section class="section on-ivory" id="start" aria-labelledby="start-h">
+    <div class="container">
+      <SectionHeading eyebrow="New here?" title='Where would you like <em>to start?</em>' lead="Choose what describes you and we will point you to the right place." />
+      <h2 id="start-h" class="sr-only">Where would you like to start?</h2>
+      <div data-reveal><StartChooser /></div>
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" aria-labelledby="intro-h">
+    <div class="container split">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Our school</p>
+        <h2 id="intro-h">More than a school. <em>A place to grow.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">Gospel Victory Academy is a Competency Based Curriculum (CBC) school in {school.locality.split(',')[0]}, Nairobi. It was founded by {school.founder}, with a simple belief: every child can learn, and every child deserves the chance.</p>
+        <p style="max-width:var(--max-text)">Here, learning is about more than marks. It is about helping children grow in knowledge, skills and character, so they can make the most of the opportunities ahead.</p>
+        <p style="margin-top:2rem"><a class="link-arrow" href="/about/">Read our story <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="split__b stack-img" data-clip>
+        <div class="stack-img__main"><Photo slot="intro-home" ratio={4 / 5} sizes="(min-width:64em) 40vw, 100vw" /></div>
+        <div class="stack-img__sub" data-parallax="-18"><Photo slot="life-4" ratio={1} sizes="20vw" /></div>
+      </div>
+    </div>
+  </section>
+
+  <Motto />
+  <Marquee items={['Curiosity', 'Character', 'Creativity', 'Community', 'Confidence', 'Courage']} />
+
+  <section class="section on-ivory" aria-labelledby="strengths-h">
+    <div class="container">
+      <SectionHeading eyebrow="Learning that matters" title='Learning that develops <em>the whole child.</em>' lead="Four things we want for every learner. Hover or focus a panel to read more." />
+      <h3 id="strengths-h" class="sr-only">Four strengths</h3>
+      <div class="pillars" data-reveal>
+        {pillars.map((p, i) => <article class="pillar" tabindex="0"><span class="pillar__n" aria-hidden="true">{`0${i + 1}`}</span><h3>{p.t}</h3><p>{p.p}</p></article>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-green" aria-labelledby="path-h">
+    <div class="container">
+      <SectionHeading eyebrow="Learning pathways" title='A journey through <em>the CBC stages.</em>' lead="Kenya’s CBC guides learners through connected stages, from their first days at school to their chosen pathway." />
+      <h3 id="path-h" class="sr-only">The CBC learning journey</h3>
+      <div data-reveal><Journey /></div>
+      <p style="margin-top:2rem"><a class="link-arrow" href="/academics/">How learning works at the academy <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="section on-ivory" aria-labelledby="life-h">
+    <div class="container">
+      <SectionHeading eyebrow="School life" title='Every day is an opportunity <em>to discover.</em>' lead="From lessons to celebrations, this is what a day at the academy is meant to feel like." />
+      <h3 id="life-h" class="sr-only">Life at the academy</h3>
+      <div class="collage">
+        <figure class="c1" data-clip style="margin:0"><Photo slot="life-1" ratio={4 / 5} /><figcaption>In the classroom</figcaption></figure>
+        <figure class="c2" data-clip style="margin:0"><Photo slot="life-2" ratio={1} /><figcaption>Time to play</figcaption></figure>
+        <figure class="c3" data-clip style="margin:0"><Photo slot="life-3" ratio={4 / 5} /><figcaption>Creative moments</figcaption></figure>
+        <figure class="c4" data-clip style="margin:0"><Photo slot="life-4" ratio={3 / 2} /><figcaption>Celebrating together</figcaption></figure>
+      </div>
+      <p style="margin-top:2.5rem;display:flex;gap:2rem;flex-wrap:wrap"><a class="link-arrow" href="/student-life/">Explore student life <span aria-hidden="true">→</span></a><a class="link-arrow" href="/gallery/">See the gallery <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" aria-labelledby="lead-h">
+    <div class="container founder">
+      <div data-clip><div class="arch"><Photo slot="founder-portrait" ratio={4 / 5} sizes="(min-width:64em) 40vw, 100vw" /></div></div>
+      <div data-reveal>
+        <p class="eyebrow">Leadership</p>
+        <h2 id="lead-h">A school that began <em>with a calling.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">Gospel Victory Academy was founded by <strong>{school.founder}</strong>.</p>
+        {school.founderBio ? <p>{school.founderBio}</p> : <Needed what="A short approved biography of Pastor Jennifer Jomo, and her permission to publish a portrait." />}
+        <p style="margin-top:1.5rem"><a class="link-arrow" href="/about/#founder">Meet our founder <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-ivory" aria-labelledby="comm-h">
+    <div class="container split split--flip">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Community</p>
+        <h2 id="comm-h">Learners, families <em>and neighbours.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">A school grows best when families and the wider community are part of it. Gospel Victory Academy is rooted in {school.locality}, and it belongs to the families it serves.</p>
+        <p style="margin-top:1.5rem"><a class="link-arrow" href="/about/#community">Our community <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="split__b" data-clip><div class="arch"><Photo slot="community-1" ratio={4 / 5} /></div></div>
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" aria-labelledby="news-h">
+    <div class="container">
+      <SectionHeading eyebrow="News & events" title='The latest from <em>our school.</em>' />
+      <h3 id="news-h" class="sr-only">Latest news</h3>
+      {latest.length > 0 ? (
+        <div class="news-grid">{latest.map((n) => <NewsCard entry={n} />)}</div>
+      ) : (
+        <div class="empty-state" data-reveal><h3>News is coming soon</h3><p style="max-width:34rem;margin:.8rem auto 0">When the school shares announcements and event updates, they will appear here.</p></div>
+      )}
+      <p style="margin-top:2.5rem"><a class="link-arrow" href="/news/">All news and events <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <CTASection />
+</BaseLayout>

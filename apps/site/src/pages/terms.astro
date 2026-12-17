@@ -1,0 +1,21 @@
+---
+import Needed from '../components/Needed.astro';
+import { school } from '../data/school';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Terms of Service" path="/terms/" transparentHeader={false} description="Terms for using the Gospel Victory Academy website.">
+  <div class="section on-ivory" style="padding-top:calc(var(--header-h) + 3rem)"><div class="container measure legal">
+    <p class="eyebrow">Legal</p><h1 style="font-size:var(--t-h1)">Terms of Service</h1>
+    <Needed what="DRAFT: to be reviewed by the school or its legal adviser before launch." />
+    <p style="margin-top:1.5rem">By using this website you agree to these terms.</p>
+    <h2>About this website</h2><p>This website is run by {school.name}, {school.locality}. It gives information about the school and lets families send enquiries.</p>
+    <h2>Using the website</h2><p>Please use the site and its forms honestly and lawfully. Do not attempt to disrupt the site, send spam or submit someone else’s information without their permission.</p>
+    <h2>Enquiries</h2><p>Sending an enquiry does not guarantee a place at the school. Admission decisions follow the school’s own process.</p>
+    <h2>Information on this site</h2><p>We take care to keep information accurate, but dates, classes and procedures can change. Please confirm important details with the school.</p>
+    <h2>Content and photographs</h2><p>Text, photographs and the school name and logo belong to the school or are used with permission. Please do not copy them without asking.</p>
+    <h2>Links to other sites</h2><p>We link to other websites for convenience and are not responsible for their content.</p>
+    <h2>Liability</h2><p>The website is provided as it is. To the extent the law allows, the school is not liable for losses arising from its use.</p>
+    <h2>Changes and law</h2><p>We may update these terms. They are governed by the laws of Kenya.</p>
+    <h2>Contact</h2><p>See the <a href="/contact/">contact page</a>.</p>
+  </div></div>
+</BaseLayout>

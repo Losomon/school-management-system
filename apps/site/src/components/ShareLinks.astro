@@ -1,0 +1,13 @@
+---
+const { url, title } = Astro.props as { url: string; title: string };
+const u = encodeURIComponent(url), t = encodeURIComponent(title);
+---
+<div class="share" data-share>
+  <span style="font-weight:700">Share</span>
+  <a href={`https://wa.me/?text=${t}%20${u}`} rel="noopener" target="_blank">WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+  <a href={`https://www.facebook.com/sharer/sharer.php?u=${u}`} rel="noopener" target="_blank">Facebook<span class="sr-only"> (opens in a new tab)</span></a>
+  <a href={`https://twitter.com/intent/tweet?text=${t}&url=${u}`} rel="noopener" target="_blank">X<span class="sr-only"> (opens in a new tab)</span></a>
+  <a href={`mailto:?subject=${t}&body=${u}`}>Email</a>
+  <button type="button" data-copy={url}>Copy link</button>
+  <span role="status" data-copy-status class="sr-only"></span>
+</div>

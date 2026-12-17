@@ -1,0 +1,34 @@
+---
+import Chapter from '../components/Chapter.astro';
+import CTASection from '../components/CTASection.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import { school } from '../data/school';
+import { SHOW_PLACEHOLDERS } from '../lib/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+const group = (g: string) => school.activities.filter((a) => a.group === g);
+const chapters = [
+  { id: 'everyday', n: '01', title: 'Everyday learning', slot: 'life-1', lead: 'The school day is full of small moments of discovery.', group: null, ask: 'What a typical school day looks like (timings, lessons, breaks, clubs).' },
+  { id: 'sports', n: '02', title: 'Sports and physical activity', slot: 'sports', lead: 'Movement builds health, teamwork and joy.', group: 'sports', ask: 'The sports and games the academy actually offers.' },
+  { id: 'arts', n: '03', title: 'Creative arts and expression', slot: 'arts', lead: 'Art, music and drama give every child a voice.', group: 'arts', ask: 'The creative activities offered (art, music, drama, choir, etc.).' },
+  { id: 'teamwork', n: '04', title: 'Teamwork and collaboration', slot: 'teamwork', lead: 'Learning to work with others is a skill for life.', group: 'teamwork', ask: 'Clubs, projects and leadership roles for learners.' },
+  { id: 'events', n: '05', title: 'Events and celebrations', slot: 'events', lead: 'Celebrations bring families and the school together.', group: 'events', ask: 'The regular events (graduation, sports day, open day, etc.).' },
+] as const;
+---
+<BaseLayout title="Student Life" path="/student-life/" description="Life beyond the classroom at Gospel Victory Academy: sport, creative arts, teamwork and school celebrations in Mathare, Nairobi.">
+  <Hero short bg="student-life-hero" eyebrow="Student life" lines={['Growing Beyond', 'the <em>Classroom.</em>']} lead="A day in the life of a Gospel Victory learner." crumbs={[{ label: 'Student Life' }]} />
+  <Marquee items={['Learn', 'Play', 'Create', 'Belong', 'Celebrate', 'Discover']} />
+  {chapters.map((c, i) => {
+    const items = c.group ? group(c.group) : [];
+    const confirmed = items.length > 0;
+    if (!confirmed && !SHOW_PLACEHOLDERS && c.group) return null;
+    return (
+      <div class={i % 2 ? 'on-ivory-200' : 'on-ivory'}>
+        <Chapter id={c.id} n={c.n} title={c.title} slot={c.slot} lead={c.lead} flip={i % 2 === 1} confirmed={confirmed} needed={c.ask}>
+          {items.map((a) => <p><strong>{a.name}.</strong> {a.text}</p>)}
+        </Chapter>
+      </div>
+    );
+  })}
+  <CTASection title='Come and <em>see it for yourself.</em>' lead="The best way to understand school life is to visit. Get in touch and we will help you arrange it." primary={{ label: 'Arrange a visit', to: '/contact/#enquire' }} secondary={{ label: 'View the gallery', to: '/gallery/' }} />
+</BaseLayout>

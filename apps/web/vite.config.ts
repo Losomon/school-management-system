@@ -8,5 +8,10 @@ export default defineConfig({
     port: 5173,
     proxy: { '/api': { target: 'http://localhost:4000', changeOrigin: true } },
   },
-  test: { environment: 'node' },
+  test: {
+    environment: 'node', // component tests opt in with: // @vitest-environment jsdom
+    setupFiles: ['./src/test/setup.ts'],
+    css: false,
+    env: { VITE_ENABLE_PREVIEW: 'true' }, // lets tests sign in as any role without an API
+  },
 });

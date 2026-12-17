@@ -1,0 +1,30 @@
+---
+import { PORTAL_URL, href } from '../lib/site';
+/** "Where would you like to start?" Helps first-time visitors reach the right place in one click. */
+const paths = [
+  { id: 'apply', title: 'I’m thinking of applying', sub: 'Admissions, visits and what to expect', text: 'Welcome. We know choosing a school is a big decision. Start with how admissions work, then tell us about your child.', links: [['How admissions work', '/admissions/'], ['Send an admissions enquiry', '/admissions/#enquire'], ['See the school and its facilities', '/facilities/']] },
+  { id: 'parent', title: 'I’m a current parent', sub: 'News, contact and safeguarding', text: 'Good to see you. Find the latest from school, reach the office, or read how we keep every learner safe.', links: [['School news and events', '/news/'], ['Contact the school', '/contact/'], ['Safeguarding', '/safeguarding/'], ...(PORTAL_URL ? [['Parent portal sign in', PORTAL_URL]] : [])] },
+  { id: 'friend', title: 'I’d like to know more or partner', sub: 'Our story, community and impact', text: 'Thank you for your interest. Read how the academy began, meet the founder, and see life at the school.', links: [['Our story and founder', '/about/'], ['Life at the academy', '/student-life/'], ['Get in touch', '/contact/']] },
+] as const;
+const link = (to: string) => (to.startsWith('http') ? to : href(to));
+---
+<div class="chooser" data-chooser>
+  <div class="chooser__tabs" role="tablist" aria-label="Where would you like to start?" aria-orientation="vertical">
+    {paths.map((p, i) => (
+      <button class="chooser__tab" role="tab" id={`start-tab-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`start-panel-${p.id}`} tabindex={i === 0 ? 0 : -1} type="button">
+        <span>{p.title}<small>{p.sub}</small></span><span aria-hidden="true">→</span>
+      </button>
+    ))}
+  </div>
+  <div>
+    {paths.map((p, i) => (
+      <div class="chooser__panel" role="tabpanel" id={`start-panel-${p.id}`} aria-labelledby={`start-tab-${p.id}`} hidden={i !== 0} tabindex="0">
+        <h3>{p.title}</h3>
+        <p class="lead" style="margin-top:.8rem">{p.text}</p>
+        <ul class="chooser__links">
+          {p.links.map(([label, to]) => <li><a class="link-arrow" href={link(to)}>{label}<span aria-hidden="true">→</span></a></li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+</div>

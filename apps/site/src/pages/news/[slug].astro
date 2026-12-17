@@ -1,0 +1,42 @@
+---
+import type { GetStaticPaths } from 'astro';
+import CTASection from '../../components/CTASection.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import Photo from '../../components/Photo.astro';
+import ShareLinks from '../../components/ShareLinks.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allNews } from '../../lib/news';
+import { absolute } from '../../lib/site';
+import { school } from '../../data/school';
+
+export const getStaticPaths = (() => {
+  const all = allNews();
+  return all.map((entry) => ({ params: { slug: entry.slug }, props: { entry, related: [...all.filter((n) => n.slug !== entry.slug && n.category === entry.category), ...all.filter((n) => n.slug !== entry.slug && n.category !== entry.category)].slice(0, 3) } }));
+}) satisfies GetStaticPaths;
+
+const { entry, related } = Astro.props;
+const { Content } = entry;
+const url = absolute(`/news/${entry.slug}`);
+const date = new Date(entry.date).toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' });
+const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: entry.title, datePublished: entry.date, description: entry.summary, author: { '@type': 'Organization', name: school.name }, publisher: { '@type': 'Organization', name: school.name }, mainEntityOfPage: url };
+---
+<BaseLayout title={entry.title} path={`/news/${entry.slug}/`} description={entry.summary} type="article" published={entry.date} transparentHeader={false} jsonLd={entry.sample ? [] : [ld]} noindex={entry.sample}>
+  <div class="reading-progress" data-reading aria-hidden="true"></div>
+  <article data-article style="padding-top:calc(var(--header-h) + 2rem)">
+    <header class="container measure" style="padding-block:2rem 1rem">
+      <a class="link-arrow" href="/news/" style="margin-bottom:2rem"><span aria-hidden="true">←</span> Back to news</a>
+      <div class="meta" style="margin-top:2rem"><b>{entry.category}</b><time datetime={entry.date}>{date}</time>{entry.sample && <span class="sample-badge">Sample, not real news</span>}</div>
+      <h1 style="font-size:var(--t-h1);margin-top:1rem">{entry.title}</h1>
+      <p class="lead" style="margin-top:1.2rem">{entry.summary}</p>
+    </header>
+    <div class="container" data-clip style="margin-block:2rem"><div class="arch" style="border-radius:1.5rem"><Photo slot={entry.imageSlot} ratio={16 / 9} priority sizes="100vw" /></div></div>
+    <div class="container" style="display:grid;gap:3rem;padding-bottom:5rem">
+      <div class="prose"><Content /></div>
+      <div class="measure"><ShareLinks url={url} title={entry.title} /></div>
+    </div>
+  </article>
+  {related.length > 0 && (
+    <section class="section on-ivory-200" aria-labelledby="rel-h"><div class="container"><h2 id="rel-h" style="margin-bottom:2rem">Related stories</h2><div class="news-grid">{related.map((n) => <NewsCard entry={n} />)}</div></div></section>
+  )}
+  <CTASection />
+</BaseLayout>

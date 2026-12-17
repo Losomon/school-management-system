@@ -101,23 +101,6 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
   // Technical control. Deliberately NO medical, finance data, or learner assessment access.
   SUPER_ADMIN: [
     ...all('SYSTEM', 'users', 'roles', 'settings', 'permissions'),
-    ...all('SCHOOL', 'academic', 'classes', 'subjects', 'pathways'),
-    ...all('SCHOOL', 'staff'),
-    ...all('SCHOOL', 'attendance'),
-    ...all('SCHOOL', 'report_forms'),
-    ...all('FINANCE', 'fees'),
-    ...all('FINANCE', 'payments', 'receipts'),
-    ...all('FINANCE', 'expenses'),
-    ...all('FINANCE', 'finance_reports'),
-    ...all('SCHOOL', 'books', 'loans', 'fines'),
-    ...all('SCHOOL', 'inventory'),
-    ...all('SCHOOL', 'dormitories', 'rooms', 'beds', 'boarding_attendance'),
-    ...all('SCHOOL', 'vehicles', 'drivers', 'routes'),
-    ...all('SCHOOL', 'discipline'),
-    ...all('SCHOOL', 'timetable'),
-    ...all('SCHOOL', 'announcements', 'messages'),
-    ...all('SCHOOL', 'notifications'),
-    ...all('SCHOOL', 'applications', 'assignments', 'calendar', 'documents', 'houses', 'curriculum'),
     ...grant('SYSTEM', 'backups.view', 'backups.create', 'dashboard.view'),
     ...grant('SYSTEM', 'audit_logs.view'),
   ],
@@ -152,7 +135,7 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
   ],
 
   ACADEMIC_ADMIN: [
-    ...all('ACADEMIC', 'academic', 'classes', 'subjects', 'pathways', 'assessments', 'curriculum', 'staff', 'guardians', 'attendance', 'report_forms'),
+    ...all('ACADEMIC', 'academic', 'classes', 'subjects', 'pathways', 'assessments', 'curriculum'),
     ...grant(
       'ACADEMIC',
       'students.view',
@@ -197,13 +180,30 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
       'assessment_results.submit',
       'competencies.rate',
       'progress.view',
+      'assignments.view',
+      'assignments.create',
+      'assignments.update',
+      'assignments.grade',
     ),
     ...grant('SCHOOL', 'announcements.view'),
     ...grant('SELF', 'messages.view', 'messages.create'),
   ],
 
+  // Additive to TEACHER: whole-class view, attendance, remarks and competency ratings for the assigned class.
   CLASS_TEACHER: [
-    ...grant('CLASS', 'students.view', 'progress.view', 'report_forms.view', 'discipline.view'),
+    ...grant(
+      'CLASS',
+      'students.view',
+      'attendance.view',
+      'attendance.create',
+      'attendance.update',
+      'assessment_results.view',
+      'competencies.rate',
+      'progress.view',
+      'report_forms.view',
+      'discipline.view',
+    ),
+    ...grant('SELF', 'messages.view', 'messages.create'),
   ],
 
   ACCOUNTANT: [
@@ -214,10 +214,133 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
 
   ADMISSIONS_OFFICER: [
     ...all('SCHOOL', 'applications'),
+    ...grant('SCHOOL', 'contact_messages.view', 'contact_messages.update'),
     ...grant('SCHOOL', 'students.view', 'students.create', 'students.update', 'students.transfer'),
   ],
 
-  WEBSITE_EDITOR: [...all('PUBLIC', 'website'), ...grant('PUBLIC', 'contact_messages.view')],
+  WEBSITE_EDITOR: [
+    ...all('PUBLIC', 'website'),
+    ...grant('PUBLIC', 'contact_messages.view', 'contact_messages.update'),
+  ],
+
+  SCHOOL_ADMIN: [
+    ...grant(
+      'SCHOOL',
+      'students.view',
+      'students.create',
+      'students.update',
+      'students.export',
+      'staff.view',
+      'staff.create',
+      'staff.update',
+      'guardians.view',
+      'guardians.create',
+      'guardians.update',
+      'academic.view',
+      'academic.create',
+      'academic.update',
+      'classes.view',
+      'classes.create',
+      'classes.update',
+      'attendance.view',
+      'timetable.view',
+      'timetable.create',
+      'timetable.update',
+      'announcements.view',
+      'announcements.create',
+      'announcements.update',
+      'announcements.publish',
+      'calendar.view',
+      'calendar.create',
+      'calendar.update',
+      'documents.view',
+      'documents.create',
+      'settings.view',
+      'settings.update',
+      'reports.view',
+      'reports.export',
+      'dashboard.view',
+    ),
+  ],
+
+  DEPUTY_PRINCIPAL: [
+    ...grant(
+      'SCHOOL',
+      'students.view',
+      'staff.view',
+      'attendance.view',
+      'attendance.create',
+      'attendance.update',
+      'discipline.view',
+      'discipline.create',
+      'discipline.update',
+      'discipline.export',
+      'assessment_results.view',
+      'assessment_results.review',
+      'progress.view',
+      'report_forms.view',
+      'report_forms.approve',
+      'timetable.view',
+      'timetable.create',
+      'timetable.update',
+      'announcements.view',
+      'announcements.create',
+      'calendar.view',
+      'reports.view',
+      'dashboard.view',
+    ),
+  ],
+
+  HOD: [
+    ...grant(
+      'DEPARTMENT',
+      'students.view',
+      'curriculum.view',
+      'assessments.view',
+      'assessment_results.view',
+      'assessment_results.review',
+      'progress.view',
+      'reports.view',
+    ),
+    ...grant('SCHOOL', 'announcements.view'),
+  ],
+
+  LIBRARIAN: [
+    ...all('LIBRARY', 'books', 'loans', 'fines'),
+    ...grant('SCHOOL', 'students.view'), // name, admission number and class only (field-level limit enforced in the service)
+  ],
+
+  BOARDING_ADMIN: [
+    ...all('BOARDING', 'dormitories', 'rooms', 'beds', 'boarding_attendance', 'exeats', 'houses'),
+    ...grant('SCHOOL', 'students.view'),
+  ],
+
+  MEDICAL_STAFF: [
+    ...grant('MEDICAL', 'medical.view', 'medical.create', 'medical.update', 'medical.export'),
+    ...grant('SCHOOL', 'students.view'),
+  ],
+
+  TRANSPORT_ADMIN: [
+    ...all('TRANSPORT', 'vehicles', 'drivers', 'routes'),
+    ...grant('SCHOOL', 'students.view'),
+  ],
+
+  INVENTORY_OFFICER: [...all('INVENTORY', 'inventory')],
+
+  // Technical support. No academic, finance or medical access by default (docs/USER-ROLES.md §18).
+  ICT_ADMIN: [
+    ...grant(
+      'SYSTEM',
+      'users.view',
+      'users.create',
+      'users.update',
+      'settings.view',
+      'audit_logs.view',
+      'backups.view',
+      'backups.create',
+      'dashboard.view',
+    ),
+  ],
 
   PARENT: [
     ...grant(
@@ -229,13 +352,37 @@ export const DEFAULT_ROLE_GRANTS: Partial<Record<RoleId, Grant[]>> = {
       'progress.view',
       'fees.view',
       'receipts.view',
+      'assignments.view',
     ),
     ...grant('SCHOOL', 'announcements.view'),
     ...grant('SELF', 'messages.view', 'messages.create'),
   ],
 
   STUDENT: [
-    ...grant('SELF', 'students.view', 'attendance.view', 'results.view', 'progress.view'),
+    ...grant(
+      'SELF',
+      'students.view',
+      'attendance.view',
+      'results.view',
+      'progress.view',
+      'assignments.view',
+      'assignments.submit',
+    ),
     ...grant('SCHOOL', 'announcements.view'),
   ],
 };
+
+/** Collapse grants into the `permission -> scopes[]` shape used by /me (and by the dev preview). */
+export function grantsToPermissionMap(grants: Grant[]): Record<string, Scope[]> {
+  const map: Record<string, Scope[]> = {};
+  for (const g of grants) {
+    const list = (map[g.permission] ??= []);
+    if (!list.includes(g.scope)) list.push(g.scope);
+  }
+  return map;
+}
+
+/** Effective permissions for one or more roles (union), from the default seed. */
+export function defaultPermissionsFor(roles: RoleId[]): Record<string, Scope[]> {
+  return grantsToPermissionMap(roles.flatMap((r) => DEFAULT_ROLE_GRANTS[r] ?? []));
+}

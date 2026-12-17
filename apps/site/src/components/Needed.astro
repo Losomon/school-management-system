@@ -1,0 +1,8 @@
+---
+import { SHOW_PLACEHOLDERS } from '../lib/site';
+/** Marks content the school still has to confirm. Renders nothing once PUBLIC_SHOW_PLACEHOLDERS=false. */
+const { what } = Astro.props as { what: string };
+---
+{SHOW_PLACEHOLDERS && (
+  <p class="needed" data-needed><span class="needed__tag">Awaiting school confirmation</span><span>{what}</span></p>
+)}

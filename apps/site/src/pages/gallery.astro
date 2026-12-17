@@ -1,0 +1,27 @@
+---
+import CTASection from '../components/CTASection.astro';
+import FilmStrip from '../components/FilmStrip.astro';
+import Gallery from '../components/Gallery.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { SHOW_PLACEHOLDERS, SHOW_SAMPLES } from '../lib/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Gallery" path="/gallery/" description="Photographs of life at Gospel Victory Academy in Mathare, Nairobi: classrooms, learners, events and community.">
+  <Hero short bg="gallery-hero" eyebrow="Gallery" lines={['Life Through', 'Our <em>Lens.</em>']} lead="Learning, playing, creating and celebrating." crumbs={[{ label: 'Gallery' }]} />
+  <Marquee items={['Classrooms', 'Learners', 'Events', 'Creativity', 'Community']} />
+  <section class="section on-ivory" aria-labelledby="f-h" style="padding-bottom:1rem">
+    <div class="container"><SectionHeading eyebrow="Featured" title='Moments we <em>treasure.</em>' lead="Drag, scroll or use the arrow keys to browse." /><h3 id="f-h" class="sr-only">Featured photographs</h3></div>
+    <FilmStrip />
+  </section>
+  <section class="section on-ivory-200" aria-labelledby="all-h">
+    <div class="container">
+      <SectionHeading eyebrow="Browse" title='Every <em>photograph.</em>' lead="Filter by category, then open any photo to view it larger." />
+      <h3 id="all-h" class="sr-only">All photographs</h3>
+      {SHOW_SAMPLES && SHOW_PLACEHOLDERS && <p class="needed" style="margin-bottom:2rem"><span class="needed__tag">Review mode</span><span>Tiles below are placeholders and review images. Real photographs replace them when files are added to <code>src/assets/photos</code>. Identifiable children need guardian consent.</span></p>}
+      <Gallery />
+    </div>
+  </section>
+  <CTASection title='Come and <em>see it in person.</em>' lead="Photographs only tell part of the story. We would love to welcome you." primary={{ label: 'Arrange a visit', to: '/contact/#enquire' }} secondary={{ label: 'Admissions', to: '/admissions/' }} />
+</BaseLayout>

@@ -25,6 +25,7 @@ const ROUTES: { method: 'get'; path: string; permission: PermissionKey }[] = [
   { method: 'get', path: '/api/v1/permissions', permission: 'permissions.view' },
   { method: 'get', path: '/api/v1/audit-logs', permission: 'audit_logs.view' },
   { method: 'get', path: '/api/v1/students', permission: 'students.view' },
+  { method: 'get', path: '/api/v1/enquiries', permission: 'contact_messages.view' },
 ];
 
 // small helper: avoids computed-method chains that formatters split across lines

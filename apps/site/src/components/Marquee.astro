@@ -1,0 +1,6 @@
+---
+interface Props { items: string[] }
+const { items } = Astro.props;
+const loop = [...items, ...items];
+---
+<div class="marquee on-green" aria-hidden="true"><div class="marquee__track">{loop.map((i) => <span>{i}</span>)}</div></div>

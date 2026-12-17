@@ -1,0 +1,7 @@
+---
+import { LEARNING_AREAS } from '../data/cbc';
+import Disclosure from './Disclosure.astro';
+---
+<div data-areas>
+  {LEARNING_AREAS.map((a, i) => <Disclosure id={`la-${a.id}`} title={a.name} sub={a.summary} open={i === 0}><p>{a.detail}</p></Disclosure>)}
+</div>

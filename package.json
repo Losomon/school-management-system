@@ -6,7 +6,7 @@
   "description": "CBC School Management System (monorepo)",
   "packageManager": "pnpm@9.15.9",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "pnpm -r --parallel --filter @hsms/api --filter @hsms/web dev",
@@ -19,7 +19,9 @@
     "db:down": "docker compose down",
     "db:generate": "pnpm --filter @hsms/api db:generate",
     "db:migrate": "pnpm --filter @hsms/api db:migrate",
-    "db:seed": "pnpm --filter @hsms/api db:seed"
+    "db:seed": "pnpm --filter @hsms/api db:seed",
+    "dev:site": "pnpm --filter @hsms/site dev",
+    "audit:site": "pnpm --filter @hsms/site audit"
   },
   "devDependencies": {
     "@eslint/js": "^9.13.0",

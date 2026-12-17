@@ -1,0 +1,15 @@
+---
+import { school } from '../data/school';
+import Needed from './Needed.astro';
+const items = school.milestones;
+---
+{items.length > 0 ? (
+  <div class="timeline" data-timeline>
+    <span class="timeline__fill" aria-hidden="true"></span>
+    {items.map((m) => (
+      <div class="timeline__item" data-reveal><div class="timeline__year">{m.year}</div><h3>{m.title}</h3><p>{m.text}</p></div>
+    ))}
+  </div>
+) : (
+  <Needed what="Verified milestones for the timeline (year, title, one sentence each), for example the year the academy opened and key moments since." />
+)}

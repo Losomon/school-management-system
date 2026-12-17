@@ -1,0 +1,97 @@
+---
+import CTASection from '../components/CTASection.astro';
+import FilmStrip from '../components/FilmStrip.astro';
+import Hero from '../components/Hero.astro';
+import Journey from '../components/Journey.astro';
+import LearningAreas from '../components/LearningAreas.astro';
+import Needed from '../components/Needed.astro';
+import Photo from '../components/Photo.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { CORE_COMPETENCIES, PERFORMANCE_LEVELS } from '../data/cbc';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Academics" path="/academics/" description="How learning works at Gospel Victory Academy: the CBC journey, learning areas, practical learning and how progress is assessed.">
+  <Hero short bg="academics-hero" eyebrow="Academics" lines={['Learning Today.', 'Shaping <em>Tomorrow.</em>']} lead="Where curiosity becomes capability." crumbs={[{ label: 'Academics' }]} />
+
+  <section class="section on-ivory" id="approach" aria-labelledby="ap-h">
+    <div class="container split">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Our approach</p>
+        <h2 id="ap-h">Where curiosity <em>becomes capability.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">The CBC focuses on what learners can do with what they know. At Gospel Victory Academy we follow the CBC so every child can build knowledge, practical skills and good values together.</p>
+        <p>Learners are encouraged to ask questions, try things out, work with others and explain their thinking.</p>
+      </div>
+      <div class="split__b stack-img" data-clip>
+        <div class="stack-img__main"><Photo slot="academics-practical" ratio={4 / 5} /></div>
+        <div class="stack-img__sub" data-parallax="-18"><Photo slot="classrooms" ratio={1} /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-green" id="journey" data-journey-section aria-labelledby="jr-h" style="min-height:min(100svh,52rem)">
+    <div class="container">
+      <SectionHeading eyebrow="The CBC learning journey" title='Five stages, <em>one journey.</em>' lead="Scroll to move through the stages. Kenya’s CBC connects them so every year builds on the last." />
+      <h3 id="jr-h" class="sr-only">Stages of the CBC</h3>
+      <Journey pin />
+    </div>
+  </section>
+
+  <section class="section on-ivory" id="areas" aria-labelledby="la-h">
+    <div class="container split">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Learning areas</p>
+        <h2 id="la-h">What children <em>learn about.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">These are common learning areas in the CBC. Open any one to read what it is about.</p>
+        <Needed what="The academy’s confirmed list of learning areas for each stage it offers." />
+      </div>
+      <div class="split__b" data-reveal><LearningAreas /></div>
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" aria-labelledby="pr-h">
+    <div class="container split split--flip">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Practical learning</p>
+        <h2 id="pr-h">Learning by <em>doing.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">The CBC encourages projects, experiments, creative work and group tasks, so learners connect ideas with real life.</p>
+        <Needed what="Examples of practical and project-based learning the academy actually offers." />
+      </div>
+      <div class="split__b" data-clip><div class="arch"><Photo slot="academics-hero" ratio={4 / 5} /></div></div>
+    </div>
+  </section>
+
+  <section class="section on-green-900" aria-labelledby="as-h">
+    <div class="container">
+      <SectionHeading eyebrow="Assessment and development" title='Progress that is <em>seen and explained.</em>' lead="Under the CBC, learners are assessed on what they can do. Progress is described in four performance levels and seven core competencies." />
+      <h3 id="as-h" class="sr-only">How progress is assessed</h3>
+      <div class="cards-2">
+        <div data-reveal><h3 style="margin-bottom:1rem">Performance levels</h3><ul class="pill-list">{PERFORMANCE_LEVELS.map((l) => <li><strong>{l.code}</strong>&nbsp;{l.name}</li>)}</ul><p style="margin-top:1rem;color:rgb(248 246 240/.8)">Levels describe how a learner is doing against what is expected. They help teachers and parents decide where to give extra support or more challenge.</p></div>
+        <div data-reveal><h3 style="margin-bottom:1rem">Seven core competencies</h3><ul class="pill-list">{CORE_COMPETENCIES.map((c) => <li>{c}</li>)}</ul></div>
+      </div>
+      <div style="margin-top:2rem"><Needed what="How the academy assesses and reports progress to parents (how often, in what format)." /></div>
+    </div>
+  </section>
+
+  <section class="section on-ivory" aria-labelledby="tc-h">
+    <div class="container split">
+      <div class="split__a" data-clip><Photo slot="academics-teachers" ratio={3 / 2} /></div>
+      <div class="split__b" data-reveal>
+        <p class="eyebrow">Teachers and support</p>
+        <h2 id="tc-h">People who <em>believe in every child.</em></h2>
+        <span class="gold-rule"></span>
+        <Needed what="Teacher qualifications and how the school supports learners who need extra help. Only confirmed information will be shown." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" aria-labelledby="ag-h" style="padding-bottom:0">
+    <div class="container"><SectionHeading eyebrow="In the classroom" title='Learning, <em>in pictures.</em>' /><h3 id="ag-h" class="sr-only">Academic photographs</h3></div>
+    <FilmStrip />
+    <div class="container" style="padding-bottom:4rem"><a class="link-arrow" href="/gallery/">Open the gallery <span aria-hidden="true">→</span></a></div>
+  </section>
+
+  <CTASection />
+</BaseLayout>

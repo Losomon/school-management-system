@@ -1,77 +1,60 @@
+import { ROLES } from '@hsms/shared';
 import { describe, expect, it } from 'vitest';
-import type { RoleId } from '@hsms/shared';
-import { resolveExperience, resolveShell, familiesFor, needsSwitcher, findExperience, EXPERIENCES } from './registry';
+import {
+  ALL_FAMILIES,
+  EXPERIENCES,
+  PUBLIC_ROLES,
+  experienceForRole,
+  resolveExperience,
+} from './registry';
 
 describe('experience registry', () => {
-  it('covers all 19 role experiences with no duplicate roles', () => {
-    const allRoles = EXPERIENCES.flatMap((e) => e.roles);
-    const unique = new Set(allRoles);
-    expect(allRoles.length).toBe(unique.size);
-    // CBC_COORDINATOR shares an experience with ACADEMIC_ADMIN -> 20 role ids, 19 experiences
-    expect(EXPERIENCES.length).toBe(19);
-    expect(allRoles).toContain('CBC_COORDINATOR');
-    expect(allRoles).toContain('ACADEMIC_ADMIN');
+  it('defines exactly 19 authenticated experiences across 7 families', () => {
+    expect(EXPERIENCES).toHaveLength(19);
+    expect(new Set(EXPERIENCES.map((e) => e.family))).toEqual(new Set(ALL_FAMILIES));
+    expect(new Set(EXPERIENCES.map((e) => e.id)).size).toBe(19);
   });
 
-  it('maps every known role id to exactly one experience', () => {
-    const known: RoleId[] = [
-      'SUPER_ADMIN', 'SCHOOL_ADMIN', 'ICT_ADMIN', 'PRINCIPAL', 'DEPUTY_PRINCIPAL',
-      'ACADEMIC_ADMIN', 'CBC_COORDINATOR', 'HOD', 'TEACHER', 'CLASS_TEACHER',
-      'ACCOUNTANT', 'ADMISSIONS_OFFICER', 'LIBRARIAN', 'INVENTORY_OFFICER', 'TRANSPORT_ADMIN',
-      'BOARDING_ADMIN', 'MEDICAL_STAFF', 'WEBSITE_EDITOR', 'PARENT', 'STUDENT',
-    ];
-    for (const role of known) {
-      expect(findExperience(role)).toBeDefined();
+  it('covers every role exactly once (GUEST is served by the public site)', () => {
+    for (const role of ROLES) {
+      if (PUBLIC_ROLES.includes(role)) continue;
+      const owners = EXPERIENCES.filter((e) => e.roles.includes(role));
+      expect(owners, role).toHaveLength(1);
+    }
+    expect(experienceForRole('GUEST')).toBeUndefined();
+  });
+
+  it('Academic Admin and CBC Coordinator share one experience', () => {
+    expect(experienceForRole('ACADEMIC_ADMIN')).toBe(experienceForRole('CBC_COORDINATOR'));
+  });
+
+  it('parents and learners get the mobile shell; staff get the app shell', () => {
+    expect(experienceForRole('PARENT')?.shell).toBe('mobile');
+    expect(experienceForRole('STUDENT')?.shell).toBe('mobile');
+    expect(experienceForRole('TEACHER')?.shell).toBe('app');
+  });
+
+  it('every experience has widgets and at least one quick action', () => {
+    for (const e of EXPERIENCES) {
+      expect(e.widgets.length, e.id).toBeGreaterThan(2);
+      expect(e.quickActions.length, e.id).toBeGreaterThan(0);
     }
   });
+});
 
-  it('resolves SUPER_ADMIN to the console family / app shell', () => {
-    const exp = resolveExperience(['SUPER_ADMIN']);
-    expect(exp?.family).toBe('console');
-    expect(exp?.shell).toBe('app');
-    expect(exp?.home).toBe('/');
+describe('resolveExperience', () => {
+  it('merges roles in the same family without a switcher', () => {
+    const r = resolveExperience(['TEACHER', 'CLASS_TEACHER', 'HOD']);
+    expect(r.families).toEqual(['academic']);
+    expect(r.needsSwitcher).toBe(false);
+    expect(r.available).toHaveLength(3);
   });
-
-  it('maps academic admin and CBC coordinator to the same experience', () => {
-    const a = resolveExperience(['ACADEMIC_ADMIN']);
-    const b = resolveExperience(['CBC_COORDINATOR']);
-    expect(a?.family).toBe('academic');
-    expect(b?.family).toBe('academic');
-    expect(a?.home).toBe(b?.home);
+  it('offers a switcher across families and prefers leadership', () => {
+    const r = resolveExperience(['TEACHER', 'DEPUTY_PRINCIPAL']);
+    expect(r.primary?.id).toBe('deputy-principal');
+    expect(r.needsSwitcher).toBe(true);
   });
-
-  it('resolves parent/student to family family / mobile shell', () => {
-    expect(resolveExperience(['PARENT'])?.shell).toBe('mobile');
-    expect(resolveExperience(['STUDENT'])?.shell).toBe('mobile');
-    expect(resolveExperience(['PARENT'])?.family).toBe('family');
-    expect(resolveExperience(['STUDENT'])?.family).toBe('family');
-  });
-
-  it('resolves website editor to studio family / app shell', () => {
-    expect(resolveExperience(['WEBSITE_EDITOR'])?.family).toBe('studio');
-    expect(resolveExperience(['WEBSITE_EDITOR'])?.shell).toBe('app');
-  });
-
-  it('picks the first matching experience when a user has multiple roles', () => {
-    const exp = resolveExperience(['TEACHER', 'PARENT']);
-    // TEACHER appears before PARENT in the list
-    expect(exp?.family).toBe('academic');
-  });
-
-  it('detects switcher need for users spanning two families', () => {
-    expect(needsSwitcher(['TEACHER', 'PARENT'])).toBe(true);
-    expect(needsSwitcher(['SUPER_ADMIN', 'SCHOOL_ADMIN'])).toBe(false);
-    expect(needsSwitcher(['PARENT'])).toBe(false);
-    expect(needsSwitcher(['PARENT', 'STUDENT'])).toBe(false);
-  });
-
-  it('lists families for a user', () => {
-    expect(familiesFor(['TEACHER', 'PARENT'])).toEqual(['academic', 'family']);
-    expect(familiesFor(['SUPER_ADMIN'])).toEqual(['console']);
-  });
-
-  it('defaults shell to app when no role matches', () => {
-    expect(resolveShell(['GUEST'])).toBe('app');
-    expect(resolveShell([])).toBe('app');
+  it('returns null for users with no known role', () => {
+    expect(resolveExperience([]).primary).toBeNull();
   });
 });

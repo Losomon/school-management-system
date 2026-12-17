@@ -1,0 +1,106 @@
+---
+import CTASection from '../components/CTASection.astro';
+import FilmStrip from '../components/FilmStrip.astro';
+import Hero from '../components/Hero.astro';
+import Needed from '../components/Needed.astro';
+import Photo from '../components/Photo.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Timeline from '../components/Timeline.astro';
+import { school } from '../data/school';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="About Us" path="/about/" description="The story of Gospel Victory Academy, a CBC school in Mathare, Nairobi, founded by Pastor Jennifer Jomo: our vision, values and community.">
+  <Hero short bg="about-hero" eyebrow="About us" lines={['Rooted in Purpose.', 'Growing Through <em>Education.</em>']} lead="A vision, a community and a future for every child." crumbs={[{ label: 'About Us' }]} />
+
+  <section class="section on-ivory" id="story" aria-labelledby="story-h">
+    <div class="container split">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Our story</p>
+        <h2 id="story-h">A vision. <em>A community.</em> A future.</h2>
+        <span class="gold-rule"></span>
+        {school.history ? <p class="lead">{school.history}</p> : (<><p class="lead">Gospel Victory Academy is a CBC school in {school.locality}, founded by {school.founder}.</p><Needed what="The founding story in the school’s own words: why the academy began, who helped, and how it has grown." /></>)}
+      </div>
+      <div class="split__b" data-clip><div class="arch"><Photo slot="about-story" ratio={4 / 5} /></div></div>
+    </div>
+    <div class="container" style="margin-top:clamp(3rem,7vw,6rem)">
+      <h3 style="margin-bottom:1.5rem">Milestones</h3>
+      <Timeline />
+    </div>
+  </section>
+
+  <section class="section on-green" id="founder" aria-labelledby="founder-h">
+    <div class="container founder">
+      <div data-clip><div class="arch--frame arch"><div class="arch"><Photo slot="founder-portrait" ratio={4 / 5} /></div></div></div>
+      <div data-reveal>
+        <p class="eyebrow">Our founder</p>
+        <h2 id="founder-h">{school.founder}</h2>
+        <span class="gold-rule"></span>
+        <p class="lead">Founder of Gospel Victory Academy.</p>
+        {school.founderBio ? <p>{school.founderBio}</p> : <Needed what="Approved biography of Pastor Jennifer Jomo (her calling, her work in the community, her hopes for learners) and a portrait she is happy to publish." />}
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-ivory" id="vision" aria-labelledby="vision-h">
+    <div class="container">
+      <SectionHeading eyebrow="Vision and mission" title='What we <em>stand for.</em>' />
+      <h3 id="vision-h" class="sr-only">Vision and mission</h3>
+      <div class="cards-2">
+        <div class="panel" data-reveal><p class="eyebrow">Our vision</p>{school.vision ? <p class="quote">{school.vision}</p> : <Needed what="The academy’s approved vision statement." />}</div>
+        <div class="panel panel--green" data-reveal><p class="eyebrow">Our mission</p>{school.mission ? <p class="quote">{school.mission}</p> : <Needed what="The academy’s approved mission statement." />}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-green-900" aria-labelledby="values-h">
+    <div class="container split">
+      <div class="split__a" data-reveal><p class="eyebrow">Core values</p><h2 id="values-h">The values that <em>shape every day.</em></h2></div>
+      <div class="split__b" data-reveal>
+        {school.values.length > 0 ? <ol class="values-list">{school.values.map((v) => <li><div><h3>{v.title}</h3><p>{v.text}</p></div></li>)}</ol> : <Needed what="The academy’s approved core values (a title and one sentence for each)." />}
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-ivory" aria-labelledby="phil-h">
+    <div class="container split split--flip">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Educational philosophy</p>
+        <h2 id="phil-h">Learning that <em>builds capability.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">The Competency Based Curriculum asks learners to do more than recall facts. It asks them to apply what they know, think carefully, communicate well and work with others.</p>
+        {school.philosophy ? <p>{school.philosophy}</p> : <Needed what="The academy’s own statement of its approach to teaching and learning." />}
+        <p><a class="link-arrow" href="/academics/">See how learning works <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="split__b" data-clip><div class="arch"><Photo slot="academics-practical" ratio={4 / 5} /></div></div>
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" id="community" aria-labelledby="comm-h">
+    <div class="container split">
+      <div class="split__a" data-clip><Photo slot="community-2" ratio={4 / 5} /></div>
+      <div class="split__b" data-reveal>
+        <p class="eyebrow">Our community</p>
+        <h2 id="comm-h">Part of <em>Mathare.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">The academy serves families in {school.locality}. Parents, teachers and neighbours all have a part in helping children thrive.</p>
+        <Needed what="How the academy works with parents and the surrounding community (events, partnerships, support)." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-green" aria-labelledby="impact-h">
+    <div class="container">
+      <SectionHeading eyebrow="Our impact" title='Moments that <em>matter.</em>' />
+      <h3 id="impact-h" class="sr-only">Impact</h3>
+      {school.stats.length > 0 ? <div class="cards-2">{school.stats.map((s) => <div><div class="counter" data-counter={s.value}>{s.value}</div><p>{s.label}</p></div>)}</div> : <Needed what="Verified figures and stories of impact (for example learners enrolled, years of service). Only confirmed numbers will be shown." />}
+    </div>
+  </section>
+
+  <section class="section on-ivory" aria-labelledby="g-h" style="padding-bottom:0">
+    <div class="container"><SectionHeading eyebrow="Gallery" title='Glimpses of <em>our school.</em>' /><h3 id="g-h" class="sr-only">Photographs</h3></div>
+    <FilmStrip />
+    <div class="container" style="padding-bottom:4rem"><a class="link-arrow" href="/gallery/">See all photographs <span aria-hidden="true">→</span></a></div>
+  </section>
+
+  <CTASection />
+</BaseLayout>

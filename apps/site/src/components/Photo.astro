@@ -1,0 +1,49 @@
+---
+import { Picture } from 'astro:assets';
+import { CANDIDATES, SLOTS, type SlotId } from '../data/photos';
+import { SHOW_PLACEHOLDERS, SHOW_SAMPLES } from '../lib/site';
+
+/**
+ * Every picture on the site goes through here.
+ * 1. A real file in src/assets/photos/<slot>.(jpg|png|webp|avif) → optimised AVIF/WebP with srcset.
+ * 2. Else, in REVIEW mode only, the online review image for that slot (rights pending: see data/photos.ts).
+ * 3. Else a designed placeholder (silent decoration in production).
+ */
+interface Props { slot: SlotId; sizes?: string; priority?: boolean; fill?: boolean; ratio?: number; alt?: string; class?: string; data?: Record<string, string> }
+const { slot, sizes = '(min-width: 64em) 50vw, 100vw', priority = false, fill = false, ratio, alt, class: cls = '', data = {} } = Astro.props;
+const meta = SLOTS[slot];
+const files = import.meta.glob<ImageMetadata>('/src/assets/photos/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' });
+const real = Object.entries(files).find(([p]) => (p.split('/').pop() ?? '').replace(/\.[^.]+$/, '') === slot)?.[1];
+const candidate = SHOW_SAMPLES ? CANDIDATES[slot] : undefined;
+const style = `--ratio:${ratio ?? meta.ratio}`;
+const hue = [...slot].reduce((a, c) => a + c.charCodeAt(0), 0) % 3;
+const art = ['circle', 'arches', 'rays'][hue];
+const dataAttrs = Object.fromEntries(Object.entries(data).map(([k, v]) => [`data-${k}`, v]));
+---
+<div class={`photo ${fill ? 'photo--fill' : ''} ${cls}`} style={style} data-slot={slot} {...dataAttrs}>
+  {real ? (
+    <Picture src={real} alt={alt ?? meta.alt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1800]} sizes={sizes} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} decoding="async" />
+  ) : candidate ? (
+    <>
+      <img src={candidate.url} alt={alt ?? candidate.alt} loading={priority ? 'eager' : 'lazy'} decoding="async" referrerpolicy="no-referrer" />
+      {SHOW_PLACEHOLDERS && <span class="photo__flag" data-review-flag>Review image · rights pending</span>}
+    </>
+  ) : (
+    <>
+      <div class="photo__art" aria-hidden="true">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#D9AF62" stroke-opacity=".55" stroke-width="2">
+          {art === 'circle' && <><circle cx="290" cy="90" r="46" fill="#D9AF62" fill-opacity=".35" stroke="none" /><path d="M60 300V170c0-44 30-74 70-74s70 30 70 74v130" /></>}
+          {art === 'arches' && <><path d="M40 300V180c0-40 28-70 62-70s62 30 62 70v120" /><path d="M170 300V150c0-50 34-86 76-86s76 36 76 86v150" /><circle cx="330" cy="60" r="22" fill="#D9AF62" fill-opacity=".35" stroke="none" /></>}
+          {art === 'rays' && <><circle cx="120" cy="110" r="34" fill="#D9AF62" fill-opacity=".35" stroke="none" /><path d="M120 50v-18M76 66 63 53M164 66l13-13M60 110H42M198 110h18" /><path d="M200 300V200c0-30 22-50 50-50s50 20 50 50v100" /></>}
+        </svg>
+      </div>
+      {SHOW_SAMPLES && SHOW_PLACEHOLDERS && (
+        <>
+          <span class="photo__flag" data-placeholder-flag>Photo needed</span>
+          <span class="photo__label">{meta.needed}</span>
+        </>
+      )}
+    </>
+  )}
+  {candidate && SHOW_PLACEHOLDERS && <span class="photo__credit">{candidate.credit}</span>}
+</div>

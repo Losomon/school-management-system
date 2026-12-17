@@ -1,0 +1,15 @@
+---
+import { FAQS } from '../data/faqs';
+import Disclosure from './Disclosure.astro';
+import Needed from './Needed.astro';
+interface Props { topic: 'admissions' | 'contact' }
+const { topic } = Astro.props;
+const items = FAQS.filter((f) => f.topic === topic);
+---
+<div data-faq>
+  {items.map((f, i) => (
+    <Disclosure id={`${topic}-${i}`} title={f.q}>
+      {f.a ? <p>{f.a}</p> : <Needed what={`Approved answer to: “${f.q}”`} />}
+    </Disclosure>
+  ))}
+</div>

@@ -1,0 +1,96 @@
+---
+import CTASection from '../components/CTASection.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import FAQ from '../components/FAQ.astro';
+import Hero from '../components/Hero.astro';
+import Needed from '../components/Needed.astro';
+import Photo from '../components/Photo.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { STAGES } from '../data/cbc';
+import { school, telHref } from '../data/school';
+import BaseLayout from '../layouts/BaseLayout.astro';
+const steps = [
+  ['Make an enquiry', 'Tell us about your child using the form below.'],
+  ['Receive guidance', 'The school replies with information about places and what to prepare.'],
+  ['Visit the school', 'Arrange a visit where available to meet the team and see the school.'],
+  ['Submit your application', 'Share the required information and documents.'],
+  ['Receive confirmation', 'The school confirms the outcome and the next steps.'],
+];
+const faqLd = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: (await import('../data/faqs')).FAQS.filter((f) => f.topic === 'admissions' && f.a).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<BaseLayout title="Admissions" path="/admissions/" jsonLd={[faqLd]} description="Admissions at Gospel Victory Academy, Mathare, Nairobi: who can apply, how admission works and how to send an enquiry.">
+  <Hero short bg="admissions-hero" eyebrow="Admissions" lines={['An Opportunity to Learn.', 'A Place to <em>Belong.</em>']} lead="Your child’s next chapter begins here." crumbs={[{ label: 'Admissions' }]}>
+    <a class="btn btn--gold" href="#enquire">Start an enquiry <span class="arrow" aria-hidden="true">↓</span></a>
+  </Hero>
+
+  <section class="section on-ivory" aria-labelledby="wel-h">
+    <div class="container split">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Welcome</p>
+        <h2 id="wel-h">Why families <em>choose us.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">Gospel Victory Academy is a CBC school in Mathare, founded by {school.founder}. We want every child to feel safe, known and encouraged to learn.</p>
+        <p>Choosing a school is an important decision. Ask us anything. We are glad to help.</p>
+      </div>
+      <div class="split__b" data-clip><div class="arch"><Photo slot="intro-home" ratio={4 / 5} /></div></div>
+    </div>
+  </section>
+
+  <section class="section on-green" aria-labelledby="who-h">
+    <div class="container">
+      <SectionHeading eyebrow="Who can apply" title='Classes and <em>stages.</em>' />
+      <h3 id="who-h" class="sr-only">Classes accepting applications</h3>
+      {school.classesAccepting ? <ul class="pill-list">{school.classesAccepting.map((c) => <li>{c}</li>)}</ul> : (
+        <>
+          <p class="lead" style="margin-bottom:1.5rem">Kenya’s CBC runs from Pre-Primary to Senior School:</p>
+          <ul class="pill-list" style="margin-bottom:2rem">{STAGES.map((s) => <li>{s.name} · {s.grades}</li>)}</ul>
+          <Needed what="Which classes are currently accepting applications. Until confirmed, use ‘Not sure yet’ in the form and the school will advise." />
+        </>
+      )}
+    </div>
+  </section>
+
+  <section class="section on-ivory" aria-labelledby="proc-h">
+    <div class="container">
+      <SectionHeading eyebrow="The process" title='Five simple <em>steps.</em>' lead="This is the usual journey for a family. The school will confirm the exact steps." />
+      <h3 id="proc-h" class="sr-only">Admissions process</h3>
+      <ol class="steps" data-reveal>{steps.map(([t, d]) => <li><h3>{t}</h3><p style="margin:0">{d}</p></li>)}</ol>
+      <div style="margin-top:2rem"><Needed what="Confirm or correct these steps so they match the academy’s real admissions procedure." /></div>
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" aria-labelledby="req-h">
+    <div class="container split">
+      <div class="split__a" data-reveal><p class="eyebrow">What to prepare</p><h2 id="req-h">Information <em>we may ask for.</em></h2></div>
+      <div class="split__b" data-reveal>
+        {school.admissionRequirements ? <ul class="info-list">{school.admissionRequirements.map((r) => <li>{r}</li>)}</ul> : <Needed what="The documents and information parents really need (for example birth certificate, previous school report). Nothing will be listed until the school confirms it." />}
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-ivory" aria-labelledby="enq-h">
+    <div class="container split">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Enquire</p>
+        <h2 id="enq-h">Tell us about <em>your child.</em></h2>
+        <span class="gold-rule"></span>
+        <p class="lead">Three short steps. We only ask what we need to reply.</p>
+        <div class="panel" style="margin-top:1.5rem"><h3 style="font-size:1.2rem">What happens next</h3><ol class="next-steps" style="margin:.6rem 0 0"><li>You see a reference number straight away.</li><li>The school reads your enquiry and replies.</li><li>You decide whether to visit and apply.</li></ol></div>
+        {school.contact.phone && <p style="margin-top:1.2rem">Prefer to talk? <a class="link-arrow" href={telHref(school.contact.phone)}>Call {school.contact.phone}</a></p>}
+      </div>
+      <div class="split__b" data-reveal><EnquiryForm kind="admission" /></div>
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" aria-labelledby="faq-h">
+    <div class="container split">
+      <div class="split__a" data-reveal><p class="eyebrow">Questions</p><h2 id="faq-h">Frequently <em>asked.</em></h2></div>
+      <div class="split__b" data-reveal><FAQ topic="admissions" /></div>
+    </div>
+  </section>
+
+  <CTASection title='Still have <em>a question?</em>' lead="We would love to hear from you. Contact the academy and we will help." primary={{ label: 'Contact the school', to: '/contact/' }} secondary={{ label: 'Read about our school', to: '/about/' }} />
+</BaseLayout>

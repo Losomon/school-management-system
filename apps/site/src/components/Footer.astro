@@ -1,0 +1,42 @@
+---
+import { FOOTER_LINKS } from '../data/nav';
+import { school, telHref, waHref } from '../data/school';
+import { PORTAL_URL, SHOW_PLACEHOLDERS, href } from '../lib/site';
+import Logo from './Logo.astro';
+const year = new Date().getFullYear();
+const c = school.contact;
+---
+<footer class="site-footer" data-footer>
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <a class="brand" href="/" aria-label={`${school.name}, home`}><Logo /></a>
+        <p class="footer__motto" style="margin-top:2rem">Every child. <em>Every</em> possibility. Every future.</p>
+      </div>
+      <nav aria-label="Explore"><h2>Explore</h2><ul>{FOOTER_LINKS.explore.map((l) => <li><a href={href(l.to)}>{l.label}</a></li>)}</ul></nav>
+      <nav aria-label="Community"><h2>Community</h2><ul>{FOOTER_LINKS.community.map((l) => <li><a href={href(l.to)}>{l.label}</a></li>)}</ul></nav>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li>{school.locality}</li>
+          {c.address && <li>{c.address}</li>}
+          {c.phone && <li><a href={telHref(c.phone)}>{c.phone}</a></li>}
+          {c.whatsapp && <li><a href={waHref(c.whatsapp)}>WhatsApp</a></li>}
+          {c.email && <li><a href={`mailto:${c.email}`}>{c.email}</a></li>}
+          {c.hours && <li>{c.hours}</li>}
+          {!c.phone && !c.email && <li><a href={`${href('/contact')}#enquire`}>Send us an enquiry online</a></li>}
+          {SHOW_PLACEHOLDERS && !c.phone && <li><span class="needed__tag">Phone and email awaiting confirmation</span></li>}
+          {PORTAL_URL && <li><a href={PORTAL_URL}>Parent and staff portal</a></li>}
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© {year} {school.name}. Founded by {school.founder}.</span>
+      <nav aria-label="Legal"><ul style="display:flex;gap:1.2rem;list-style:none;margin:0;padding:0;flex-wrap:wrap">{FOOTER_LINKS.legal.map((l) => <li><a href={href(l.to)}>{l.label}</a></li>)}</ul></nav>
+    </div>
+  </div>
+</footer>
+<aside aria-label="Quick actions">
+<button class="to-top" type="button" data-to-top aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V4M4 8l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+<div class="mobile-cta" data-mobile-cta><a class="btn btn--gold" href={`${href('/admissions')}#enquire`}>Enquire about admission →</a></div>
+</aside>

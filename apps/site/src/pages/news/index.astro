@@ -1,0 +1,53 @@
+---
+import CTASection from '../../components/CTASection.astro';
+import Hero from '../../components/Hero.astro';
+import Needed from '../../components/Needed.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import { EVENTS } from '../../data/events';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allNews } from '../../lib/news';
+const news = allNews();
+const [featured, ...rest] = news;
+const cats = [...new Set(rest.map((n) => n.category))];
+---
+<BaseLayout title="News & Events" path="/news/" description="News, announcements and events from Gospel Victory Academy in Mathare, Nairobi.">
+  <Hero short bg="news-hero" eyebrow="News & events" lines={['Stories From Our', 'Learning <em>Community.</em>']} lead="Announcements, achievements and moments from school life." crumbs={[{ label: 'News & Events' }]} />
+
+  {featured ? (
+    <>
+      <section class="section on-ivory" aria-labelledby="feat-h">
+        <div class="container"><p class="eyebrow" id="feat-h">Featured story</p><NewsCard entry={featured} featured /></div>
+      </section>
+      <section class="section on-ivory-200" aria-labelledby="all-h">
+        <div class="container" data-news>
+          <SectionHeading eyebrow="Latest" title='All <em>stories.</em>' />
+          <h3 id="all-h" class="sr-only">All stories</h3>
+          {cats.length > 0 && (
+            <div class="filters" role="group" aria-label="Filter stories by category" style="margin-bottom:2rem">
+              <button class="chip" type="button" data-news-filter="all" aria-pressed="true">All</button>
+              {cats.map((c) => <button class="chip" type="button" data-news-filter={c} aria-pressed="false">{c}</button>)}
+            </div>
+          )}
+          <p class="sr-only" role="status" aria-live="polite" data-news-status></p>
+          {rest.length > 0 ? <div class="news-grid">{rest.map((n) => <NewsCard entry={n} />)}</div> : <p>More stories are on the way.</p>}
+          <p style="margin-top:2.5rem;text-align:center"><button class="btn" type="button" data-more hidden>Load more stories</button></p>
+        </div>
+      </section>
+    </>
+  ) : (
+    <section class="section on-ivory"><div class="container"><div class="empty-state"><h2 style="font-size:var(--t-h3)">News is coming soon</h2><p style="max-width:34rem;margin:.8rem auto 0">When the school shares announcements, achievements and event updates, they will appear here. In the meantime, <a href="/contact/">get in touch</a> with any question.</p></div></div></section>
+  )}
+
+  <section class="section on-ivory" id="events" aria-labelledby="ev-h">
+    <div class="container split">
+      <div class="split__a" data-reveal><p class="eyebrow">School events</p><h2 id="ev-h">What’s <em>coming up.</em></h2></div>
+      <div class="split__b" data-reveal>
+        {EVENTS.length > 0 ? EVENTS.map((e) => { const d = new Date(e.date); return <div class="event-row"><time datetime={e.date}><b>{d.getDate()}</b><span>{d.toLocaleDateString('en-KE', { month: 'short' })}</span></time><div><h3 style="font-size:1.3rem">{e.title}</h3>{e.text && <p>{e.text}</p>}</div></div>; }) : (
+          <><p class="lead">Event dates will be announced here.</p><Needed what="Upcoming dates: term dates, open days, parents’ meetings and celebrations." /></>
+        )}
+      </div>
+    </div>
+  </section>
+  <CTASection title='Be part of <em>our story.</em>' lead="Interested in the academy? Start with a conversation." primary={{ label: 'Admissions enquiry', to: '/admissions/#enquire' }} secondary={{ label: 'Contact us', to: '/contact/' }} />
+</BaseLayout>

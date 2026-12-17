@@ -1,0 +1,21 @@
+---
+import type { SlotId } from '../data/photos';
+import Needed from './Needed.astro';
+import Photo from './Photo.astro';
+/** One "chapter" of a photographic documentary page: big arch photo + story. Unconfirmed chapters only show in review mode. */
+interface Props { id: string; n: string; title: string; slot: SlotId; flip?: boolean; confirmed?: boolean; needed?: string; lead?: string }
+const { id, n, title, slot, flip = false, confirmed = false, needed, lead } = Astro.props;
+---
+<section class="chapter" id={id} aria-labelledby={`${id}-t`}>
+  <div class="container">
+    <div class={`split ${flip ? 'split--flip' : ''}`}>
+      <div class="split__a" data-clip><div class="arch"><Photo slot={slot} ratio={4 / 5} sizes="(min-width:64em) 45vw, 100vw" /></div></div>
+      <div class="split__b" data-reveal>
+        <span class="big-num chapter__num" aria-hidden="true">{n}</span>
+        <h2 id={`${id}-t`}>{title}</h2>
+        {lead && <p class="lead" style="margin-top:1rem">{lead}</p>}
+        <div style="margin-top:1.2rem"><slot />{!confirmed && needed && <Needed what={needed} />}</div>
+      </div>
+    </div>
+  </div>
+</section>

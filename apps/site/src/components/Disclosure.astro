@@ -1,0 +1,13 @@
+---
+/** Accessible expand/collapse item (button + region). Used for FAQs and learning areas. */
+interface Props { id: string; title: string; sub?: string; open?: boolean }
+const { id, title, sub, open = false } = Astro.props;
+---
+<div class="disclosure" data-disclosure>
+  <h3 style="font-size:inherit"><button class="disclosure__btn" type="button" aria-expanded={open ? 'true' : 'false'} aria-controls={`d-${id}`} id={`dh-${id}`}>
+    <span>{title}{sub && <small>{sub}</small>}</span><span class="disclosure__icon" aria-hidden="true"></span>
+  </button></h3>
+  <div class={`disclosure__panel ${open ? 'is-open' : ''}`} id={`d-${id}`} role="region" aria-labelledby={`dh-${id}`}>
+    <div><div class="disclosure__inner"><slot /></div></div>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+---
+import type { NewsEntry } from '../lib/news';
+import { href } from '../lib/site';
+import Photo from './Photo.astro';
+interface Props { entry: NewsEntry; featured?: boolean }
+const { entry, featured = false } = Astro.props;
+const date = new Date(entry.date).toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<a class={featured ? 'news-feature' : 'news-card'} href={href(`/news/${entry.slug}`)} data-news-card data-category={entry.category} data-reveal>
+  <Photo slot={entry.imageSlot} ratio={featured ? 3 / 2 : 4 / 3} sizes={featured ? '(min-width:64em) 55vw, 100vw' : '(min-width:64em) 33vw, 100vw'} />
+  <div>
+    <div class="meta"><b>{entry.category}</b><time datetime={entry.date}>{date}</time>{entry.sample && <span class="sample-badge">Sample</span>}</div>
+    {featured ? <h2 style="margin-top:.7rem">{entry.title}</h2> : <h3 style="margin-top:.5rem">{entry.title}</h3>}
+    <p style="margin-top:.7rem;color:var(--ink-soft)">{entry.summary}</p>
+    <span class="link-arrow" style="margin-top:.8rem" aria-hidden="true">Read the story →</span>
+  </div>
+</a>

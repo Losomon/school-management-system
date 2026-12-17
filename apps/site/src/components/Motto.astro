@@ -1,0 +1,17 @@
+---
+/** The academy motto as a scroll-lit statement. Words light up one by one as the reader scrolls. */
+const parts = [
+  { t: 'Every', g: false }, { t: 'child.', g: true },
+  { t: 'Every', g: false }, { t: 'possibility.', g: true },
+  { t: 'Every', g: false }, { t: 'future.', g: true },
+];
+---
+<section class="motto on-green-900" data-motto aria-labelledby="motto-title">
+  <div class="motto__arches" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="container" style="position:relative">
+    <p class="eyebrow" style="justify-content:center">Our motto</p>
+    <h2 class="motto__text" id="motto-title">
+      {parts.map((p) => <span class={`w ${p.g ? 'w--gold' : ''}`} data-word>{p.t} </span>)}
+    </h2>
+  </div>
+</section>

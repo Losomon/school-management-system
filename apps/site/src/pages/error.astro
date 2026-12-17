@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Something went wrong" path="/error/" transparentHeader={false} noindex description="Something went wrong. Please try again in a moment, or contact Gospel Victory Academy directly for help.">
+  <section class="not-found on-green">
+    <div class="container"><p class="big-num" aria-hidden="true">Oops</p><h1 style="font-size:var(--t-h2);margin-top:1rem">Something <em>went wrong.</em></h1><p class="lead" style="margin:1rem auto 2rem">We could not complete that. Please try again in a moment, or contact the school directly.</p><div class="hero__actions" style="justify-content:center"><a class="btn btn--gold" href="/">Back to the homepage</a><a class="btn btn--ghost" href="/contact/">Contact the school</a></div></div>
+  </section>
+</BaseLayout>

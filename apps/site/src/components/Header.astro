@@ -1,0 +1,66 @@
+---
+import { CTA, NAV } from '../data/nav';
+import { school, telHref, waHref } from '../data/school';
+import { href } from '../lib/site';
+import Logo from './Logo.astro';
+
+interface Props { transparent?: boolean }
+const { transparent = true } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (to: string) => {
+  const clean = to.split('#')[0]!;
+  return clean === '/' ? path === '/' : path.startsWith(clean);
+};
+---
+<header class={`site-header ${transparent ? '' : 'is-solid'}`} data-header data-transparent={transparent ? 'true' : 'false'}>
+  <div class="site-header__bar">
+    <a class="brand" href="/" aria-label={`${school.name}, home`}><Logo /></a>
+
+    <nav aria-label="Primary" class="desktop-nav">
+      <ul class="nav-capsule" data-capsule>
+        <li class="nav-bead" data-bead aria-hidden="true"></li>
+        {NAV.map((item, i) => (
+          <li class={`nav-item ${item.children ? 'has-panel' : ''}`} data-nav-item>
+            <a class="nav-link" href={item.to === '/' ? '/' : href(item.to)} aria-current={isActive(item.to) ? 'page' : undefined}>{item.label}</a>
+            {item.children && (
+              <>
+                <button class="nav-link nav-chev-btn" type="button" aria-expanded="false" aria-controls={`panel-${i}`} data-panel-toggle style="padding-inline:.35rem .8rem">
+                  <span class="sr-only">{item.label} submenu</span>
+                  <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+                </button>
+                <div class="nav-panel" id={`panel-${i}`} data-panel>
+                  <div class="nav-panel__arch" aria-hidden="true"></div>
+                  <ul>
+                    {item.children.map((c) => (
+                      <li><a href={c.to}><strong>{c.label}</strong>{c.hint && <small>{c.hint}</small>}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="btn btn--gold header-cta" href={href(CTA.to)}>{CTA.label} <span class="arrow" aria-hidden="true">→</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span data-menu-label>Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+  <div class="scroll-progress" data-progress aria-hidden="true"></div>
+</header>
+
+<div class="menu-overlay" id="menu" data-menu role="dialog" aria-modal="true" aria-label="Site menu">
+  <nav aria-label="Mobile">
+    <ul class="menu-list">
+      {NAV.map((item, i) => <li><a style={`--i:${i}`} href={item.to === '/' ? '/' : href(item.to)} aria-current={isActive(item.to) ? 'page' : undefined}>{item.label}</a></li>)}
+      <li><a style={`--i:${NAV.length}`} href={href(CTA.to)}>{CTA.label}</a></li>
+    </ul>
+  </nav>
+  <div class="menu-foot">
+    <p>{school.tagline}</p>
+    {school.contact.phone ? <a class="btn btn--gold" href={telHref(school.contact.phone)}>Call {school.contact.phone}</a> : <a class="btn btn--gold" href={`${href('/contact')}#enquire`}>Send an enquiry</a>}
+    {school.contact.whatsapp && <a class="btn btn--ghost" href={waHref(school.contact.whatsapp)}>WhatsApp</a>}
+  </div>
+</div>

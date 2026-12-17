@@ -1,0 +1,51 @@
+@import '@fontsource-variable/playfair-display';
+@import '@fontsource-variable/playfair-display/wght-italic.css';
+@import '@fontsource-variable/manrope';
+
+/*
+ * Gospel Victory Academy design tokens. Colour pairs below were chosen for WCAG AA contrast:
+ *   green on ivory 11:1 · ivory on green 11:1 · gold on green 6:1 · gold-ink on ivory 5.7:1 · charcoal on ivory 13:1
+ * Gold (#D9AF62) is NEVER used for text on ivory or white (contrast too low): use --gold-ink there.
+ */
+:root {
+  --green: #153d32;
+  --green-900: #0d2820;
+  --green-700: #1d5243;
+  --green-500: #2f7a63;
+  --gold: #d9af62;
+  --gold-ink: #7a5a14;
+  --ivory: #f8f6f0;
+  --ivory-200: #eeeade;
+  --ivory-300: #e2dcc9;
+  --charcoal: #242824;
+  --ink-soft: #4a524b;
+  --white: #fff;
+
+  --font-display: 'Playfair Display Variable', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* fluid type */
+  --t-hero: clamp(2.6rem, 1.4rem + 5.6vw, 6.4rem);
+  --t-h1: clamp(2.3rem, 1.3rem + 4.4vw, 5rem);
+  --t-h2: clamp(1.9rem, 1.2rem + 2.8vw, 3.6rem);
+  --t-h3: clamp(1.3rem, 1.05rem + 1.1vw, 1.9rem);
+  --t-lead: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+  --t-small: 0.875rem;
+
+  --gutter: clamp(1.1rem, 4vw, 3rem);
+  --max: 78rem;
+  --max-text: 38rem;
+  --radius: 1.25rem;
+  --header-h: 4.75rem;
+
+  /* motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 0.2s;
+  --dur-2: 0.45s;
+  --dur-3: 0.9s;
+
+  --shadow-soft: 0 1px 2px rgb(21 61 50 / 0.06), 0 12px 32px -12px rgb(21 61 50 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(21 61 50 / 0.08), 0 30px 60px -20px rgb(21 61 50 / 0.35);
+}
+/* Breakpoints used in media queries: 40em (tablet) · 64em (laptop) · 80em (wide) */

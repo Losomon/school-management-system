@@ -1,0 +1,28 @@
+---
+import Needed from '../components/Needed.astro';
+import { school } from '../data/school';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Privacy Policy" path="/privacy/" transparentHeader={false} description="How Gospel Victory Academy collects, uses and protects personal information submitted through this website.">
+  <div class="section on-ivory" style="padding-top:calc(var(--header-h) + 3rem)"><div class="container measure legal">
+    <p class="eyebrow">Legal</p><h1 style="font-size:var(--t-h1)">Privacy Policy</h1>
+    <Needed what="DRAFT: this policy reflects how the website works today. The school (or its legal adviser) must review it, add the registered data controller details and confirm the retention periods before launch." />
+    <p style="margin-top:1.5rem">This policy explains how {school.name} (“the school”, “we”) uses personal information collected through this website. We follow the Kenya Data Protection Act, 2019.</p>
+    <h2>What we collect</h2>
+    <p>Only what you type into our enquiry forms: your name, phone number and/or email address, your child’s name and intended class (admissions enquiries), and your message. We also record the time of your enquiry and basic technical details (IP address and browser type) to protect the forms from abuse.</p>
+    <h2>Why we collect it</h2>
+    <p>To reply to your enquiry and, if you go on to apply, to handle your application. We do not use your details for advertising and we do not sell them.</p>
+    <h2>Who sees it</h2>
+    <p>Authorised school staff who handle admissions and enquiries. Our technology providers process the data on our behalf to run the website and the school’s system.</p>
+    <h2>How long we keep it</h2>
+    <p>Enquiries that do not lead to an application are kept only as long as needed to respond and are then deleted. The school will confirm the exact period.</p>
+    <h2>Cookies and tracking</h2>
+    <p>This website does not use advertising or analytics cookies. Your browser may store a small note that you have already seen the welcome animation; it contains no personal information.</p>
+    <h2>Your rights</h2>
+    <p>You can ask to see, correct or delete the information we hold about you, and withdraw your consent, by contacting the school. You may also complain to the Office of the Data Protection Commissioner.</p>
+    <h2>Children’s information</h2>
+    <p>Forms are for parents and guardians. Photographs of learners are published only with a parent’s or guardian’s consent.</p>
+    <h2>Contact</h2>
+    <p>{school.contact.email ? <>Email <a href={`mailto:${school.contact.email}`}>{school.contact.email}</a>.</> : <>Use the <a href="/contact/">contact page</a>.</>}</p>
+  </div></div>
+</BaseLayout>

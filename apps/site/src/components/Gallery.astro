@@ -1,0 +1,31 @@
+---
+import { GALLERY, GALLERY_CATEGORIES } from '../data/gallery';
+import { isShowable } from '../lib/photos';
+import Photo from './Photo.astro';
+
+/** Masonry gallery with animated filtering. Click opens the lightbox. Items without a real photo only appear in review mode. */
+const items = GALLERY.filter((g) => isShowable(g.slot));
+const counts = Object.fromEntries(GALLERY_CATEGORIES.map((c) => [c.id, items.filter((i) => i.category === c.id).length]));
+---
+{items.length === 0 ? (
+  <div class="empty-state" data-reveal>
+    <h3>Photographs are coming soon</h3>
+    <p style="max-width:32rem;margin:.8rem auto 0">We are preparing a gallery of life at Gospel Victory Academy. Please check back, or <a href="/contact/">get in touch</a> to arrange a visit.</p>
+  </div>
+) : (
+  <div data-gallery>
+    <div class="filters" role="group" aria-label="Filter photographs by category" style="margin-bottom:2rem">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">All<small>{items.length}</small></button>
+      {GALLERY_CATEGORIES.filter((c) => counts[c.id]).map((c) => <button class="chip" type="button" data-filter={c.id} aria-pressed="false">{c.label}<small>{counts[c.id]}</small></button>)}
+    </div>
+    <p class="sr-only" role="status" aria-live="polite" data-gallery-status>Showing all {items.length} photographs</p>
+    <div class="masonry" data-masonry>
+      {items.map((g) => (
+        <button class="g-item" type="button" data-gallery-item data-category={g.category} data-caption={g.caption} aria-label={`Open photo: ${g.caption}`}>
+          <Photo slot={g.slot} sizes="(min-width:64em) 33vw, (min-width:40em) 50vw, 100vw" />
+          <span class="g-item__cap"><span class="g-item__cat">{GALLERY_CATEGORIES.find((c) => c.id === g.category)?.label}</span>{g.caption}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+)}

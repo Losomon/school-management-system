@@ -1,0 +1,21 @@
+---
+import { school, telHref } from '../data/school';
+import Photo from './Photo.astro';
+interface Props { title?: string; lead?: string; primary?: { label: string; to: string }; secondary?: { label: string; to: string } }
+const { title = 'A brighter future begins with <em>one step.</em>', lead = 'Tell us about your child and we will get back to you. There is no obligation, and every question is welcome.', primary = { label: 'Start an admissions enquiry', to: '/admissions/#enquire' }, secondary = { label: 'Arrange a school visit', to: '/contact/#enquire' } } = Astro.props;
+---
+<section class="section on-green" data-cta style="overflow:clip">
+  <div class="container split">
+    <div class="split__a" data-reveal>
+      <p class="eyebrow">Admissions</p>
+      <h2 set:html={title} />
+      <p class="lead" style="margin-top:1.2rem">{lead}</p>
+      <div class="hero__actions">
+        <a class="btn btn--gold" href={primary.to}>{primary.label} <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href={secondary.to}>{secondary.label}</a>
+        {school.contact.phone && <a class="link-arrow" href={telHref(school.contact.phone)}>Call {school.contact.phone}</a>}
+      </div>
+    </div>
+    <div class="split__b" data-clip><div class="arch--frame arch"><div class="arch"><Photo slot="cta-visit" ratio={3 / 4} /></div></div></div>
+  </div>
+</section>

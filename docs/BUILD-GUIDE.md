@@ -11,7 +11,7 @@ The monorepo in this folder was built and checked on creation:
 | Check | Result |
 |---|---|
 | `pnpm typecheck` (shared, api, web) | Pass |
-| `pnpm test` | 177 tests pass (shared 17, api 147, web 13). API tests include DB-backed integration tests that run the real migrations in an in-process PostgreSQL (PGlite), no Docker needed |
+| `pnpm test` | 367 tests pass (shared 20, api 178, web 115, site 54). API tests include DB-backed integration tests that run the real migrations in an in-process PostgreSQL (PGlite), no Docker needed |
 | `pnpm lint` | Pass (0 warnings) |
 | `pnpm build` | API bundle and web bundle build |
 | Built API started and called | `GET /api/v1/health` → 200; `GET /api/v1/students` without token → 401 |
@@ -38,6 +38,10 @@ The monorepo in this folder was built and checked on creation:
 - **`docs/`:** all specifications plus this guide and ADRs.
 
 ---
+
+## 1b. Public website (built)
+
+`apps/site` is complete: 16 pages, window-dock navigation, motion system, gallery + lightbox, real enquiry forms wired to `POST /api/v1/public/enquiries` (validated, rate-limited, honeypot, stored, staff triage), SEO, sitemap, accessibility audit. It publishes **only confirmed facts**: everything else shows as "awaiting confirmation" in review mode and is hidden in production. Read `apps/site/README.md` and send `apps/site/CONTENT-NEEDED.md` to the school. No real browser was available, so visual and cross-browser checks are still to do.
 
 ## 2. Folder structure
 
@@ -74,7 +78,7 @@ hsms/
     │   ├── families/             console (built: users, roles, audit) · oversight · academic · desk · welfare · family · studio
     │   ├── features/             shared domain modules (learners, assessments, finance …)
     │   ├── i18n/ · lib/          strings · api client and auth context
-    └── site/                     PUBLIC website + online admissions (no login); Astro recommended
+    └── site/                     PUBLIC website (16 pages, Astro 7 + GSAP): see apps/site/README.md and CONTENT-NEEDED.md
 ```
 
 When a module is built, it follows this shape:
@@ -276,7 +280,7 @@ Use an S3-compatible bucket (Cloudflare R2). Upload through presigned URLs; vali
 | Database | Managed Postgres 16 with daily backups + PITR | Run `pnpm db:migrate` on each deploy (release command) |
 | Redis | Managed Redis | Needed from the jobs/notifications step |
 | Files | R2/S3 private bucket | Presigned URLs only |
-| Public website | Same Vercel project (routes `/` public) or a separate Next.js/Astro app | See Addendum §2 |
+| Public website | `apps/site` static build (`pnpm --filter @hsms/site build` → `dist/`) on any static host | Set `PUBLIC_SITE_URL`, `PUBLIC_API_URL`; add the site origin to API `CORS_ORIGIN` |
 
 **Cookie gotcha (important):** the refresh cookie is `SameSite=Strict` and scoped to `/api/v1/auth`. That only works when the browser sees the API as the **same site** as the web app. Do one of:
 - proxy `/api/*` from the web domain to the API (Vercel rewrite), so everything is same-origin (recommended); or

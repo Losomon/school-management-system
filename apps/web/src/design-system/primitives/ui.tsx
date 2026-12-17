@@ -1,4 +1,13 @@
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  useRef,
+  type ButtonHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import { useFocusTrap } from './useFocusTrap';
 
 export function Button({
   variant = 'primary',
@@ -13,7 +22,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`rounded-md px-3 py-2 text-sm font-medium disabled:opacity-60 ${styles} ${className}`}
+      className={`min-h-10 rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60 ${styles} ${className}`}
     />
   );
 }
@@ -27,16 +36,31 @@ export function Field({
   children: ReactNode;
   hint?: string;
 }) {
+  const hintId = useId();
+  // link the hint to the control so screen readers announce it as a description (not as part of the label)
+  const control =
+    hint && isValidElement(children)
+      ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, {
+          'aria-describedby': hintId,
+        })
+      : children;
   return (
-    <label className="block text-sm">
-      <span className="font-medium text-slate-700">{label}</span>
-      <div className="mt-1">{children}</div>
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
-    </label>
+    <div className="text-sm">
+      <label className="block">
+        <span className="font-medium text-slate-700">{label}</span>
+        <div className="mt-1">{control}</div>
+      </label>
+      {hint && (
+        <span id={hintId} className="mt-1 block text-xs text-slate-500">
+          {hint}
+        </span>
+      )}
+    </div>
   );
 }
 
-export const inputCls = 'w-full rounded-md border border-slate-300 px-3 py-2 text-sm';
+export const inputCls =
+  'min-h-10 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600';
 
 export function Alert({
   kind = 'error',
@@ -89,20 +113,19 @@ export function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref, onClose);
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <div
+        ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
         className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-xl bg-white p-5 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >

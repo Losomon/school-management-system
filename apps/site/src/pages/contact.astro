@@ -1,0 +1,53 @@
+---
+import CTASection from '../components/CTASection.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import FAQ from '../components/FAQ.astro';
+import Hero from '../components/Hero.astro';
+import Needed from '../components/Needed.astro';
+import { school, telHref, waHref } from '../data/school';
+import BaseLayout from '../layouts/BaseLayout.astro';
+const c = school.contact;
+---
+<BaseLayout title="Contact" path="/contact/" description="Contact Gospel Victory Academy in Mathare, Nairobi: send an enquiry, find the school and ask about admissions or visits.">
+  <Hero short bg="contact-hero" eyebrow="Contact" lines={['We Would Love to', 'Hear From <em>You.</em>']} lead="Questions, visits and admissions: we are here to help." crumbs={[{ label: 'Contact' }]}>
+    <a class="btn btn--gold" href="#enquire">Send a message <span class="arrow" aria-hidden="true">↓</span></a>
+  </Hero>
+
+  <section class="section on-ivory" aria-labelledby="ci-h">
+    <div class="container">
+      <div class="measure" data-reveal><p class="eyebrow">Get in touch</p><h2 id="ci-h">Talk to <em>a real person.</em></h2><p class="lead" style="margin-top:1rem">Gospel Victory Academy is in {school.locality}. Choose the way that suits you.</p></div>
+      <div class="cards-2" style="margin-top:2.5rem" data-reveal>
+        {c.phone && <a class="contact-card" href={telHref(c.phone)}><small>Phone</small><strong style="font-size:1.4rem">{c.phone}</strong><span>Tap to call</span></a>}
+        {c.whatsapp && <a class="contact-card" href={waHref(c.whatsapp)}><small>WhatsApp</small><strong style="font-size:1.4rem">{c.whatsapp}</strong><span>Tap to chat</span></a>}
+        {c.email && <a class="contact-card" href={`mailto:${c.email}`}><small>Email</small><strong style="font-size:1.4rem">{c.email}</strong><span>We reply by email</span></a>}
+        {c.address && <div class="contact-card"><small>Address</small><strong>{c.address}</strong></div>}
+        {c.hours && <div class="contact-card"><small>Office hours</small><strong>{c.hours}</strong></div>}
+        <a class="contact-card" href="#enquire"><small>Online</small><strong style="font-size:1.4rem">Send an enquiry</strong><span>Use the form below</span></a>
+      </div>
+      {(!c.phone || !c.email || !c.address || !c.hours) && <div style="margin-top:1.5rem"><Needed what="School phone number, email, WhatsApp, full address and office hours. Only confirmed details are shown." /></div>}
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" aria-labelledby="form-h">
+    <div class="container split">
+      <div class="split__a" data-reveal>
+        <p class="eyebrow">Message us</p><h2 id="form-h">Ask us <em>anything.</em></h2><span class="gold-rule"></span>
+        <p class="lead">Fill in the form and the school will reply using the phone number or email you give.</p>
+        <p style="margin-top:1rem"><a class="link-arrow" href="/admissions/#enquire">Enquiring about admission? Use the admissions form <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="split__b" data-reveal><EnquiryForm kind="contact" /></div>
+    </div>
+  </section>
+
+  <section class="section on-ivory" aria-labelledby="map-h">
+    <div class="container split">
+      <div class="split__a" data-reveal><p class="eyebrow">Find us</p><h2 id="map-h">Location and <em>directions.</em></h2><span class="gold-rule"></span><p class="lead">{school.locality}</p>{c.mapLinkUrl && <p><a class="link-arrow" href={c.mapLinkUrl} rel="noopener" target="_blank">Get directions<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">→</span></a></p>}</div>
+      <div class="split__b" data-reveal>{c.mapEmbedUrl ? <iframe class="map-frame" title="Map showing the location of Gospel Victory Academy" src={c.mapEmbedUrl} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> : <Needed what="The school’s exact location (Google Maps link or pin) so an interactive map and directions can be shown." />}</div>
+    </div>
+  </section>
+
+  <section class="section on-ivory-200" aria-labelledby="faq-h">
+    <div class="container split"><div class="split__a" data-reveal><p class="eyebrow">Questions</p><h2 id="faq-h">Quick <em>answers.</em></h2></div><div class="split__b" data-reveal><FAQ topic="contact" /></div></div>
+  </section>
+  <CTASection />
+</BaseLayout>

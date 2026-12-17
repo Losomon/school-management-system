@@ -1,0 +1,34 @@
+---
+import CTASection from '../components/CTASection.astro';
+import Hero from '../components/Hero.astro';
+import Needed from '../components/Needed.astro';
+import { school } from '../data/school';
+import BaseLayout from '../layouts/BaseLayout.astro';
+const s = school.safeguarding;
+const topics = [
+  { id: 'commitment', t: 'Our commitment to learner safety', v: s.commitment, ask: 'The academy’s approved statement on keeping learners safe.' },
+  { id: 'respect', t: 'Respectful treatment', v: null, ask: 'How the academy expects adults and learners to treat one another (code of conduct).' },
+  { id: 'reporting', t: 'How to report a concern', v: s.reportingContact, ask: 'Who a parent, learner or staff member should speak to, and how (name, phone, email).' },
+  { id: 'responsibilities', t: 'Staff and parent responsibilities', v: null, ask: 'What the academy asks of staff and of parents to keep learners safe.' },
+  { id: 'procedures', t: 'Child protection procedures', v: null, ask: 'The approved child protection policy and what happens after a concern is raised.' },
+] as const;
+---
+<BaseLayout title="Safeguarding" path="/safeguarding/" description="How Gospel Victory Academy keeps every learner safe: our commitment, how to raise a concern and who to contact.">
+  <Hero short bg="safeguarding-hero" eyebrow="Safeguarding" lines={['Every Learner Deserves', 'to Feel <em>Safe.</em>']} lead="Clear information for parents, in plain language." crumbs={[{ label: 'Safeguarding' }]} />
+  <section class="section on-ivory" aria-labelledby="sg-h">
+    <div class="container split">
+      <div class="split__a" data-reveal><p class="eyebrow">Our promise</p><h2 id="sg-h">Safe children <em>learn better.</em></h2><span class="gold-rule"></span><p class="lead">Every child at Gospel Victory Academy has the right to feel safe, respected and listened to. This page explains how the academy protects learners and how you can raise a concern.</p><div class="panel panel--green" style="margin-top:1.5rem"><h3 style="font-size:1.2rem">Worried about a child?</h3><p style="margin:.4rem 0 0">If a child is in immediate danger, call the emergency services (999 or 112) first, then tell the school.</p></div></div>
+      <div class="split__b">
+        {topics.map((t, i) => (
+          <section id={t.id} class="panel" style="margin-bottom:1rem" data-reveal aria-labelledby={`${t.id}-h`}>
+            <p class="eyebrow">{`0${i + 1}`}</p><h3 id={`${t.id}-h`}>{t.t}</h3>
+            {t.v ? <p style="margin-top:.6rem">{t.v}</p> : <div style="margin-top:.8rem"><Needed what={t.ask} /></div>}
+          </section>
+        ))}
+        {s.designatedOfficer ? <p>Designated safeguarding officer: <strong>{s.designatedOfficer}</strong></p> : <Needed what="Name and contact of the designated safeguarding officer, if the academy has appointed one." />}
+        {s.policyUrl && <p><a class="link-arrow" href={s.policyUrl}>Read the full safeguarding policy <span aria-hidden="true">→</span></a></p>}
+      </div>
+    </div>
+  </section>
+  <CTASection title='Talk to us <em>in confidence.</em>' lead="If you have a question about how we keep learners safe, please get in touch." primary={{ label: 'Contact the school', to: '/contact/' }} secondary={{ label: 'About the academy', to: '/about/' }} />
+</BaseLayout>

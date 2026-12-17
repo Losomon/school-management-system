@@ -1,0 +1,87 @@
+---
+import { STAGES } from '../data/cbc';
+import { school } from '../data/school';
+import { ENQUIRY_ENDPOINT, href } from '../lib/site';
+
+/**
+ * Real enquiry form. Posts to {PUBLIC_API_URL}/public/enquiries. If that is not configured it says so honestly
+ * and never shows a fake "sent" message. admission = 3 short steps; contact = one step.
+ */
+interface Props { kind: 'admission' | 'contact'; id?: string; heading?: string }
+const { kind, id = kind === 'admission' ? 'enquire' : 'enquire', heading } = Astro.props;
+const classes = school.classesAccepting ?? [...STAGES.map((s) => `${s.name} (${s.grades})`), 'Not sure yet, I would like advice'];
+const steps = kind === 'admission' ? ['About you', 'Your child', 'Anything else'] : ['Your message'];
+const title = heading ?? (kind === 'admission' ? 'Start an admissions enquiry' : 'Send us a message');
+---
+<div class="form-card" id={id} data-enquiry-wrap>
+  <h2>{title}</h2>
+  <p style="color:var(--ink-soft)">{kind === 'admission' ? 'It takes about two minutes. The school will reply using the details you give.' : 'Ask us anything. The school will reply using the details you give.'}</p>
+  <form data-enquiry novalidate data-kind={kind} data-endpoint={ENQUIRY_ENDPOINT} data-steps={steps.length} data-contact-href={school.contact.email ? `mailto:${school.contact.email}` : ''} aria-describedby={`${id}-status`}>
+    {steps.length > 1 && (
+      <ol class="stepper" data-stepper aria-label="Progress">
+        {steps.map((s, i) => <li class={i === 0 ? 'is-current' : ''}>{`${i + 1}. ${s}`}</li>)}
+      </ol>
+    )}
+    <div class="error-summary" data-summary role="alert" tabindex="-1" hidden>
+      <strong>Please fix the following</strong><ul data-summary-list></ul>
+    </div>
+
+    {(kind === 'admission' ? [0, 1, 2] : [0]).map((step) => (
+      <fieldset data-step={step} hidden={step !== 0} style="border:0;padding:0;margin:0;min-width:0">
+        <legend class="sr-only">{steps[step]}</legend>
+        {kind === 'admission' && step === 0 && (
+          <div class="fields fields--2">
+            <div class="field span-2"><label for={`${id}-name`}>Your name</label><input id={`${id}-name`} name="parent_name" autocomplete="name" required aria-describedby={`${id}-name-err`} /><p class="field__error" id={`${id}-name-err`}></p></div>
+            <div class="field"><label for={`${id}-phone`}>Phone number <span class="opt">(or email)</span></label><input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+254 712 345 678" aria-describedby={`${id}-phone-err`} /><p class="field__error" id={`${id}-phone-err`}></p></div>
+            <div class="field"><label for={`${id}-email`}>Email <span class="opt">(or phone)</span></label><input id={`${id}-email`} name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby={`${id}-email-err`} /><p class="field__error" id={`${id}-email-err`}></p></div>
+          </div>
+        )}
+        {kind === 'admission' && step === 1 && (
+          <div class="fields fields--2">
+            <div class="field"><label for={`${id}-learner`}>Learner’s name</label><input id={`${id}-learner`} name="learner_name" autocomplete="off" aria-describedby={`${id}-learner-err`} /><p class="field__error" id={`${id}-learner-err`}></p></div>
+            <div class="field"><label for={`${id}-class`}>Class or stage</label>
+              <select id={`${id}-class`} name="intended_class" aria-describedby={`${id}-class-err`}><option value="">Choose…</option>{classes.map((c) => <option>{c}</option>)}</select>
+              <p class="field__hint">Not sure? Choose the last option and we will advise.</p><p class="field__error" id={`${id}-class-err`}></p></div>
+          </div>
+        )}
+        {((kind === 'admission' && step === 2) || kind === 'contact') && (
+          <div class="fields">
+            {kind === 'contact' && (
+              <div class="fields fields--2">
+                <div class="field span-2"><label for={`${id}-name`}>Your name</label><input id={`${id}-name`} name="parent_name" autocomplete="name" required aria-describedby={`${id}-name-err`} /><p class="field__error" id={`${id}-name-err`}></p></div>
+                <div class="field"><label for={`${id}-phone`}>Phone number <span class="opt">(or email)</span></label><input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+254 712 345 678" aria-describedby={`${id}-phone-err`} /><p class="field__error" id={`${id}-phone-err`}></p></div>
+                <div class="field"><label for={`${id}-email`}>Email <span class="opt">(or phone)</span></label><input id={`${id}-email`} name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby={`${id}-email-err`} /><p class="field__error" id={`${id}-email-err`}></p></div>
+              </div>
+            )}
+            <div class="field">
+              <label for={`${id}-msg`}>{kind === 'admission' ? 'Message' : 'Your message'} {kind === 'admission' && <span class="opt">(optional)</span>}</label>
+              <textarea id={`${id}-msg`} name="message" maxlength="2000" aria-describedby={`${id}-msg-err ${id}-count`}></textarea>
+              <p class="counter-note" id={`${id}-count`} data-count aria-live="off">0 / 2000</p><p class="field__error" id={`${id}-msg-err`}></p>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" name="consent" aria-describedby={`${id}-consent-err`} /><span>I have read the <a href={href('/privacy')}>privacy notice</a> and agree that the school may use these details to reply to me.</span></label>
+              <p class="field__error" id={`${id}-consent-err`}></p>
+            </div>
+          </div>
+        )}
+      </fieldset>
+    ))}
+
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <div class="form-actions">
+      <button class="btn btn--ghost" type="button" data-back hidden style="color:var(--green)">← Back</button>
+      <span style="flex:1"></span>
+      {kind === 'admission' && <button class="btn" type="button" data-next>Next <span class="arrow" aria-hidden="true">→</span></button>}
+      <button class="btn btn--gold" type="submit" data-submit hidden={kind === 'admission'}>Send enquiry <span class="arrow" aria-hidden="true">→</span></button>
+    </div>
+    <div class="form-status" id={`${id}-status`} data-status role="status" aria-live="polite" hidden></div>
+    <noscript><p class="form-status form-status--info">This form needs JavaScript. Please use the contact details on the Contact page instead.</p></noscript>
+  </form>
+
+  <div class="success" data-success hidden tabindex="-1">
+    <svg class="success__tick" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="32" /><path d="M26 41l10 10 19-21" /></svg>
+    <h3>Thank you. Your enquiry has been received.</h3>
+    <p>Your reference number is</p><div class="ref" data-ref></div>
+    <ol class="next-steps"><li>The school reads every enquiry.</li><li>They will contact you using the details you gave.</li><li>Keep your reference number if you need to follow up.</li></ol>
+  </div>
+</div>

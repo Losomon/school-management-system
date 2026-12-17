@@ -1,220 +1,338 @@
 import type { RoleId } from '@hsms/shared';
 
-export type Shell = 'app' | 'mobile';
+/**
+ * The 19 authenticated experiences (docs/design/EXPERIENCE-MAP.md).
+ * They are built from 7 reusable interface FAMILIES and 2 SHELLS — not 19 separate apps.
+ * The 2 public surfaces (school website, online admissions) live in apps/site.
+ */
+export type FamilyId =
+  | 'console' //   administration tables, settings, audit
+  | 'oversight' //  principal / deputy: dashboards, approvals, analytics
+  | 'academic' //   CBC workspace: planning, entry grids, review, reports
+  | 'desk' //       records & transactions: ledgers, pipelines, catalogues
+  | 'welfare' //    sensitive care records: boarding, medical
+  | 'family' //     mobile-first parent and learner portal
+  | 'studio'; //    content editing for the public website
 
-export interface Experience {
-  roles: RoleId[];
-  family: string;
-  shell: Shell;
-  home: string;
+export type ShellId = 'app' | 'mobile';
+
+export interface QuickAction {
   label: string;
-  description: string;
+  to: string;
 }
 
-export const EXPERIENCES: Experience[] = [
-  // ---- Console family (staff shell) ----
-  {
-    roles: ['SUPER_ADMIN'],
-    family: 'console',
-    shell: 'app',
-    home: '/',
-    label: 'Super Admin Console',
-    description: 'System-wide configuration: users, roles, settings, backups, audit log.',
-  },
-  {
-    roles: ['SCHOOL_ADMIN'],
-    family: 'console',
-    shell: 'app',
-    home: '/',
-    label: 'School Admin Console',
-    description: 'School-level configuration: staff, learners, classes, terms, settings.',
-  },
-  {
-    roles: ['ICT_ADMIN'],
-    family: 'console',
-    shell: 'app',
-    home: '/',
-    label: 'ICT Admin Console',
-    description: 'Technical operations: devices, network, backups, system health.',
-  },
+export interface Experience {
+  id: string;
+  label: string;
+  /** Role IDs that land in this experience (CBC_COORDINATOR shares Academic Admin's). */
+  roles: RoleId[];
+  family: FamilyId;
+  shell: ShellId;
+  /** Route shown after login */
+  home: string;
+  /** Primary device the design is optimised for */
+  device: 'desktop' | 'mobile' | 'both';
+  /** Dashboard widget ids to build for this experience (see docs/design/FAMILIES.md) */
+  widgets: string[];
+  quickActions: QuickAction[];
+}
 
-  // ---- Oversight family (staff shell) ----
+/** Order = priority when one user holds several roles. */
+export const EXPERIENCES: Experience[] = [
   {
+    id: 'principal',
+    label: 'Principal',
     roles: ['PRINCIPAL'],
     family: 'oversight',
     shell: 'app',
     home: '/',
-    "label": "Principal's Office",
-    description: 'School oversight: results, finance reports, approvals, announcements, discipline.',
+    device: 'both',
+    widgets: [
+      'enrolment',
+      'attendance-today',
+      'fee-collection',
+      'learners-needing-support',
+      'approvals-queue',
+      'recent-activity',
+    ],
+    quickActions: [
+      { label: 'Approve report forms', to: '/report-forms' },
+      { label: 'Post announcement', to: '/communication' },
+    ],
   },
   {
+    id: 'deputy-principal',
+    label: 'Deputy Principal',
     roles: ['DEPUTY_PRINCIPAL'],
     family: 'oversight',
     shell: 'app',
     home: '/',
-    label: "Deputy Principal's Office",
-    description: 'Deputy oversight: timetable, attendance, discipline, report approvals.',
+    device: 'both',
+    widgets: [
+      'attendance-exceptions',
+      'assessment-completion',
+      'discipline-open',
+      'unlock-requests',
+      'staff-cover',
+    ],
+    quickActions: [
+      { label: 'Attendance', to: '/attendance' },
+      { label: 'Discipline', to: '/discipline' },
+    ],
   },
-
-  // ---- Academic family (staff shell) ----
   {
+    id: 'super-admin',
+    label: 'Super Administrator',
+    roles: ['SUPER_ADMIN'],
+    family: 'console',
+    shell: 'app',
+    home: '/',
+    device: 'desktop',
+    widgets: ['system-health', 'users-summary', 'security-events', 'backups'],
+    quickActions: [
+      { label: 'Add user', to: '/settings/users' },
+      { label: 'Audit log', to: '/settings/audit-log' },
+    ],
+  },
+  {
+    id: 'school-admin',
+    label: 'School Administrator',
+    roles: ['SCHOOL_ADMIN'],
+    family: 'console',
+    shell: 'app',
+    home: '/',
+    device: 'desktop',
+    widgets: ['enrolment', 'staff-summary', 'calendar-upcoming', 'announcements'],
+    quickActions: [
+      { label: 'Learners', to: '/learners' },
+      { label: 'Announcements', to: '/communication' },
+    ],
+  },
+  {
+    id: 'ict-admin',
+    label: 'ICT Administrator',
+    roles: ['ICT_ADMIN'],
+    family: 'console',
+    shell: 'app',
+    home: '/',
+    device: 'desktop',
+    widgets: ['system-health', 'integrations', 'support-requests'],
+    quickActions: [{ label: 'Users', to: '/settings/users' }],
+  },
+  {
+    id: 'academic-office',
+    label: 'Academic Admin / CBC Coordinator',
     roles: ['ACADEMIC_ADMIN', 'CBC_COORDINATOR'],
     family: 'academic',
     shell: 'app',
-    home: '/academics',
-    label: 'Academic Workspace',
-    description: 'Curriculum, assessment entry, review, report forms, progress.',
+    home: '/',
+    device: 'desktop',
+    widgets: [
+      'assessment-completion',
+      'review-queue',
+      'level-distribution',
+      'learners-needing-support',
+      'unlock-requests',
+    ],
+    quickActions: [
+      { label: 'Review queue', to: '/assessment' },
+      { label: 'Report forms', to: '/report-forms' },
+    ],
   },
   {
+    id: 'hod',
+    label: 'Head of Department',
     roles: ['HOD'],
     family: 'academic',
     shell: 'app',
-    home: '/academics',
-    label: 'Head of Department',
-    description: 'Department subjects, teacher assignments, assessment review for the department.',
+    home: '/',
+    device: 'desktop',
+    widgets: ['department-completion', 'subject-performance', 'teacher-submissions'],
+    quickActions: [{ label: 'Review submissions', to: '/assessment' }],
   },
   {
-    roles: ['TEACHER'],
-    family: 'academic',
-    shell: 'app',
-    home: '/academics',
-    label: 'Teacher',
-    description: 'Assigned subjects and classes: attendance, assessment entry, progress.',
-  },
-  {
+    id: 'class-teacher',
+    label: 'Class Teacher',
     roles: ['CLASS_TEACHER'],
     family: 'academic',
     shell: 'app',
-    home: '/academics',
-    label: 'Class Teacher',
-    description: 'Form class: attendance, progress, report remarks, discipline.',
+    home: '/',
+    device: 'both',
+    widgets: [
+      'my-timetable',
+      'class-attendance',
+      'class-progress',
+      'report-form-checklist',
+      'parent-messages',
+    ],
+    quickActions: [
+      { label: 'Take attendance', to: '/attendance' },
+      { label: 'Class remarks', to: '/report-forms' },
+    ],
   },
-
-  // ---- Desk family (staff shell) ----
   {
+    id: 'teacher',
+    label: 'Teacher',
+    roles: ['TEACHER'],
+    family: 'academic',
+    shell: 'app',
+    home: '/',
+    device: 'both',
+    widgets: ['my-timetable', 'attendance-pending', 'assessments-due', 'returned-for-correction'],
+    quickActions: [
+      { label: 'Take attendance', to: '/attendance' },
+      { label: 'Record assessment', to: '/assessment' },
+    ],
+  },
+  {
+    id: 'accountant',
+    label: 'Accountant / Bursar',
     roles: ['ACCOUNTANT'],
     family: 'desk',
     shell: 'app',
-    home: '/finance',
-    label: 'Accounts Desk',
-    description: 'Fees, invoices, payments, receipts, finance reports, budgets.',
+    home: '/',
+    device: 'desktop',
+    widgets: [
+      'collections-today',
+      'outstanding-fees',
+      'defaulters',
+      'unallocated-payments',
+      'waivers-pending',
+    ],
+    quickActions: [{ label: 'Record payment', to: '/finance' }],
   },
   {
+    id: 'admissions-officer',
+    label: 'Admissions Officer',
     roles: ['ADMISSIONS_OFFICER'],
     family: 'desk',
     shell: 'app',
-    home: '/admissions',
-    label: 'Admissions Desk',
-    description: 'Applications, intakes, enrolment, learner records.',
+    home: '/',
+    device: 'desktop',
+    widgets: ['application-pipeline', 'intake-capacity', 'interviews-this-week', 'offers-awaiting'],
+    quickActions: [{ label: 'Applications', to: '/admissions' }],
   },
   {
+    id: 'librarian',
+    label: 'Librarian',
     roles: ['LIBRARIAN'],
     family: 'desk',
     shell: 'app',
-    home: '/library',
-    label: 'Library Desk',
-    description: 'Books, loans, returns, fines, inventory.',
+    home: '/',
+    device: 'both',
+    widgets: ['loans-today', 'overdue', 'popular-titles'],
+    quickActions: [{ label: 'Issue book', to: '/library' }],
   },
   {
-    roles: ['INVENTORY_OFFICER'],
-    family: 'desk',
-    shell: 'app',
-    home: '/inventory',
-    label: 'Inventory Desk',
-    description: 'Stock items, movements, reorder levels, asset tracking.',
-  },
-  {
+    id: 'transport-admin',
+    label: 'Transport Administrator',
     roles: ['TRANSPORT_ADMIN'],
     family: 'desk',
     shell: 'app',
-    home: '/transport',
-    label: 'Transport Desk',
-    description: 'Vehicles, drivers, routes, stops, student assignments.',
+    home: '/',
+    device: 'desktop',
+    widgets: ['routes-today', 'vehicle-status', 'licence-expiry'],
+    quickActions: [{ label: 'Routes', to: '/transport' }],
   },
-
-  // ---- Welfare family (staff shell) ----
   {
+    id: 'inventory-officer',
+    label: 'Inventory Officer',
+    roles: ['INVENTORY_OFFICER'],
+    family: 'desk',
+    shell: 'app',
+    home: '/',
+    device: 'both',
+    widgets: ['low-stock', 'assets-needing-maintenance', 'recent-movements'],
+    quickActions: [{ label: 'Record stock movement', to: '/inventory' }],
+  },
+  {
+    id: 'boarding-admin',
+    label: 'Boarding Administrator',
     roles: ['BOARDING_ADMIN'],
     family: 'welfare',
     shell: 'app',
-    home: '/boarding',
-    label: 'Boarding Desk',
-    description: 'Dormitories, rooms, beds, allocation, roll call, exeats.',
+    home: '/',
+    device: 'both',
+    widgets: ['roll-call-tonight', 'exeats-pending', 'bed-occupancy', 'welfare-alerts'],
+    quickActions: [{ label: 'Roll call', to: '/boarding' }],
   },
   {
+    id: 'medical-staff',
+    label: 'Medical Staff',
     roles: ['MEDICAL_STAFF'],
     family: 'welfare',
     shell: 'app',
-    home: '/medical',
-    label: 'Medical Desk',
-    description: 'Medical profiles, events, emergency (breakglass) access.',
+    home: '/',
+    device: 'both',
+    widgets: ['visits-today', 'follow-ups', 'allergy-alerts'],
+    quickActions: [{ label: 'Record visit', to: '/medical' }],
   },
-
-  // ---- Studio family (staff shell) ----
   {
+    id: 'website-editor',
+    label: 'Website Editor',
     roles: ['WEBSITE_EDITOR'],
     family: 'studio',
     shell: 'app',
-    home: '/website',
-    label: 'Website Editor',
-    description: 'Public website pages, news, gallery, contact inbox.',
+    home: '/',
+    device: 'desktop',
+    widgets: ['drafts', 'scheduled', 'contact-inbox'],
+    quickActions: [{ label: 'New post', to: '/website' }],
   },
-
-  // ---- Family family (mobile shell) ----
   {
+    id: 'parent',
+    label: 'Parent / Guardian',
     roles: ['PARENT'],
     family: 'family',
     shell: 'mobile',
-    home: '/family',
-    label: 'Parent Portal',
-    description: 'Child switcher, published reports, fees, announcements, messages.',
+    home: '/',
+    device: 'mobile',
+    widgets: [
+      'child-switcher',
+      'latest-report',
+      'attendance-summary',
+      'fee-balance',
+      'announcements',
+    ],
+    quickActions: [{ label: 'Contact school', to: '/messages' }],
   },
   {
+    id: 'student',
+    label: 'Learner',
     roles: ['STUDENT'],
     family: 'family',
     shell: 'mobile',
-    home: '/family',
-    label: 'Learner Portal',
-    description: 'Own timetable, attendance, results, progress, announcements.',
+    home: '/',
+    device: 'mobile',
+    widgets: ['my-timetable', 'my-progress', 'assignments-due', 'announcements'],
+    quickActions: [{ label: 'My assignments', to: '/assignments' }],
   },
-] as const;
+];
 
-export function findExperience(role: RoleId): Experience | undefined {
-  return EXPERIENCES.find((e) => e.roles.includes(role));
+/** GUEST is the public visitor: served by apps/site, not by this app. */
+export const PUBLIC_ROLES: RoleId[] = ['GUEST'];
+
+export function experienceForRole(role: string): Experience | undefined {
+  return EXPERIENCES.find((e) => e.roles.includes(role as RoleId));
 }
 
 /**
- * Resolve the user's primary experience from their roles.
- * The first matching experience in list order wins; console roles sort first
- * so staff always land on the app shell unless they only have family roles.
+ * Picks the experience for a signed-in user. `primary` follows registry order (priority);
+ * `available` lists every matching experience so the UI can offer a "View as" switcher.
+ * Roles in the SAME family should merge menus rather than force a switch (e.g. Teacher + Class Teacher + HOD).
  */
-export function resolveExperience(roles: readonly string[]): Experience | null {
-  const roleSet = new Set(roles as RoleId[]);
-  for (const exp of EXPERIENCES) {
-    if (exp.roles.some((r) => roleSet.has(r))) return exp;
-  }
-  return null;
+export function resolveExperience(roles: string[]) {
+  const available = EXPERIENCES.filter((e) => e.roles.some((r) => roles.includes(r)));
+  const primary = available[0] ?? null;
+  const families = [...new Set(available.map((e) => e.family))];
+  return { primary, available, families, needsSwitcher: families.length > 1 };
 }
 
-/** All distinct families touched by the user's roles. */
-export function familiesFor(roles: readonly string[]): string[] {
-  const seen = new Set<string>();
-  for (const role of roles as RoleId[]) {
-    const exp = findExperience(role);
-    if (exp) seen.add(exp.family);
-  }
-  return [...seen];
-}
-
-/** True when the user has roles in more than one family -> show "View as" switcher. */
-export function needsSwitcher(roles: readonly string[]): boolean {
-  return familiesFor(roles).length > 1;
-}
-
-/** The shell to render for the user's primary experience. Defaults to 'app'. */
-export function resolveShell(roles: readonly string[]): Shell {
-  const exp = resolveExperience(roles);
-  return exp ? exp.shell : 'app';
-}
-
-export { EXPERIENCES as experiences };
+export const ALL_FAMILIES: FamilyId[] = [
+  'console',
+  'oversight',
+  'academic',
+  'desk',
+  'welfare',
+  'family',
+  'studio',
+];

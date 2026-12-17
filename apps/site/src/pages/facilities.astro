@@ -1,0 +1,37 @@
+---
+import Chapter from '../components/Chapter.astro';
+import CTASection from '../components/CTASection.astro';
+import Hero from '../components/Hero.astro';
+import { school } from '../data/school';
+import { SHOW_PLACEHOLDERS } from '../lib/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+// Only facilities listed in school.facilities (confirmed by the school) are ever described.
+const spaces = [
+  { id: 'learning-spaces', n: '01', title: 'Learning spaces', slot: 'facilities-hero', ask: 'The learning spaces learners use each day.' },
+  { id: 'classrooms', n: '02', title: 'Classrooms', slot: 'classrooms', ask: 'The classrooms (how many, how they are set up).' },
+  { id: 'library', n: '03', title: 'Library and learning resources', slot: 'library', ask: 'Whether the academy has a library or reading corner. Skip if not.' },
+  { id: 'ict-science', n: '04', title: 'ICT and science', slot: 'ict-science', ask: 'Whether there is an ICT or science area. Skip if not.' },
+  { id: 'play-area', n: '05', title: 'Sports and recreation', slot: 'play-area', ask: 'The play and sports areas. Skip if none.' },
+] as const;
+---
+<BaseLayout title="Facilities" path="/facilities/" description="The learning spaces and school environment at Gospel Victory Academy in Mathare, Nairobi.">
+  <Hero short bg="facilities-hero" eyebrow="Facilities" lines={['Spaces That Inspire', '<em>Discovery.</em>']} lead="The environment where learning happens." crumbs={[{ label: 'Facilities' }]} />
+  <section class="section on-ivory" aria-labelledby="int-h">
+    <div class="container measure" data-reveal>
+      <p class="eyebrow">The school environment</p>
+      <h2 id="int-h">A place where children <em>feel at home.</em></h2>
+      <span class="gold-rule"></span>
+      <p class="lead">A good school environment is safe, welcoming and ready for learning. This page shows the spaces learners use at Gospel Victory Academy.</p>
+    </div>
+  </section>
+  {spaces.map((s, i) => {
+    const f = school.facilities.find((x) => x.id === s.id);
+    if (!f && !SHOW_PLACEHOLDERS) return null;
+    return (
+      <div class={i % 2 ? 'on-ivory-200' : 'on-ivory'}>
+        <Chapter id={s.id} n={s.n} title={s.title} slot={s.slot} flip={i % 2 === 1} confirmed={!!f} needed={s.ask}>{f && <p class="lead">{f.text}</p>}</Chapter>
+      </div>
+    );
+  })}
+  <CTASection title='Visit and <em>see the school.</em>' lead="Photographs help, but nothing replaces a visit. We would be glad to show you around." primary={{ label: 'Arrange a school visit', to: '/contact/#enquire' }} secondary={{ label: 'See the gallery', to: '/gallery/' }} />
+</BaseLayout>

@@ -1,0 +1,45 @@
+---
+import { href } from '../lib/site';
+import type { SlotId } from '../data/photos';
+import Photo from './Photo.astro';
+
+interface Props {
+  eyebrow: string;
+  /** Each entry becomes an animated line. HTML allowed (static content): use <em> for the gold italic accent. */
+  lines: string[];
+  lead?: string;
+  bg?: SlotId;
+  arch?: SlotId;
+  short?: boolean;
+  crumbs?: { label: string; to?: string }[];
+  scrollTo?: string;
+}
+const { eyebrow, lines, lead, bg, arch, short = false, crumbs = [], scrollTo } = Astro.props;
+---
+<section class={`hero ${short ? 'hero--short' : ''}`} data-hero>
+  <div class="hero__bg" data-parallax-bg aria-hidden="true">
+    {bg ? <Photo slot={bg} fill priority sizes="100vw" /> : null}
+    <div class="hero__veil"></div>
+  </div>
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      {crumbs.length > 0 && (
+        <ol class="crumbs" aria-label="Breadcrumb">
+          <li><a href="/">Home</a></li>
+          {crumbs.map((c) => <li>{c.to ? <a href={href(c.to)}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}
+        </ol>
+      )}
+      <p class="eyebrow" data-hero-fade>{eyebrow}</p>
+      <h1 data-hero-title>{lines.map((l) => <span class="line"><span set:html={l} /></span>)}</h1>
+      {lead && <p class="lead" data-hero-fade>{lead}</p>}
+      <div class="hero__actions" data-hero-fade><slot /></div>
+    </div>
+    {arch && (
+      <div class="hero__arch" data-parallax="-40">
+        <span class="hero__sun" aria-hidden="true" data-parallax="30"></span>
+        <div class="arch--frame arch"><div class="arch"><Photo slot={arch} ratio={3 / 4} priority sizes="(min-width:64em) 36vw, 90vw" /></div></div>
+      </div>
+    )}
+  </div>
+  {scrollTo && <a class="scroll-cue" href={scrollTo} data-hero-fade><span>Scroll to explore</span><i aria-hidden="true"></i></a>}
+</section>
